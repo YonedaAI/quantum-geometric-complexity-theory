@@ -111,8 +111,7 @@ def frontier_inventory():
 
 
 def imports(path):
-    pattern = r"^[ \t]*(?:public\s+)?import\s+(?:all\s+)?(QGCT(?:\.\w+)*)[ \t]*(?:--.*)?$"
-    return re.findall(pattern, path.read_text(), re.M)
+    return list(compare.replay.local_imports(path))
 
 
 def axiom_check(log):
@@ -183,18 +182,32 @@ def qgct_sources(root):
             todo.append((local, root / "lean" / local))
 
 
-def project_files():
-    yield from qgct_sources(ROOT)
+def local_files(root):
+    yield from qgct_sources(root)
     for name in ("lean-toolchain", "lake-manifest.json"):
-        yield name, LEAN / name
+        yield name, root / "lean" / name
+
+
+def upstream_files():
     for top in ("source/OAI", "MatrixExponent"):
         for path in (WORK / top).rglob("*.lean"):
             yield path.relative_to(WORK).as_posix(), path
 
 
-def project_config(default="MatrixExponent.Tagged"):
+def project_files():
+    yield from local_files(ROOT)
+    yield from upstream_files()
+
+
+def upstream_index():
+    """The adjusted dependency leaves in the source digest, for offline archive checks."""
+    return {name: hashlib.sha256(path.read_bytes()).hexdigest()
+            for name, path in upstream_files()}
+
+
+def project_config(default="MatrixExponent.Tagged", root=ROOT):
     """Generate both Lake configurations from the package pins in the repository."""
-    config = (LEAN / "lakefile.toml").read_text()
+    config = (root / "lean/lakefile.toml").read_text()
     library = '[[lean_lib]]\nname = "QGCT"'
     target = 'defaultTargets = ["QGCT"]'
     if config.count(target) != 1 or not config.rstrip().endswith(library):
@@ -214,24 +227,51 @@ leanOptions = {warningAsError = true}
 '''
 
 
+def archived_source(root):
+    """Recompute the digest without fetching or executing any external code.
+
+    Only the 3rd-party entries may come from this index. The local SAT proof,
+    its import closure, and all pins and challenges are read from the archive.
+    A fresh proof check always hashes real source files via comparison_source.
+    """
+    leaves = json.loads((root / "verification/volume-upstream.json").read_text())
+    for name, digest in leaves.items():
+        if (not name.startswith(("source/OAI/", "MatrixExponent/"))
+                or not name.endswith(".lean") or ".." in Path(name).parts
+                or not re.fullmatch("[0-9a-f]{64}", digest)):
+            raise ValueError("Invalid upstream proof entry")
+    for name, path in local_files(root):
+        if path.is_symlink() or name in leaves:
+            raise ValueError("Invalid local proof entry")
+        leaves[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return _metadata(root, leaves)
+
+
 def comparison_source(dest=None):
-    """Hash the exact solutions and pins independently of the two trusted files."""
-    digest = hashlib.sha256()
-    files = sorted(project_files())
-    for relative, src in files:
-        if src.is_symlink():
-            raise ValueError("Unexpected source symlink")
+    """Hash the actual solutions and pins independently of the two trusted files."""
+    leaves = {}
+    for relative, src in project_files():
+        if src.is_symlink() or relative in leaves:
+            raise ValueError("Symlink or duplicate source entry")
         data = src.read_bytes()
-        digest.update(relative.encode() + b"\0" + hashlib.sha256(data).digest())
+        leaves[relative] = hashlib.sha256(data).hexdigest()
         if dest:
             out = dest / relative
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_bytes(data)
-    trusted = ROOT / "verification/challenges"
+    return _metadata(ROOT, leaves, dest)
+
+
+def _metadata(root, leaves, dest=None):
+    digest = hashlib.sha256()
+    for name in sorted(leaves):
+        digest.update(name.encode() + b"\0" + bytes.fromhex(leaves[name]))
+    trusted = root / "verification/challenges"
     config = (trusted / "volume.json").read_bytes()
     compare._validate_config("volume", json.loads(config), compare.VOLUME)
+    compare.check_challenge(trusted / "Volume.lean")
     spec = (trusted / "Volume.lean").read_bytes()
-    lake = project_config("SatVolume") + '''
+    lake = project_config("SatVolume", root) + '''
 [[lean_lib]]
 name = "QGCT"
 
@@ -246,12 +286,13 @@ name = "Challenge"
         if (dest / ".lake").exists():
             raise ValueError("Expected an empty build directory")
         (dest / "Challenge.lean").write_bytes(spec)
+        compare.check_challenge(dest / "Challenge.lean")
         (dest / "comparator.json").write_bytes(config)
         (dest / "lakefile.toml").write_text(lake)
     return {"source_sha256": digest.hexdigest(),
             "openai_rev": PIN, "openai_sources_sha256": DIGEST,
-            "toolchain": (LEAN / "lean-toolchain").read_text().strip(),
-            "solution_modules": sum(rel.endswith(".lean") for rel, _ in files),
+            "toolchain": (root / "lean/lean-toolchain").read_text().strip(),
+            "solution_modules": sum(rel.endswith(".lean") for rel in leaves),
             "challenge_sha256": hashlib.sha256(spec).hexdigest(),
             "config_sha256": hashlib.sha256(config).hexdigest(),
             "comparator_lakefile_sha256": hashlib.sha256(lake.encode()).hexdigest()}
@@ -302,15 +343,19 @@ def main():
     parser.add_argument("--save", type=Path, help="write a receipt only after successful comparison")
     parser.add_argument("--expect", type=Path, help="require a matching comparison receipt")
     parser.add_argument("--report", type=Path, help="save the raw comparison report locally")
+    parser.add_argument("--index", type=Path, help="record dependency digests for offline checks")
     args = parser.parse_args()
     if not args.compare and any((args.track, args.save, args.expect, args.report)):
         parser.error("--track, --save, --expect and --report require --compare")
     with worker.exclusive("stage-matrix"):
         WORK.mkdir(parents=True, exist_ok=True)
         stage(args.source, reuse=args.reuse)
+        if args.index:
+            index = json.dumps(upstream_index(), indent=2, sort_keys=True) + "\n"
+            args.index.write_text(index)
         if args.compare:
             check_volume(args)
-        else:
+        elif not args.index:
             build(dict(os.environ, LEAN_NUM_THREADS=os.environ.get("LEAN_NUM_THREADS", "5")))
 
 

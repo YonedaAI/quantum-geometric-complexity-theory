@@ -2,6 +2,8 @@
 
 The \href{https://yoneda-qgct.vercel.app/}{online edition} includes
 a \href{https://yoneda-qgct.vercel.app/yoneda-lean.zip}{Lean archive with reproduction scripts}.
+The \href{https://github.com/YonedaAI/quantum-geometric-complexity-theory}{source repository}
+also contains the manuscript and the checked statements.
 The repository uses the Lean toolchain in \path{lean/lean-toolchain}
 and the package revisions in \path{lean/lake-manifest.json}. The
 direct dependency is CSLib Frontier. For binary languages the target
@@ -53,7 +55,7 @@ the manuscript, the reporting scripts and the command output.
 
 \subsection{Independent statement files}
 
-The three Lean files under \path{verification/challenges} import upstream
+The four Lean files under \path{verification/challenges} import upstream
 libraries only. They contain statements with the proof holes
 required for the challenge side of our comparison. None is
 imported by the solution. The command \path{make compare} runs
@@ -88,6 +90,21 @@ command starts with a fresh project directory. It checks both
 statement comparisons, the axiom list and four kernel verdicts.
 Use \path{make compare-verify} to compare a fresh run with the
 released transfer receipt.
+
+For the revised bounds run \path{make supplement-verify}.
+The helper \path{verification/supplement.py} takes the local import
+closure of \path{QGCT.Supplement.Results}, including the sixteen
+modules in \path{verification/supplement}. It assembles a fresh
+project and leaves the library used for the transfer check intact.
+The eight statements in \path{Extension.lean} specify the first
+four columns, errors by lengths five and 118, exact rank through
+five, eventual rank at least five, the linear failure length for
+limited programs, the strict dimension bound and
+the two-bit optima. The comparator checks the statements against
+the solutions and replays the proofs. The receipt identifies
+the sources, challenge, configuration and outcomes. The separate
+\path{Separation.lean} file specifies the final research target.
+It carries no acceptance claim.
 
 The separate command \path{make matrix} combines the local transfer
 with the proof of the tagged volume bound. The helper

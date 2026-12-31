@@ -18,6 +18,10 @@ const items=[
     description:<>Both families of variable sets have leading rate <i>L</i>/8 in their base-two logarithms. The coefficient of √<i>L</i> is about 0.448 for exact unit formulas and 0.691 for arbitrary decoder inputs. The difference comes from how many framing bits a name needs.</>},
   {title:'Which variable names occur among mistakes?', subject:'Length distribution', file:'Typical',section:'profile/#th:concentration',
     description:<>Under the <i>L</i> − 426 gate bound, pick an error support uniformly. The number of names longer than any fixed multiple of √<i>L</i> concentrates around a predicted curve. The same curve describes any largest collection of mutually incomparable error supports.</>},
+  {title:'How long can a limited program keep passing?',subject:'Program length',file:'Linear',section:'fifth/#th:key-length',
+    description:<>Let <i>L</i> be the bit length of a program in the chosen order. If it lacks a work tape, a nonblank work write or either direction of work-head motion, it makes a SAT error by length ⌊<i>L</i>/2⌋ + 50. Instructions the program actually selects have distinct keys. Counting the bits in those keys gives a bound for every description length.</>},
+  {title:'One bit or one qubit?',subject:'Quantum readout',file:'Readout',section:'profile/#prop:two-bit',anchor:'#L864',
+    description:<>Send a message about two random bits. The reader then gets one of four equally likely questions about the first bit, the second, their parity or the empty set. A classical bit answers correctly at most 13/16 of the time (81.25%). A qubit reaches (5 + √3)/8 (about 84.15%) and cannot do better. Four states at the vertices of a regular tetrahedron attain the optimum. This comparison concerns the four questions in this experiment.</>},
   {title:'What does a classical label save?', subject:'Quantum readout', file:'Price',section:'profile/#th:thermal',
     description:<>A classical label can select a smaller quantum register. Count the dimensions across every label and a fixed positive bias for random parity still requires a dimension proportional to the number of supports. This persists when we keep only supports passing finitely many length tests.</>},
   {title:'A square-root correction', subject:'Unread inputs', file:'SatEntropySharp',section:'volume/#th:unread-sign',
@@ -44,6 +48,7 @@ const items=[
     description:<>For a word of <i>n</i> bits in the paper’s binary SAT encoding, a circuit needs at least 2<i>n</i> + ⌊<i>n</i>/37⌋ − 72 gates. This linear estimate allows reuse of wires and charges one gate for each binary AND, binary OR, NOT and constant.</>}
 ]
 const related=[
+  {title:'Mutually unbiased balanced functions and generalized random access codes',by:'Vaisakh M et al.',href:'https://arxiv.org/abs/2105.03932',note:'Theorem 2 treats the three nonconstant parities of two bits. Our experiment includes the empty query, checks both exact optima in Lean and bounds how close a near-optimal strategy must be to equality.'},
   {title:'Asymptotic spectral geometry and the complexity of tensors',by:'Huanyi Zhou',href:'https://arxiv.org/pdf/2611.38525v3#page=145',note:'Theorem 7.22 gives a lower bound for unit clauses with fixed-width names. We adapt the signed selector to a binary encoding in which names have variable length.'},
   {title:'Tagged permutations and bit tensor networks',by:'CSLib Frontier',href:'https://github.com/cslib-community/cslib-frontier/tree/a707f42e512d94c132c09c5cf1ee4c08bc44863f/comparisons/MatrixExponent',note:'This Lean comparison connects OpenAI’s tagged-permutation volume theorem to the circuit compiler. Our verification code assembles the pinned proof sources separately.'},
   {title:'Circuit lower bounds for Hamiltonian cycle and the permanent',by:'OpenAI',href:'https://github.com/openai/math/blob/main/lean/docs/379.md', note:'Euclidean prices for tensor networks give lower bounds for arithmetic circuits. Passing from coefficients to a Boolean decision changes the information a circuit must recover.'},
@@ -73,7 +78,7 @@ export default function Home() {
           <div className="actions"><a className="primary" href={path}>Read the paper <Arrow/></a>
           <a className="download" href={paper.pdf} download><Arrow down/>Download PDF</a>
           <a className="download" href={paper.source} download><Arrow down/>Lean ZIP</a></div>
-          <p className="byline">Matthew Long <span aria-hidden="true">·</span> December 2026</p>
+          <p className="byline">{paper.author} <span aria-hidden="true">·</span> {paper.date}</p>
         </div>
         <figure className="hero-figure">
           <img width="1320" height="1145" fetchPriority="high" src="/phases.webp"
@@ -93,21 +98,25 @@ export default function Home() {
       </section>
       <section className="wrap demonstration" id="table">
         <div className="explain">
-          <h2>Four thresholds <br/>in the SAT table</h2>
+          <h2>Five thresholds <br/>in the SAT table</h2>
           <p>List all polynomially clocked programs in a fixed order. For each length <i>m</i>, let <i>b</i><sub>m</sub> be the smallest list size that includes one program correct on every word through that length.</p>
           <p>Each column records a length. Each row gives a list size. A <strong>1</strong> means that some program on the list passes every test in that column.</p>
-          <p>The four samples force rank at least four. To prove P ≠ NP this way, we must show that the rank exceeds every fixed number. A table that stops growing at four would also pass these tests.</p>
-          <a className="line-link" href={path+'fourth/#sec:minor'}>Read the proof <Arrow/></a>
+          <p>With enough rows, the rank is <strong>exactly four through length five</strong> and <strong>at least five through length 118</strong>. Select a length to see why. Separation requires ranks above every fixed bound.</p>
+          <div className="links"><a className="line-link" href={path+'fifth/#th:fifth'}>Paper proof <Arrow/></a>
+            <a className="line-link" href="/lean/Results.html#L18">Lean statements <Arrow/></a>
+            <a className="line-link" href="/lean/Five.html#L35">Passing program <Arrow/></a>
+            <a className="line-link" href={path+'fifth/#sec:block-example'}>Where it fails <Arrow/></a></div>
         </div>
-        <Threshold/>
+        <Threshold firstSizes={paper.firstSizes}/>
       </section>
       <section className="wrap demonstration" id="register">
         <div className="explain">
           <h2>How much must a message remember?</h2>
           <p>Choose one of 256 distinct sets of variable names and send a message about it. Only then does the reader learn which names to count. Is that count odd or even?</p>
-          <p>All sets and all questions are equally likely. The message can carry a classical label and a quantum state. Each lit square counts one dimension that their combined space must provide.</p>
-          <p>Change the target success rate to see the lower bound.</p>
-          <a className="line-link" href={path+'profile/#th:parity-price'}>Read the proof <Arrow/></a>
+          <p>Choose the set and the question independently and uniformly. The message can carry a classical label and a quantum state. Each lit square represents one dimension across all the labels.</p>
+          <p>One possible question asks about <strong>no names at all</strong>. The answer is always even. Accounting for that certainty raises the bound at every imperfect setting shown here.</p>
+          <div className="links"><a className="line-link" href={path+'profile/#th:strict-readout'}>Paper proof <Arrow/></a>
+            <a className="line-link" href="/lean/Readout.html#L321">Lean proof <Arrow/></a></div>
         </div>
         <Register/>
       </section>
@@ -118,8 +127,8 @@ export default function Home() {
         {items.map((item,i)=><details key={item.title} open={i===0}>
           <summary><span className="topic">{item.subject}</span><span>{item.title}</span><span className="sign" aria-hidden="true"/></summary>
           <div><p>{item.description}</p>
-            <a href={path+item.section}>Paper section <Arrow/></a>
-            <a href={'/lean/'+item.file+'.html'}>Lean proof <Arrow/></a>
+            <a href={path+item.section}>{item.anchor?'Background in the paper':'Paper section'} <Arrow/></a>
+            <a href={'/lean/'+item.file+'.html'+(item.anchor||'')}>Lean proof <Arrow/></a>
           </div>
         </details>)}
         </div>
@@ -138,10 +147,10 @@ export default function Home() {
             <div className="actions"><a className="primary" href={path}>Read online <Arrow/></a>
             <a className="download" href={paper.pdf} download><Arrow down/>PDF</a>
             <a className="download" href={paper.source} download><Arrow down/>Lean 4 source</a></div>
-            <p className="more"><a href={paper.alphaxiv}>alphaXiv</a><span>·</span><a href={paper.repository}>GitHub repository</a><span>·</span><a href={path+'verification/'}>Reproduce the proofs</a><span>·</span><a href="/lean/Certified.html">{paper.statements} transfer statements</a><span>·</span><a href="/lean/SatVolume.html">{paper.volumeStatements} SAT bounds</a></p>
+            <p className="more"><a href={paper.alphaxiv}>alphaXiv</a><span>·</span><a href={paper.repository}>GitHub repository</a><span>·</span><a href={path+'verification/'}>Reproduce the proofs</a><span>·</span><a href="/lean/Certified.html">{paper.statements} transfer statements</a><span>·</span><a href="/lean/SatVolume.html">{paper.volumeStatements} SAT bounds</a><span>·</span><a href="/lean/Results.html">{paper.extensionStatements} revised statements</a></p>
             {paper.receipts.length>0&&<details className="receipts" id="verification">
               <summary>Verification records<span aria-hidden="true">+</span></summary>
-              <p>Each file records the checked source digest and the decisions of four Lean kernel checkers. To repeat a check, run the command from the extracted archive.</p>
+              <p>Each file records the checked source digest and the decisions of four Lean kernel checkers. The SAT bounds include the <a href={path+'verification/'}>compatibility edits</a> to the external proof. To repeat a check, run the command from the extracted archive.</p>
               <ul>{paper.receipts.map(r=><li key={r.href}>
                 <a href={r.href}>{r.label} ({r.count.toLocaleString('en-US')}) <Arrow/></a>
                 <code>{r.cmd}</code>
@@ -161,7 +170,7 @@ export default function Home() {
       </section>
     </main>
     <footer className="wrap"><a className="brand" href="/"><img width="28" height="28" src="/mark.svg" alt=""/>YonedaAI</a>
-      <p>Matthew Long <span>·</span> December 2026</p>
+      <p>{paper.author} <span>·</span> {paper.date}</p>
       <a href="#main">Back to top ↑</a>
     </footer>
   </>

@@ -1,5 +1,5 @@
-// Convert the numbered LaTeX edition. Cross references use the same .aux as the PDF.
-import { readFileSync } from 'node:fs'
+// Generate cross references without ever rewriting the published PDF.
+import { mkdirSync, readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { JSDOM } from 'jsdom'
 import createDOMPurify from 'dompurify'
@@ -8,7 +8,15 @@ import katex from 'katex'
 const read = f => readFileSync(f, 'utf8')
 const paper = f => read('../paper/' + f)
 const main = paper('main.tex')
-const aux = paper('main.aux')
+const dir = '../.work/reader'
+mkdirSync(dir, {recursive: true})
+execFileSync(process.env.LATEXMK || 'latexmk',
+  ['-pdf', '-interaction=nonstopmode', '-halt-on-error', '-outdir=' + dir, 'main.tex'],
+  {cwd: '../paper', maxBuffer: 16 * 1024 * 1024})
+const pages = path => execFileSync('pdftotext', ['-layout', path, '-'], {maxBuffer: 8 * 1024 * 1024})
+if (!pages(dir + '/main.pdf').equals(pages('../paper/main.pdf')))
+  throw Error('The rebuilt paper and the published PDF differ in text or pagination.')
+const aux = read(dir + '/main.aux')
 const macro = Object.fromEntries([...main.matchAll(/^\\newcommand\{(\\[A-Za-z]+)\}\{(.+)\}$/gm)].map(m => [m[1],m[2]]))
 for (const m of main.matchAll(/^\\DeclareMathOperator\{(\\[A-Za-z]+)\}\{(.+)\}$/gm))
   macro[m[1]] = '\\operatorname{' + m[2] + '}'

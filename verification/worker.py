@@ -31,6 +31,8 @@ DECODE_REASON = "Network error while decoding the response"
 def failure_reason(tail):
     """Return fixed labels, never echo model input or diagnostics into the UI."""
     lower = tail.lower()
+    if "[agy] print timeout" in lower:
+        return "Review timed out"
     if "request blocked" in lower:
         return "Request blocked by service"
     if "stop_reason" in lower and "refusal" in lower:
@@ -132,7 +134,8 @@ def archive(target, name, previous):
     """Keep the old evidence in a separate directory before replacing this attempt."""
     dest = WORK / "checkpoints" / "history" / name / str(previous.get("start", 0))
     dest.mkdir(parents=True, exist_ok=True)
-    for p in [target, WORK / "logs" / (name + ".log"), WORK / "results" / (name + ".json"),
+    for p in [target, WORK / "logs" / (name + ".log"), WORK / "logs" / (name + ".err"),
+              WORK / "results" / (name + ".json"),
               WORK / "codex" / (name + ".md"), WORK / "claude" / (name + ".json")]:
         if p.is_file():
             shutil.copy2(p, dest / (p.parent.name + p.suffix))
@@ -141,7 +144,8 @@ def archive(target, name, previous):
 
 
 def run(name, label, provider, model, effort, cmd, *, cwd=ROOT, previous="", attempt=None,
-        env=None, recovery_of=None, worktree=None, build_dir=None, build_owner=None):
+        env=None, recovery_of=None, worktree=None, build_dir=None, build_owner=None,
+        separate_stderr=False):
     building = provider == "lean"
     slot = build_slot(cwd) if building else nullcontext()
     with exclusive(name) as target, slot as free:
@@ -155,7 +159,7 @@ def run(name, label, provider, model, effort, cmd, *, cwd=ROOT, previous="", att
                 raise ValueError("Already used for another job: " + name)
             if "exit" not in old and old.get("pid") in processes():
                 raise SystemExit("Still running " + name)
-            if provider in ("codex", "claude") and (old.get("exit") == 0 or not previous):
+            if provider in ("codex", "claude", "agy") and (old.get("exit") == 0 or not previous):
                 raise ValueError("Use a fresh research note ID or supply a recovery reason")
             attempt = max(attempt or 1, old.get("attempt", 1) + 1)
             archive(target, name, old)
@@ -169,16 +173,20 @@ def run(name, label, provider, model, effort, cmd, *, cwd=ROOT, previous="", att
         job["build_owner"] = build_owner or ("shared" if building else "none")
         if free is not None:
             job["free_bytes_before_build"] = free
-        with (WORK / log).open("w") as stream:
+        # Keep machine-readable reports intact if Lake emits diagnostics on stderr.
+        if separate_stderr:
+            job["stderr"] = str(log.with_suffix(".err"))
+        errors = (WORK / job["stderr"]).open("w") if separate_stderr else nullcontext(subprocess.STDOUT)
+        with errors as err, (WORK / log).open("w") as stream:
             save(target, job)
             try:
                 child = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.DEVNULL,
-                                         stdout=stream, stderr=subprocess.STDOUT, env=env)
+                                         stdout=stream, stderr=err, env=env)
                 job["child"] = child.pid
                 save(target, job)
                 code = child.wait()
             except OSError as error:
-                print("Could not start worker:", error, file=stream)
+                print("Could not start worker:", error, file=err if separate_stderr else stream)
                 job["detail"] = "Could not start worker"
                 code = 127
             except KeyboardInterrupt:
@@ -227,7 +235,7 @@ rm -rf .lake
                    "Lake + 4 kernels", "", ["/bin/bash", "-c", script, "replay", short, commit],
                    worktree=WORK / "checkpoints" / short,
                    build_dir=WORK / "checkpoints" / short / "lean" / ".lake",
-                   build_owner="replay")
+                   build_owner="replay", separate_stderr=True)
 
 
 def main():

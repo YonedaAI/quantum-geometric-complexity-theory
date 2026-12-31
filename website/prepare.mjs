@@ -18,13 +18,19 @@ const pdf='quantum-geometric-complexity.pdf'
 const bundle='yoneda-lean.zip'
 const pdfInfo=execFileSync('pdfinfo',['../paper/main.pdf'],{encoding:'utf8'})
 const get=k=>pdfInfo.match(new RegExp('^'+k+':\\s+(.+)$','m'))[1].trim()
-const title=get('Title'), author=get('Author'), pages=Number(get('Pages'))
+const main=read('../paper/main.tex')
+const field=name=>main.match(new RegExp('^\\\\'+name+'\\{([^}]+)\\}$','m'))[1].trim()
+const title=field('title'), author=field('author'), date=field('date'), pages=Number(get('Pages'))
+if(title!==get('Title') || author!==get('Author') || !date)
+  throw Error('The paper and PDF must have matching metadata.')
 const theme=JSON.parse(read('theme.json'))
 const revision=process.env.YONEDA_SOURCE_REVISION||execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()
 const git=(...cmd)=>execFileSync('git',['-C','..',...cmd],{encoding:'utf8'})
 if(!/^[0-9a-f]{40}$/.test(revision))throw Error('Source revision missing')
 const publishedPaths=["lean","verification","Makefile","jobs.py","jobs.html","research/observations.py","research/observations.json","research/screen.py","README.md","paper","website",".gitignore"]
 git('diff','--quiet',revision,'HEAD','--',...publishedPaths)
+if(git("status","--porcelain","--",...publishedPaths).trim())
+  throw Error("Commit the paper, source and reader before publishing.")
 const files=chapters()
 const first=files[0], index=first.href
 first.page=1
@@ -32,11 +38,14 @@ const textPages=execFileSync('pdftotext',['-layout','../paper/main.pdf','-'],{en
 const referencePage=textPages.findIndex(p=>/^\s*References\s*$/m.test(p))+1
 if(referencePage<=1)throw Error('No bibliography in the paper PDF')
 files.at(-1).page=referencePage
-const paper={title,author,pages,url:base.origin,revision,repository:'https://github.com/YonedaAI/quantum-geometric-complexity-theory',
+const paper={title,author,date,pages,url:base.origin,revision,repository:'https://github.com/YonedaAI/quantum-geometric-complexity-theory',
   alphaxiv:'https://www.alphaxiv.org/abs/2612.quantum-geometric-complexity-shared-circuits',href:index,source:'/'+bundle,pdf:'/'+pdf,
   refs:files.at(-1).html.match(/class="reference"/g)?.length,
   abstract:'A lower bound for shared Boolean circuits forces exponentially many errors on a fixed binary SAT encoding. An independent rank criterion characterizes P ≠ NP.',
   slug:'shared-circuits',category:'cs.CC',hasCode:true}
+// Only remove the directories produced by this exporter.
+for(const d of ['lean','papers/shared-circuits','verification','fonts'])
+  rmSync('public/'+d,{recursive:true,force:true})
 mkdir('generated')
 mkdir('public/lean')
 mkdir('public/fonts')
@@ -55,60 +64,24 @@ const volume=JSON.parse(archive('verification/challenges/volume.json')).theorem_
 const sat=archive('verification/SatVolume.lean')
 for(const t of volume)if(!sat.includes('\ntheorem '+t.split('.').at(-1)+' :'))throw Error('Missing source '+t)
 paper.volumeStatements=volume.length
-// Expose receipts from the exact git revision in the download. Partial
-// editions can carry a subset. Never reuse build output from another run.
-const proofFiles=git('ls-tree','-r','--name-only',revision,'verification').trim().split('\n')
+const extension=JSON.parse(archive('verification/challenges/extension.json')).theorem_names
+const solution=archive('verification/supplement/Results.lean')
+for(const t of extension) {
+  const name=t.split('.').at(-1)
+  if(!solution.includes('\ntheorem '+name+' ')) throw Error('Missing source '+t)
+}
+paper.extensionStatements=extension.length
+// Keep list sizes as decimal strings. The second threshold exceeds JavaScript's safe range.
+const columns=archive('verification/challenges/Extension.lean').match(
+  /theorem first_columns\b[^]*?\(if m < 2 then (\d+) else (\d+)\) ≤ n := by/)
+if(!columns||BigInt(columns[1])>=BigInt(columns[2])) throw Error('Check first_columns and the reader')
+paper.firstSizes=columns.slice(1)
+// Recompute each receipt's input digest from the release archive.
+paper.receipts=JSON.parse(execFileSync('python3',
+  ['-B','-m','website.audit','website/public/'+bundle,revision],{cwd:'..',encoding:'utf8'}))
 mkdir('public/verification')
-const digest=str=>createHash('sha256').update(str).digest('hex')
-const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
-const success=(obj,keys)=>eq(Object.keys(obj).sort(),[...keys].sort())&&keys.every(k=>obj[k]==='success')
-const baseStages=['resolve_dependencies','check_axioms']
-const proofStages=[...baseStages,'build_challenge','export_challenge','build_solution','export_solution']
-const checkers=['Lean default','Lean paranoid','con-leche','con-ron']
-const axioms=['Classical.choice','Quot.sound','propext']
-const bounds=[]
-paper.receipts=[]
-for(const [name,label,kind,list,cmd] of [
-  ['receipt','Library replay',null,null,'make verify'],
-  ['transfer-receipt','Transfer statements','Transfer',targets,'make compare-verify'],
-  ['volume-receipt','SAT bounds','Volume',volume,'make matrix-verify']
-]){
-  const path='verification/'+name+'.json'
-  if(!proofFiles.includes(path)){
-    rmSync('public/'+path,{force:true})
-    continue
-  }
-  const raw=archive(path)
-  const report=JSON.parse(raw)
-  if(report.sandboxed!==true||report.judgement!=='accepted'||!/^[a-f0-9]{64}$/.test(report.source_sha256)
-    ||report.toolchain!==archive('lean/lean-toolchain').trim()
-    ||!success(report.kernels,checkers)
-    ||!success(report.stages,kind?proofStages:[...baseStages,'build_report'])
-    ||!eq(report.permitted_axioms??report.axioms,axioms))
-    throw Error('Incomplete verification receipt at '+path)
-  if(kind){
-    const root='verification/challenges/'
-    if(!success(report.comparisons,['comparator','con-leche'])||!eq(report.theorems,list)||
-        report.challenge_sha256!==digest(archive(root+kind+'.lean'))||
-        report.config_sha256!==digest(archive(root+kind.toLowerCase()+'.json')))
-      throw Error('Receipt and specification differ at '+path)
-  }
-  if(kind!=='Volume')bounds.push(report)
-  write(path,raw)
-  paper.receipts.push({href:'/'+path,sha256:digest(raw),label,cmd,
-    count:list?list.length:report.modules_excluding_root+1,source:report.source_sha256})
-}
-if(bounds.length){
-  const results=JSON.parse(execFileSync('python3',['-B','-c',[
-    'from verification import replay',
-    'import json',
-    'print(json.dumps(replay.source(replay.LEAN)))'
-  ].join('\n')],{cwd:'..',encoding:'utf8'}))
-  git('diff','--quiet',revision,'--','lean')
-  if(bounds.some(r=>r.source_sha256!==results.source_sha256
-      ||r.modules_excluding_root!==results.modules_excluding_root))
-    throw Error('The release receipts must match the Lean sources')
-}
+for(const report of paper.receipts) write(report.href.slice(1),archive(report.href.slice(1)))
+paper.leanFiles={}
 const resources={
  'Table':'Prefix/Table','Horizon':'Fourth/Horizon','Minor':'First/Minor','Networks':'Prefix/Networks',
  'Window':'Triples/Window','Approximate':'Joint/Approximate','Model':'WalshComplex/Model',
@@ -119,11 +92,18 @@ const resources={
  'Queries':'Sight/Queries','Public':'Sight/Public',
  'Rates':'NameGrowth/Rates','Raw':'NameGrowth/Raw','Typical':'NameGrowth/Typical',
  'Price':'NameGrowth/Price','Memory':'NameGrowth/Memory','States':'NameGrowth/States',
- 'LengthTails':'NameGrowth/Tails','ParityQueries':'NameGrowth/Queries'
+ 'LengthTails':'NameGrowth/Tails','ParityQueries':'NameGrowth/Queries',
+ 'Extension':'@verification/challenges/Extension','BlockExamples':'@verification/BlockExamples'
+}
+for(const module of JSON.parse(archive('verification/extension-receipt.json')).supplements){
+  const name=module.split('.').at(-1)
+  if(Object.hasOwn(resources,name)) throw Error('Duplicate Lean filename '+name)
+  resources[name]='@verification/supplement/'+name
 }
 for (const [name,file] of Object.entries(resources)){
  const path=(file.startsWith('@')?file.slice(1):'lean/QGCT/'+file)+'.lean'
  const body=archive(path)
+ paper.leanFiles[name+'.lean']=path
  write('lean/'+name+'.lean',body)
  write('lean/'+name+'.html','<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+name+'.lean · YonedaAI</title><link rel="stylesheet" href="/type.css"><link rel="stylesheet" href="/reader.css"><body><header><a href="/" class="brand"><img src="/mark.svg" alt="">YonedaAI</a><a href="/'+bundle+'" download>Lean repository ↓</a></header><main class="lean"><a href="/#results">← Results</a><h1>'+name+'.lean</h1><p>'+path+' · <a href="'+paper.repository+'/blob/'+revision+'/'+path+'">'+revision.slice(0,8)+' on GitHub</a> · <a href="'+name+'.lean" download>Download file</a></p><pre><code>'+body.split('\n').map((line,j)=>'<span id="L'+(j+1)+'"><a aria-label="Line '+(j+1)+'" href="#L'+(j+1)+'">'+(j+1)+'</a>'+html(line)+'</span>').join('\n')+'</code></pre></main></body></html>')
 }
@@ -159,7 +139,7 @@ for(const [i,f] of files.entries()) {
   const pageTitle=i===0?title:sectionName+' · '+title
   const link=(d,caption)=>files[i+d]?'<a href="'+files[i+d].href+'"><small>'+caption+'</small>'+html(files[i+d].title)+'</a>':'<span></span>'
   const tool='<nav aria-label="Paper contents" class="chapters">'+navigation+'</nav>'
-  const intro='<h1>'+html(title)+'</h1><div class="byline">'+html(author)+' · December 2026 · '+pages+' pages · <a href="'+paper.alphaxiv+'">alphaXiv</a></div><section class="guide" aria-label="Reading guide"><h2>What this proves about P versus NP</h2><p>The comparison table asks whether one program on a finite list gets every SAT answer right up to a chosen input length. Its rank grows without bound exactly when P ≠ NP.</p><p>We prove that the rank eventually reaches at least <strong>four</strong>. It could still stop at a finite value. A separation proof must show that every fixed list eventually fails.</p><p>Our circuit bound rules out a range of small circuits. A polynomial-time program can use larger ones. The quantum bound measures the extra memory needed to answer a question chosen after storage.</p><div><a href="/#table">Try the table</a><a href="/papers/shared-circuits/conclusion/">Read the conclusion</a><a href="'+paper.repository+'">GitHub</a></div></section><h2 id="abstract">Abstract</h2>'
+  const intro='<h1>'+html(title)+'</h1><div class="byline">'+html(author)+' · '+html(date)+' · '+pages+' pages · <a href="'+paper.alphaxiv+'">alphaXiv</a></div><section class="guide" aria-label="Reading guide"><h2>What this proves about P versus NP</h2><p>The comparison table asks whether one program on a finite list gets every SAT answer right up to a chosen input length. Its rank grows without bound exactly when P ≠ NP.</p><p>With enough rows, the rank is exactly four through length five and <strong>at least five</strong> through length 118. A separation proof must show that every fixed list eventually fails.</p><p>Our circuit bound rules out a range of small circuits. A polynomial-time program can use larger ones. The quantum bound measures the extra memory needed to answer a question chosen after storage.</p><div><a href="/#table">Try the table</a><a href="/papers/shared-circuits/conclusion/">Read the conclusion</a><a href="'+paper.repository+'">GitHub</a></div></section><h2 id="abstract">Abstract</h2>'
   const head='<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+html(pageTitle)+'</title><meta name="description" content="'+html(paper.abstract)+'"><meta name="author" content="'+html(author)+'"><link rel="icon" href="/mark.svg"><link rel="canonical" href="'+base.origin+f.href+'"><meta property="og:title" content="'+html(pageTitle)+'"><meta property="og:type" content="article"><meta property="og:url" content="'+base.origin+f.href+'"><meta property="og:description" content="'+html(paper.abstract)+'"><meta property="og:image" content="'+base.origin+'/cover.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="'+base.origin+'/cover.png"><link rel="stylesheet" href="/type.css"><link rel="stylesheet" href="/katex.css"><link rel="stylesheet" href="/reader.css"></head>'
   const top='<body><a class="skip" href="#text">Skip to text</a><header><a class="brand" href="/"><img alt="" src="/mark.svg">YonedaAI</a><div><a href="/#results" class="back">Results</a><a href="/'+bundle+'" class="back" download>Lean source</a><a href="/'+pdf+(f.page?'#page='+f.page:'')+'" class="pdf">Open PDF ↗</a></div></header>'
   const side='<div class="reading"><aside><a class="book" href="'+index+'">'+html(title)+'</a><details id="chapters"><summary>All sections</summary>'+tool+'</details>'+(sub?'<nav aria-label="In this section" class="sub">'+sub+'</nav>':'')+'</aside>'
@@ -169,6 +149,33 @@ for(const [i,f] of files.entries()) {
   write(f.href.slice(1)+'index.html',head+top+side+body+js)
 }
 write('reader.js',`
+const equations = document.querySelectorAll('.math.display')
+function showExtent(el) {
+  const extra = el.scrollWidth - el.clientWidth
+  if (extra > 1) {
+    el.tabIndex = 0
+    el.setAttribute('role','group')
+    el.setAttribute('aria-label','Equation. Scroll horizontally for the full expression.')
+    el.style.setProperty('--visible-width',100 * el.clientWidth / el.scrollWidth + '%')
+    el.style.setProperty('--progress',Math.min(100,Math.max(0,100 * el.scrollLeft / extra))+'%')
+  } else if (el.hasAttribute('tabindex')) {
+    for (const name of ['role','aria-label','tabindex']) el.removeAttribute(name)
+    el.style.removeProperty('--visible-width')
+    el.style.removeProperty('--progress')
+  }
+}
+const watchWidths = new ResizeObserver(entries=>entries.forEach(e=>showExtent(e.target)))
+for(const el of equations) {
+  watchWidths.observe(el)
+  el.addEventListener('keydown',e=>{
+    if(e.target!==el || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey)return
+    if(e.key!=='Home' && e.key!=='End')return
+    e.preventDefault()
+    el.scrollLeft=e.key==='Home' ? 0 : el.scrollWidth
+  })
+  el.addEventListener('scroll',()=>showExtent(el),{passive:true})
+}
+document.fonts.ready.then(()=>equations.forEach(showExtent))
 const menu = document.querySelector('#chapters')
 const links = [...document.querySelectorAll('.sub a')]
 const heads = links.map(a=>document.getElementById(decodeURIComponent(a.hash.slice(1))))

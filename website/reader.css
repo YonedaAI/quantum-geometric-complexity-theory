@@ -43,6 +43,11 @@ h2{font-size:32px}h3{font-size:26px}h4{font-size:23px}
 .math.inline .katex{font-size:1em}
 .math.display,.katex-display,.formula,table,pre{max-width:100%;display:block;overflow-x:auto;overflow-y:hidden}
 .math.display{scrollbar-width:thin;font-size:.87em;padding-bottom:4px}
+.math.display[tabindex]{
+  background:linear-gradient(var(--accent),var(--accent)) var(--progress) 100%/var(--visible-width) 2px no-repeat,
+    linear-gradient(var(--border),var(--border)) 0 100%/100% 2px no-repeat;
+}
+.math.display:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .math .katex-display{width:max-content;min-width:100%;overflow:visible;margin:14px 0}
 .eqno{display:block;color:var(--dim);font:14px DM,sans-serif;text-align:right}
 figure{margin:36px 0}figure img{width:100%;max-width:480px;display:block;margin:0 auto 27px}

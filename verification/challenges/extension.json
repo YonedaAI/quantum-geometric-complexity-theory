@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "QGCT.Supplement.Results",
+  "theorem_names": [
+    "YonedaAI.first_columns",
+    "YonedaAI.short_catalog",
+    "YonedaAI.fifth_catalog",
+    "YonedaAI.exact_rank_through_five",
+    "YonedaAI.fifth_rank",
+    "YonedaAI.restricted_error",
+    "YonedaAI.strict_readout",
+    "YonedaAI.two_bit_optima"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

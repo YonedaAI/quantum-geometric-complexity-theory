@@ -39,6 +39,11 @@ TARGETS = {
     "transfer": (TRANSFER_V9 + ["YonedaAI.error_profile", "YonedaAI.parity_price",
                                 "YonedaAI.typical_boundary"],
                  "QGCT.Certified"),
+    "extension": (["YonedaAI.first_columns", "YonedaAI.short_catalog", "YonedaAI.fifth_catalog",
+                   "YonedaAI.exact_rank_through_five", "YonedaAI.fifth_rank",
+                   "YonedaAI.restricted_error", "YonedaAI.strict_readout",
+                   "YonedaAI.two_bit_optima"],
+                  "QGCT.Supplement.Results"),
     "separation": (["YonedaAI.separation"], "QGCT"),
 }
 
@@ -80,14 +85,35 @@ def _checked_result(target, result, expected):
         "build_solution", "export_solution", "check_axioms")}
     comparisons = {k: v["judgement"] for k, v in report["compare_statements"].items()}
     kernels = {k: v["judgement"] for k, v in report["kernel_reports"].items()}
-    if (result["sandboxed"] is not True or result["judgement"] != "accepted"
-            or set(stages.values()) != {"success"} or set(kernels) != replay.KERNELS
-            or set(kernels.values()) != {"success"} or not {"comparator", "con-leche"} <= set(comparisons)
-            or set(comparisons.values()) != {"success"}):
+    checked = dict(theorems=expected[0], judgement=result["judgement"], sandboxed=result["sandboxed"],
+                   stages=stages, comparisons=comparisons, kernels=kernels,
+                   permitted_axioms=sorted(replay.STANDARD))
+    if not accepted(checked, expected):
         raise ValueError("Incomplete or unsuccessful statement check")
-    return dict(theorems=expected[0], judgement="accepted", sandboxed=True,
-                stages=stages, comparisons=comparisons, kernels=kernels,
-                permitted_axioms=sorted(replay.STANDARD))
+    return checked
+
+
+def accepted(receipt, expected):
+    """Use the same criteria for a fresh result and its release record."""
+    required = {"resolve_dependencies", "build_challenge", "export_challenge",
+                "build_solution", "export_solution", "check_axioms"}
+    return (receipt["sandboxed"] is True and receipt["judgement"] == "accepted"
+            and receipt["theorems"] == expected[0]
+            and receipt["permitted_axioms"] == sorted(replay.STANDARD)
+            and set(receipt["stages"]) == required
+            and set(receipt["stages"].values()) == {"success"}
+            and set(receipt["kernels"]) == replay.KERNELS
+            and set(receipt["kernels"].values()) == {"success"}
+            and {"comparator", "con-leche"} <= set(receipt["comparisons"])
+            and set(receipt["comparisons"].values()) == {"success"})
+
+
+def check_challenge(path):
+    """Keep the trusted statement files independent of every local solution."""
+    names = list(replay.imports(path))
+    if not names or any(name.split(".")[0] not in {"Mathlib", "Cslib", "CslibFrontier"}
+                        for name in names):
+        raise ValueError("Challenge imports must use upstream libraries only: " + str(path))
 
 
 def prepare(root, dest, target):
@@ -96,15 +122,24 @@ def prepare(root, dest, target):
     trusted = root / "verification" / "challenges"
     challenge = trusted / (target.capitalize() + ".lean")
     config = trusted / (target + ".json")
+    check_challenge(challenge)
     validate(target, json.loads(config.read_text()))
-    for name in ("lean-toolchain", "lakefile.toml", "lake-manifest.json", "QGCT.lean"):
-        shutil.copyfile(workspace / name, dest / name)
-    for item in (workspace / "QGCT").rglob("*.lean"):
-        out = dest / item.relative_to(workspace)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(item, out)
-    metadata = replay.source(dest)
+    if target == "extension":
+        if __package__:
+            from . import supplement
+        else:
+            import supplement
+        metadata = supplement.stage(root, dest, TARGETS[target][1])
+    else:
+        for name in ("lean-toolchain", "lakefile.toml", "lake-manifest.json", "QGCT.lean"):
+            shutil.copyfile(workspace / name, dest / name)
+        for item in (workspace / "QGCT").rglob("*.lean"):
+            out = dest / item.relative_to(workspace)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(item, out)
+        metadata = replay.source(dest)
     shutil.copyfile(challenge, dest / "Challenge.lean")
+    check_challenge(dest / "Challenge.lean")
     shutil.copyfile(config, dest / "comparator.json")
     with (dest / "lakefile.toml").open("a") as f:
         f.write('\n[[lean_lib]]\nname = "Challenge"\n')
@@ -143,10 +178,14 @@ def invoke(args, dest, metadata):
         key = f"compare-{args.target}-{metadata['source_sha256'][:10]}"
         label = {"transfer": "SAT transfer, swaps, packing and gate bounds",
                  "volume": "Superlinear SAT circuit and network bounds",
+                 "extension": "Five thresholds and sharp parity readout",
                  "separation": "P versus NP"}[args.target]
         code = worker.run(key, label + " · statement comparison", "lean", "Lake + 4 kernels",
-                          "", cmd, cwd=dest, env=env, build_owner="temporary")
-        raw = (worker.WORK / "logs" / (key + ".log")).read_text()
+                          "", cmd, cwd=dest, env=env, build_owner="temporary", separate_stderr=True)
+        log = worker.WORK / "logs" / (key + ".log")
+        raw = log.read_text()
+        if code:
+            sys.stderr.write(log.with_suffix(".err").read_text(errors="replace")[-4000:])
     else:
         with worker.build_slot(dest):
             proc = subprocess.run(cmd, cwd=dest, env=env, stdout=subprocess.PIPE, text=True)
@@ -162,7 +201,11 @@ def invoke(args, dest, metadata):
 def run_prepared(args, root, dest, metadata):
     result = invoke(args, dest, metadata)
     receipt = {**metadata, **summarize(args.target, result)}
-    if replay.source(root / "lean") != {k: receipt[k] for k in
+    if args.target == "extension":
+        with tempfile.TemporaryDirectory(dir=worker.WORK) as tmp:
+            if prepare(root, Path(tmp), args.target) != metadata:
+                raise ValueError("Revised sources changed during comparison")
+    elif replay.source(root / "lean") != {k: receipt[k] for k in
             ("source_sha256", "toolchain", "modules_excluding_root")}:
         raise ValueError("Solution sources changed during comparison")
     trusted = root / "verification" / "challenges"

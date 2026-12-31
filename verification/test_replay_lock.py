@@ -71,6 +71,19 @@ with worker.replay_slot('working-tree'):
                     self.fail("external build in use")
             self.assertTrue(output.is_dir())
 
+    def test_diagnostics_do_not_corrupt_json_reports(self):
+        with tempfile.TemporaryDirectory() as root, patch.object(worker, "WORK", Path(root)), \
+                patch.object(worker.shutil, "disk_usage") as usage:
+            usage.return_value.free = 110 * 1024**3
+            tree = Path(root)
+            program = "import sys; print('diagnostic', file=sys.stderr); print('[1]')"
+            code = worker.run("compare-test", "Test", "lean", "Local", "",
+                              [sys.executable, "-c", program], cwd=tree, separate_stderr=True)
+            self.assertEqual(code, 0)
+            job = json.loads((tree / "jobs/compare-test.json").read_text())
+            self.assertEqual(json.loads((tree / job["log"]).read_text()), [1])
+            self.assertEqual((tree / job["stderr"]).read_text().strip(), "diagnostic")
+
     def test_build_record_has_ownership_and_space(self):
         with tempfile.TemporaryDirectory() as root, patch.object(worker, "WORK", Path(root)), \
                 patch.object(worker.shutil, "disk_usage") as usage:

@@ -2,7 +2,7 @@ PYTHON ?= python3
 LAKE ?= lake
 LATEXMK ?= latexmk
 
-.PHONY: all build claims examples check verify paper test cache inventory compare compare-verify separation screen observations
+.PHONY: all build claims examples block-examples check verify paper test cache inventory compare compare-verify separation screen observations
 all: build claims examples paper
 
 cache:
@@ -31,6 +31,11 @@ separation:
 examples: build
 	cd lean && $(LAKE) env lean ../verification/Examples.lean
 
+# Compile the one additional example dependency outside the main proof library.
+block-examples:
+	cd lean && $(LAKE) build QGCT.Deletion.Calibration QGCT.Fourth.Horizon
+	cd lean && $(LAKE) env $(PYTHON) -B ../verification/block_examples.py
+
 screen:
 	$(PYTHON) -B research/screen.py
 
@@ -40,7 +45,7 @@ observations: build
 test:
 	$(PYTHON) -B -m unittest discover -s verification -p 'test_*.py'
 
-check: claims examples observations test
+check: claims examples block-examples observations test
 
 verify: check
 	$(PYTHON) -B verification/replay.py --compare verification/receipt.json
@@ -48,7 +53,13 @@ verify: check
 paper:
 	cd paper && $(LATEXMK) -pdf -interaction=nonstopmode -halt-on-error main.tex
 
-.PHONY: matrix matrix-compare matrix-verify website website-test
+.PHONY: matrix matrix-compare matrix-verify website website-test supplement supplement-verify
+supplement:
+	$(PYTHON) -B verification/compare.py extension
+
+supplement-verify:
+	$(PYTHON) -B verification/compare.py extension --expect verification/extension-receipt.json
+
 matrix: build
 	$(PYTHON) -B verification/matrix.py $(MATRIX_ARGS)
 
@@ -58,7 +69,7 @@ matrix-compare: build
 matrix-verify: build
 	$(PYTHON) -B verification/matrix.py $(MATRIX_ARGS) --compare --expect verification/volume-receipt.json
 
-website: paper
+website:
 	cd website && npm ci && npm run build
 
 website-test: website

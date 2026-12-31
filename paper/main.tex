@@ -64,36 +64,38 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We study what a circuit can reuse and what a quantum register
-must retain. On a fixed binary SAT encoding we prove a superlinear
-gate lower bound and count the mistakes of smaller circuits.
-For some \(a,c>0\) and all sufficiently large \(L\), every
-single-output Boolean circuit with fan-in at most two and at most
-\(cL(\log_2 L)^a\) gates errs on at least \(2^{\lfloor L/9\rfloor}\)
-exact unit-clause formulas of length \(L\) with pairwise
-incomparable variable sets. Gates may compute arbitrary truth
-tables and wires may be reused. The proof transfers a tensor
-network volume bound to the bit encoding. The unit-clause
-promise itself admits a polynomial-time decision procedure.
+We prove partial results toward \(\Ptime\ne\NP\).
+On a fixed binary encoding of SAT, for some \(a,c>0\) and
+all sufficiently large \(L\), every single-output Boolean circuit
+with fan-in at most two and at most \(cL(\log_2 L)^a\) gates
+errs on at least \(2^{\lfloor L/9\rfloor}\) exact unit-clause
+formulas of length \(L\) with pairwise incomparable variable sets.
+Gates may compute arbitrary truth tables and wires may be reused.
+We transfer a tensor network volume bound to the bit encoding.
+The unit-clause promise itself admits a polynomial-time algorithm.
+
+For general SAT we compare each initial list of polynomially
+clocked programs with all words through a given length. The
+resulting table has rank tending to infinity over every field
+exactly when \(\Ptime\ne\NP\). We determine the first four column
+thresholds exactly. With enough rows the rank through length five
+is four, and through length 118 it is at least five. A separation
+by this criterion requires ranks above every fixed bound.
+For programs that lack a work tape, a nonblank work write or
+one direction of work-head motion, we bound the length of a
+counterexample by half the description length plus 50.
+Each entry also has a realization by local switches, a Frobenius
+intertwining condition and a quantum return probability.
 
 With at most \(L-426\) gates, the number of distinct variable
-sets among the errors has base-two logarithm
+sets among the unit-clause errors has base-two logarithm
 \(L/8+\kappa_{11}\sqrt L+O(\log L)\), where
-\(\kappa_c=2^{-c/16}/(2\ln 2)\). We prove exponential
-concentration of the length distribution of their variable
-names. The same two terms give the logarithm of the minimum
-dimension for reading a uniformly random parity of a typical
-error support at fixed positive bias, counting both classical
-labels and quantum states.
-
-For the uniform question we construct a table comparing finite
-lists of polynomially clocked programs with a fixed SAT verifier.
-Each entry has three realizations through local switches, a
-Frobenius intertwining condition and a quantum return probability.
-Over every field the rank tends to infinity exactly when
-\(\Ptime\ne\NP\). We prove an eventual lower bound of four
-and give equivalent criteria using tensor prices and witness
-patterns. We formalize the results in Lean~4.
+\(\kappa_c=2^{-c/16}/(2\ln 2)\). The same two terms govern the
+dimension needed to read a random parity of a typical error set
+at fixed positive bias. For \(N\) possible sets and bias
+\(0\le b<1\) we prove a strict dimension bound above \(b^2 N\),
+counting both classical labels and quantum states.
+We formalize the results in Lean~4.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
@@ -140,6 +142,7 @@ patterns. We formalize the results in Lean~4.
 \input{profile}
 \input{first}
 \input{fourth}
+\input{fifth}
 \input{triples}
 \input{deletion}
 \input{anchors}

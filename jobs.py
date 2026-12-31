@@ -65,6 +65,24 @@ def evidence(path, job):
         result = WORK / "codex" / (meta.get("output", job["name"]) + ".md")
         if result.exists() and result.stat().st_size:
             links["Research note"] = result.read_text().strip()
+    if provider == "agy" and job.get("exit") == 0:
+        log = WORK / job["log"]
+        if log.is_file():
+            # A CLI diagnostic by itself is not evidence of a completed review.
+            lines = log.read_text().splitlines()
+            # Keep diagnostic examples quoted in a review. Only trim the CLI preamble.
+            body = []
+            for line in lines:
+                if line.startswith(("AGY_ERROR:", "[agy] print timeout")):
+                    break
+                if not body:
+                    if line.startswith("error:"):
+                        break
+                    if not line.strip() or line.startswith(("warning:", "[agy] ")):
+                        continue
+                body.append(line)
+            else:
+                links["Research note"] = "\n".join(body).strip()
     if provider == "claude":
         if job.get("exit") == 0 and (WORK / job["log"]).exists():
             result = (WORK / job["log"]).read_text()
@@ -200,8 +218,13 @@ def read_job(path, processes, branches=None):
         detail = "Awaiting final note"
         if "Warning: this sign-in can end" in log_tail(log):
             detail += " · sign-in may expire"
-    if provider == "lean" and log.exists():
-        tail = log_tail(log)
+    if status == "Running" and provider == "agy":
+        detail = "Awaiting review"
+    diagnostics = WORK / job["stderr"] if "stderr" in job else log
+    if not diagnostics.is_file():
+        diagnostics = log
+    if provider == "lean" and diagnostics.is_file():
+        tail = log_tail(diagnostics)
         counts = re.findall(r"\[(\d+/\d+)\]", tail)
         total = re.search(r"Build completed successfully \((\d+) jobs\)", tail)
         if total:
@@ -213,8 +236,11 @@ def read_job(path, processes, branches=None):
                 status = "Completed"
             elif "error:" in tail:
                 status = "Blocked"
-    if status == "Blocked" and log.is_file():
-        cause = worker.failure_reason(log_tail(log))
+    summary, links = evidence(path, job)
+    if status == "Completed" and provider in ("codex", "claude", "agy") and not links.get("Research note"):
+        status, detail = "Blocked", "Missing response"
+    if status == "Blocked" and diagnostics.is_file():
+        cause = worker.failure_reason(log_tail(diagnostics))
         if not detail or cause != "Needs attention":
             detail = cause
     if status == "Failed" and job.get("exit", 0) < 0:
@@ -225,11 +251,8 @@ def read_job(path, processes, branches=None):
         detail = " · ".join(filter(None, [f'Attempt {job["attempt"]}', detail]))
     active = status in ("Running", "Retrying")
     end = time.time() if active or branch else job.get("end", last)
-    summary, links = evidence(path, job)
-    if status == "Completed" and provider in ("codex", "claude") and not links.get("Research note"):
-        status, detail = "Blocked", "Missing response"
     kind = "Other"
-    if provider in ("codex", "claude"):
+    if provider in ("codex", "claude", "agy"):
         kind = "Research note"
     elif provider == "lean" and path.stem.startswith("compare-"):
         kind = "Statement check"
@@ -373,13 +396,13 @@ def terminal(watch):
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
+        port = str(self.server.server_port)
+        if self.headers.get("Host") not in ("127.0.0.1:" + port, "localhost:" + port):
+            return self.send_error(403)
         if self.path == "/":
             data = (ROOT / "jobs.html").read_bytes()
             mime = "text/html"
         elif self.path == "/api/credits" and getattr(self.server, "reserve", None) is not None:
-            if self.headers.get("Host") not in ("127.0.0.1:" + str(self.server.server_port),
-                                                "localhost:" + str(self.server.server_port)):
-                return self.send_error(403)
             sample = balance_for_minute(int(time.monotonic() // 60))
             data = json.dumps({"balance": sample, "reserve": self.server.reserve}).encode()
             mime = "application/json"

@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import jobs
 from verification import replay
@@ -27,6 +27,34 @@ class JobTests(unittest.TestCase):
     def read(self, processes=None, **changes):
         self.path.write_text(json.dumps({**self.job, **changes}))
         return jobs.read_job(self.path, processes or {})
+
+    def test_science_review_needs_a_final_answer(self):
+        running = self.read({17: "agy"}, provider="agy")
+        self.assertEqual(jobs.active_counts([running])["agents"], 1)
+        self.assertEqual(running["detail"], "Awaiting review")
+        self.log.write_text("warning: only a diagnostic\n")
+        self.assertEqual(self.read(provider="agy", exit=0)["state"], "Blocked")
+        self.log.write_text("Early return\n[agy] print timeout after 10m0s\n")
+        self.assertEqual(self.read(provider="agy", exit=0)["detail"], "Review timed out")
+        timeout = self.read(provider="agy", exit=3)
+        self.assertEqual((timeout["state"], timeout["detail"]), ("Blocked", "Review timed out"))
+        self.log.write_text("warning: only a diagnostic\nThe proof needs an extra hypothesis.\n")
+        done = self.read(provider="agy", exit=0, attempt=2)
+        self.assertEqual(done["state"], "Completed")
+        note = jobs.evidence(self.path, json.loads(self.path.read_text()))[1]["Research note"]
+        self.assertEqual(note, "The proof needs an extra hypothesis.")
+        review = "Review of the log\nerror: a quoted diagnostic\nwarning: a quoted warning"
+        self.log.write_text(review)
+        self.assertEqual(jobs.evidence(self.path, json.loads(self.path.read_text()))[1]["Research note"],
+                         review)
+
+    def test_local_routes_reject_nonlocal_hosts(self):
+        for path in ("/", "/api/jobs", "/api/status", "/api/credits", "/results/demo/0"):
+            with self.subTest(path=path):
+                handler = Mock(path=path, headers={"Host": "example.org:8765"})
+                handler.server.server_port = 8765
+                jobs.Handler.do_GET(handler)
+                handler.send_error.assert_called_once_with(403)
 
     def test_missing_output_is_not_success(self):
         self.assertEqual(self.read(exit=0)["state"], "Blocked")
@@ -94,6 +122,16 @@ class JobTests(unittest.TestCase):
         with patch.object(jobs, "ROOT", self.root):
             self.assertEqual(jobs.main_work(), dict(label="Boundary recovery", edit=""))
             self.assertEqual(jobs.active_counts(jobs.snapshot())["agents"], 0)
+
+    def test_lean_progress_and_error_share_the_diagnostic_stream(self):
+        self.log.write_text('{"text":"[1/2]"}')
+        err = self.root / "worker.err"
+        err.write_text("[17/23] tasks\n")
+        row = self.read({17: "lake"}, provider="lean", stderr=err.name)
+        self.assertEqual((row["state"], row["detail"]), ("Running", "17/23 tasks"))
+        err.write_text("error: build failed\n")
+        row = self.read(provider="lean", stderr=err.name)
+        self.assertEqual((row["state"], row["detail"]), ("Blocked", "Build needs correction"))
 
     def test_missing_build(self):
         self.log.write_text("warning: QGCT demo")

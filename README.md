@@ -13,11 +13,11 @@ Each column sets a maximum input length. Each row sets a budget for how many pol
 | Question | Verified result | Why it matters |
 | --- | --- | --- |
 | What would prove separation? | [P ≠ NP if and only if the table rank grows without bound](lean/QGCT/Prefix/Table.lean), over every field. | A proof can focus on whether each fixed list eventually fails. |
-| How far does the rank increase? | [Four distinct thresholds](lean/QGCT/Fourth/Horizon.lean) give rank at least four for all sufficiently large tables. | A finite rank bound alone allows the rank to stabilize. Separation requires exceeding every fixed bound. |
+| How far does the rank increase? | [Five distinct thresholds](verification/supplement/Fifth.lean) give rank at least five for all sufficiently large tables. [Through length five](verification/supplement/Steps.lean), enough rows give rank exactly four. | A finite rank bound alone allows the rank to stabilize. Separation requires exceeding every fixed bound. |
 | Can small circuits decide every formula? | [Below a superlinear gate budget](verification/SatVolume.lean), every circuit makes exponentially many mistakes even on formulas with one literal per clause. | Polynomial-time programs can use larger circuits. The unit-clause promise itself admits a polynomial-time test. |
 | What does quantum memory add? | [Answering later parity questions](lean/QGCT/NameGrowth/Price.lean) about a stored variable set forces a dimension cost. | A SAT decision asks for a single yes or no. The readout theorem quantifies the extra cost of retaining many possible answers. |
 
-The key step for P ≠ NP is to prove that **no fixed finite list keeps passing as input length increases**. The [conclusion on page 186](https://yoneda-qgct.vercel.app/quantum-geometric-complexity.pdf#page=186) explains the quantifiers. The [interactive table](https://yoneda-qgct.vercel.app/#table) shows the four distinct threshold values.
+The key step for P ≠ NP is to prove that **no fixed finite list keeps passing as input length increases**. The [conclusion](https://yoneda-qgct.vercel.app/papers/shared-circuits/conclusion/) explains the quantifiers. The [interactive table](https://yoneda-qgct.vercel.app/#table) shows the five columns that certify the rank bound.
 
 ## Theorems in the paper
 
@@ -29,11 +29,31 @@ The key step for P ≠ NP is to prove that **no fixed finite list keeps passing 
 
 **The exact square-root term.** For unit formulas the log₂ count is `L/8 + κ(11)√L + O(log L)`, with `κ(c) = 2^(−c/16)/(2 ln 2)`. This also holds for the maximum number of pairwise incomparable error supports with at most `L − 426` gates. For arbitrary decoder inputs, `κ(1) ≈ 0.691` replaces `κ(11) ≈ 0.448`. The [exact decoding criterion](lean/QGCT/NameGrowth/Raw.lean) accounts for incomplete frames and the variable zero. See [the proof](paper/growth.tex) and [Lean limits](lean/QGCT/NameGrowth/Rates.lean).
 
-**Quantum memory for the errors.** The distribution of name lengths concentrates exponentially, even in any largest antichain under the `L − 426` bound. Fix finitely many length cutoffs and keep only typical supports. If `N` remain, reading a uniformly random parity with average success at least `(1+b)/2` requires total dimension at least `b²N`. Dimension `N` suffices for perfect answers. The [proof](paper/profile.tex) charges classical labels and mixed states together. The [combined Lean theorem](lean/QGCT/NameGrowth/Price.lean) gives the exact logarithmic expansion at fixed `0 < b ≤ 1`. The parity is chosen after encoding, an extra demand beyond SAT decision.
+**Quantum memory for the errors.** The distribution of name lengths concentrates exponentially, even in any largest antichain under the `L − 426` bound. Fix finitely many length cutoffs and keep only typical supports. If `N` remain, reading a uniformly random parity with average success at least `(1+b)/2` requires total dimension [strictly above `b²N`](verification/supplement/Readout.lean#L321) for `0 ≤ b < 1`. At 75% accuracy on 256 possible sets this gives at least 65 dimensions. Dimension `N` suffices for perfect answers. The [proof](paper/profile.tex) charges classical labels and mixed states together. The [combined Lean theorem](lean/QGCT/NameGrowth/Price.lean) gives the exact logarithmic expansion at fixed `0 < b ≤ 1`. The parity is chosen after encoding, an extra demand beyond SAT decision.
 
 **Equivalent criterion in Lean.** For a fixed binary SAT verifier, P ≠ NP holds if and only if the ranks of its comparison tables tend to infinity. The theorem [`QGCT.Prefix.sat_rank`](lean/QGCT/Prefix/Table.lean) holds over every field.
 
-**Finite rank bound.** The [fourth threshold](lean/QGCT/Fourth/Horizon.lean) raises the eventual lower bound on rank to **4 over every field**. Every machine with index `i + 1 < 2^397` makes a mistake by input length 5,862. A specific [396-bit description](lean/QGCT/Fourth/Table.lean) passes all tests through length four. The [first three thresholds](lean/QGCT/First/Minor.lean) occur by then. All index bounds refer to one pinned enumeration. They do not measure running time.
+**The five thresholds.** The [proof](paper/fifth.tex) compares columns 0, 2, 4, 5 and 118. The first two thresholds repeat at the next length. Select a length in the [interactive table](https://yoneda-qgct.vercel.app/#table) to see the resulting triangular minor.
+
+| Words tested through length | Smallest passing list in the fixed enumeration | Lean proof |
+| --- | --- | --- |
+| 0 and 1 | `6434027381` | [First two columns](verification/supplement/Three.lean#L1063) |
+| 2 and 3 | `2143535781198407307336898788443777419426918266741` | [Next two columns](verification/supplement/Three.lean#L986) |
+| 4 | At least `2^161` and below `2^397` | [396-bit program](lean/QGCT/Fourth/Table.lean) |
+| 5 | At least `2^397` and below `2^493` | [Lower bound](verification/supplement/Threshold.lean#L1108) and [492-bit program](verification/supplement/Five.lean#L35) |
+| 118 | At least `2^493` | [Two cuts](verification/supplement/Compact.lean#L1258) and [case split](verification/supplement/Fifth.lean) |
+
+The table counts programs in a specified order. A large list size can describe a very short computation. The first passing program for the empty input executes a single instruction.
+
+**Try a counterexample.** The 492-bit program passes all 63 words through length five. On both `10100` and `101000` it prints one and halts at the third bit. The final zero of the second word adds an empty clause, so only the first formula is satisfiable. This rules out that one program at length six. A new threshold would require ruling out every program in the relevant list.
+
+Run `python3 -B -m unittest verification.test_witnesses -v` from the repository root with Python alone. The [examples](verification/test_witnesses.py) decode the first two list sizes, reconstruct the 396-bit and 492-bit programs from the printed tables and compare their answers with exhaustive assignment search. The Lean proofs supply the lower bounds on all competing programs.
+
+The [Lean example](verification/BlockExamples.lean) goes further. After `101` or `111` the displayed program accepts every continuation. On a uniform tail of `n` bits its error probability is at least `1 − (7/8)^⌊n/3⌋`. Any three consecutive zeros force an empty clause. This also explains why sampling uniform words can make a rule that always rejects look accurate. Run `make block-examples` to check this separate example in Lean.
+
+**A general bound for limited programs.** If a program has no work tape, never writes a nonblank work symbol, or lacks one direction of work-head motion, it [makes a SAT error](verification/supplement/Linear.lean) by length `⌊L/2⌋ + 50`, where `L` is the number of bits describing the program. The bound holds for every description length. A general program can write marks, leave them and later return to read them.
+
+**A bit and a qubit.** Choose two uniform bits. After encoding, sample one of four parities uniformly, including the empty question. The [optimal success rates](verification/supplement/Readout.lean#L864) are 13/16 for one classical bit and (5 + √3)/8 for one qubit. The qubit encoder uses four states arranged as a regular tetrahedron. This gives a finite separation between two memory models for the same experiment.
 
 **One error forces many local failures.** Fix a clause count and any proposed answer function on the raw words. If it errs on an encoding with at least one literal, then there are offsets p < q for which the two lengths p+4d and q+4d contain at least **2^d** distinct parents failing a local equation, for every d ≥ 0. The [two-length theorem](lean/QGCT/Consistency/Duplicate.lean) allows the parents to encode the same formula. The [uniform version](lean/QGCT/Certified.lean) asks whether this happens at arbitrarily large clause counts for each polynomially clocked program.
 
@@ -59,7 +79,7 @@ The [robust transfer](lean/QGCT/Joint/Robust.lean) holds even when the retained 
 
 **Why query hardness alone falls short.** In a family of [actual SAT encodings](lean/QGCT/Sight/Panels.lean), a polynomial-time test [reads the answer](lean/QGCT/Sight/Public.lean) from the formula. With only the verifier oracle, an observer with error at most one third needs [at least 2^((n+1)/2)/6 queries](lean/QGCT/Sight/Queries.lean) for n+1 hidden bits. The full formula length is larger. These bounds describe different access to the same inputs.
 
-**From four thresholds to separation.** The criterion requires these particular ranks to tend to infinity. Equivalently, for every finite list of polynomially clocked machines, find a length by which each machine has made at least one mistake on SAT. Different machines may fail on different inputs. [`fixed_test`](lean/QGCT/Prefix/Complete.lean) proves this equivalence.
+**From five thresholds to separation.** The criterion requires these particular ranks to tend to infinity. Equivalently, for every finite list of polynomially clocked machines, find a length by which each machine has made at least one mistake on SAT. Different machines may fail on different inputs. [`fixed_test`](lean/QGCT/Prefix/Complete.lean) proves this equivalence.
 
 The [verification targets](verification/Targets.lean) print the definitions, theorem statements and axiom dependencies. A successful replay checks those statements, including their hypotheses.
 
@@ -87,7 +107,7 @@ The [fixed-length criterion](lean/QGCT/Deletion/Cofinal.lean) is stronger in for
 
 ## Where to look
 
-* [Paper](paper/main.pdf) and [LaTeX source](paper/main.tex). For the main argument read *Five measurements of one return operator*, *One verifier and the order of two limits*, *Rank and noise on the table of comparisons*, *Superlinear cost on unit clauses* and *From four thresholds to unbounded rank*.
+* [Paper](paper/main.pdf) and [LaTeX source](paper/main.tex). For the main argument read *Five measurements of one return operator*, *One verifier and the order of two limits*, *Rank and noise on the table of comparisons*, *Superlinear cost on unit clauses*, *Five thresholds and the first six columns* and *From five thresholds to unbounded rank*.
 * [Exact statements](verification/Targets.lean) print the goals and the types and axioms of their proof contracts. [Claim index](verification/Claims.lean) selects the main mathematical declarations. The root [QGCT.lean](lean/QGCT.lean) imports the proof library.
 * [The decision bit](lean/QGCT/Alignment/Costs.lean) is one output of an exact matching for two lists of witness sets. [The paired trace](lean/QGCT/Pairing/Euler.lean) gives the decision by a threshold on a first Euler coefficient. [The two-order theorem](lean/QGCT/Quadrature/Rigidity.lean) and [the single-order optimum](lean/QGCT/Quadrature/Sharp.lean) instead quantify the cost of exact linear reconstruction.
 * [The two-array control](lean/QGCT/TraceRank/Observer.lean) has linear Boolean cost in its input length but exponential cost in the affine reconstruction model. [The general obstruction](lean/QGCT/TraceRank/Barrier.lean) covers every legal gate price on this family. This is why the arithmetic correspondence alone cannot certify circuit hardness.
@@ -123,25 +143,30 @@ python3 -B -m unittest discover -s verification -p 'test_*.py'
 
 The default toolchain is Lean 4.38.0-rc2. [Lake's lock file](lean/lake-manifest.json) fixes CSLib Frontier, CSLib, mathlib and their transitive dependencies. The paper refers to other proof projects for comparison. They are absent from the dependency graph.
 
-For a fresh sandboxed check of the released revision, run
+To repeat the four sandboxed checks recorded in this release, run each target from the repository root.
 
 ```sh
 make verify
+make compare-verify
+make matrix-verify
+make supplement-verify
 ```
 
-This repeats the ordinary checks and runs `lake check --paranoid --json` through [the replay driver](verification/replay.py). It expects Lean default, Lean paranoid, con-ron and con-leche to accept. The driver compares the result and the library source digest to the receipt. On a development checkout without a release receipt, or to check a changed library, run `python3 -B verification/replay.py` directly. A different source tree is a different proof run. The receipt is a report, and the fresh replay is the check.
+The first command repeats the ordinary checks and runs `lake check --paranoid --json` through [the replay driver](verification/replay.py). It expects Lean default, Lean paranoid, con-ron and con-leche to accept. The driver compares the result and the library source digest to the receipt. On a development checkout without a release receipt, or to check a changed library, run `python3 -B verification/replay.py` directly. A different source tree is a different proof run. The receipt is a report, and the fresh replay is the check.
 
 ## Compare the exact statements
 
 `make compare` runs `lake comparator --paranoid` in a fresh directory with no pre-existing Lake build. It tests [twenty-four statements](verification/challenges/Transfer.lean) against [their proofs](lean/QGCT/Certified.lean). The statements use only upstream definitions. They express the SAT transfer, two explicit finite catalog bounds, eventual rank at least 3 and at least 4, the witness packing criterion, the exact three-swap criterion, three linear circuit bounds, the even-dimensional Walsh optimum, Euclidean rank compression, the real Walsh attainment criterion, the complex Walsh minimum, a criterion counting failed literal deletions, a real factorization penalty, bounds on the number of variable sets, a polynomial lower bound on the proportion represented among errors, the exact raw input support criterion, the two growth theorems, concentration of name lengths, parity readout cost and its asymptotics. To compare a new run with the released `verification/transfer-receipt.json`, use `make compare-verify`. The check needs network access for a fresh dependency resolution. It can take much longer than an incremental build.
 
+`make supplement-verify` builds a fresh project from the [16 supplementary modules](verification/supplement) and their imports. It compares [eight independent statements](verification/challenges/Extension.lean) against the [solutions](verification/supplement/Results.lean) and checks the [receipt](verification/extension-receipt.json). The statements cover the first four columns, both finite failure lengths, two rank bounds, the error horizon for limited programs and two quantum readout results. The proof of the strict dimension bound allows a different quantum register for each classical label.
+
 `make inventory` compares the types of imported project theorems with both P ≠ NP and P = NP using Lean's kernel. It finds direct matches up to definitional equality. It does not search for deductions from several lemmas.
 
-`make separation` is a separate **test for unconditional separation**. It requires a theorem named `YonedaAI.separation` of the exact type in [Separation.lean](verification/challenges/Separation.lean). It is expected to fail until the library contains this proof. The three trusted statement files use `sorry` only to declare the questions, following the comparator convention. They are outside the solution tree. A placeholder in a solution cannot pass the axiom check.
+`make separation` is a separate **test for unconditional separation**. It requires a theorem named `YonedaAI.separation` of the exact type in [Separation.lean](verification/challenges/Separation.lean). It is expected to fail until the library contains this proof. The four trusted statement files use `sorry` only to declare the questions, following the comparator convention. They are outside the solution tree. A placeholder in a solution cannot pass the axiom check.
 
 ## Reproduce the superlinear bounds
 
-Run `make matrix` to build the five [closed SAT bounds](verification/SatVolume.lean) and print their axioms. This is a separate check from `make check`. The [driver](verification/matrix.py) uses [CSLib Frontier’s comparison](https://github.com/cslib-community/cslib-frontier/tree/a707f42e512d94c132c09c5cf1ee4c08bc44863f/comparisons/MatrixExponent) to obtain the 489-file closure from [OpenAI’s pinned proof](https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/lean). It checks the digest before applying the Frontier compatibility patch and thirteen changes of proof steps for the pinned toolchain. The external sources stay under `.work/matrix/`. You can supply the matching local checkout via `make matrix MATRIX_ARGS="--source /path/to/math"`.
+Run `make matrix` to build the five [closed SAT bounds](verification/SatVolume.lean) and print their axioms. This is a separate check from `make check`. The [driver](verification/matrix.py) uses [CSLib Frontier’s comparison](https://github.com/cslib-community/cslib-frontier/tree/a707f42e512d94c132c09c5cf1ee4c08bc44863f/comparisons/MatrixExponent) to obtain the 489-file closure from [OpenAI’s pinned proof](https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/lean). It checks the digest before applying the Frontier compatibility patch and thirteen changes of proof steps for the pinned toolchain. The receipt’s `openai_sources_sha256` identifies the original, unmodified dependency. Its `source_sha256` covers the adjusted files actually checked, local proofs and package pins. For an offline comparison the [file hashes](verification/volume-upstream.json) record those adjusted dependencies. The external sources stay under `.work/matrix/`. You can supply the matching local checkout via `make matrix MATRIX_ARGS="--source /path/to/math"`.
 
 For an independent comparison of the five statements against [definitions from the dependencies](verification/challenges/Volume.lean), run `make matrix-compare`. To require that the fresh result also matches the released receipt, use `make matrix-verify`. After the first download, `MATRIX_ARGS=--reuse` rechecks the retained sources and avoids downloading that closure again. The clean comparator itself may still fetch dependencies.
 

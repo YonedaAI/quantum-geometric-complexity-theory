@@ -1,4 +1,4 @@
-\section{From four thresholds to unbounded rank}\label{sec:remaining}
+\section{From five thresholds to unbounded rank}\label{sec:remaining}
 
 The finite and asymptotic results concern the same sequence. Let \(b_j^*\) be the least machine budget sufficient for
 all words through length \(j\) in \cref{sec:accuracy}. The separation criterion is
@@ -10,8 +10,13 @@ The positive assertion is equivalent to \(\Ptime\ne\NP\), by
 every fixed finite list fails. The local comparison, the common
 optimizer, and the packing inequality all preserve this obligation.
 The thresholds count changes in which machine succeeds. Their
-rate of change depends on the enumeration. The four thresholds
-in \cref{th:first,th:fourth} show a finite initial change.
+rate of change depends on the enumeration. Our finite result, \cref{th:fifth}, rules out every list
+of fewer than \(2^{493}\) programs in the chosen order.
+In particular, testing through length five suffices for lists
+of fewer than \(2^{397}\) programs. The next question is whether
+one can construct a failing length for an arbitrary budget \(c\).
+A single program passing at every length would instead bound the
+entire sequence by its position in the list.
 The equivalent questions in \cref{th:triples,prop:ordered}
 concern the behavior of individual programs on three prescribed
 swaps or on one prescribed deletion. The quantitative conclusion
@@ -96,8 +101,8 @@ The quantifiers negate eventual domination by a power. Apply
 \qedref{See \path{QGCT.Routing.detector}, \path{Obstruction},
 \path{transfer} and \path{sufficient}.}
 
-The equivalences settle neither side. Three distinct failures explain
-why the statements above leave a substantive problem. First, a small
+Three examples explain what a proof using these equivalences
+must control. First, a small
 Born probability can coexist with an answer that is already an input
 wire (\cref{th:three-costs}). Second, recovering a higher-dimensional
 observable or even linearly reconstructing a single decision bit can

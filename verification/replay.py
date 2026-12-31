@@ -38,8 +38,45 @@ def accepted(report):
     return (report["sandboxed"] is True and report["judgement"] == "accepted"
             and set(report["kernels"]) == KERNELS
             and set(report["kernels"].values()) == {"success"}
+            and set(report["stages"]) == {"resolve_dependencies", "build_report", "check_axioms"}
             and set(report["stages"].values()) == {"success"}
             and set(report["axioms"]) <= STANDARD)
+
+
+def imports(path):
+    """Read single-line imports from a Lean module header, skipping nested comments."""
+    depth = 0
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = ""
+        while raw:
+            token = re.search(r"/-|-/" if depth else r"/-|--", raw)
+            if not token:
+                if not depth:
+                    line += raw
+                break
+            if not depth:
+                line += raw[:token.start()] + " "
+            if token[0] == "--":
+                break
+            depth += 1 if token[0] == "/-" else -1
+            raw = raw[token.end():]
+        line = line.strip()
+        if not line or line in {"module", "prelude"}:
+            continue
+        header = re.fullmatch(r"(?:(?:public|meta)\s+)*import\s+(?:all\s+)?(\S+)", line)
+        if not header:
+            if re.match(r"(?:(?:public|meta)\s+)*import\b", line):
+                raise ValueError(f"Unsupported import in {path}: {line}")
+            break
+        yield header[1]
+
+
+def local_imports(path):
+    for name in imports(path):
+        if name == "QGCT" or name.startswith("QGCT."):
+            if not re.fullmatch(r"QGCT(?:\.\w+)*", name):
+                raise ValueError(f"Unsupported local module name in {path}")
+            yield name
 
 
 def source(lean):
@@ -48,12 +85,11 @@ def source(lean):
                for p in sorted((lean / "QGCT").rglob("*.lean"))}
     modules["QGCT"] = lean / "QGCT.lean"
     todo, seen = ["QGCT"], set()
-    imports = re.compile(r"^\s*(?:public\s+)?import\s+(?:all\s+)?(QGCT(?:\.\w+)*)\s*$", re.M)
     while todo:
         name = todo.pop()
         if name not in seen:
             seen.add(name)
-            todo.extend(imports.findall(modules[name].read_text(encoding="utf-8")))
+            todo.extend(local_imports(modules[name]))
     if seen != set(modules):
         raise ValueError("unreachable local modules: " + ", ".join(sorted(set(modules) - seen)))
     files = [*modules.values(), lean / "lakefile.toml", lean / "lake-manifest.json",

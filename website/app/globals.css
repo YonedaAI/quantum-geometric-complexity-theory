@@ -57,7 +57,7 @@ h1{font-size:clamp(64px,6.78vw,100px);letter-spacing:-.053em;line-height:1.004;m
 .line-link{color:var(--accent);display:inline-flex;margin-top:23px}
 .experiment{padding:28px 32px 36px;background:var(--surface);border-radius:13px;border:1px solid var(--border);min-width:0}
 .plothead,.lengths{display:flex;align-items:center;gap:4px}
-.plothead{justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:21px;font-size:15px;font-weight:560}
+.plothead{flex-wrap:wrap;row-gap:12px;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:21px;font-size:15px;font-weight:560}
 .plothead p{color:var(--text)}
 .lengths{background:var(--bg);border-radius:8px;padding:4px}
 .lengths button{padding:7px 14px;border-radius:5px;min-width:38px;font-variant-numeric:tabular-nums;color:var(--text-muted)}
@@ -66,15 +66,17 @@ h1{font-size:clamp(64px,6.78vw,100px);letter-spacing:-.053em;line-height:1.004;m
 .plot{display:grid;grid-template-columns:minmax(200px,1.3fr) minmax(130px,1fr);align-items:center;gap:7%;padding:22px 0 0}
 table{border-spacing:5px;width:100%;font-variant-numeric:tabular-nums;margin-left:-5px;text-align:center}
 th,td{transition:opacity .25s}
-th{font:480 14px/1.6 DM,sans-serif;min-width:2em;color:var(--text-muted)}
-td{font:520 19px/1.1 DM,sans-serif;border-radius:4px;height:clamp(37px,3.65vw,55px);width:20.5%}
+th{font:480 14px/1.6 DM,sans-serif;min-width:1.8em;color:var(--text-muted)}
+td{font:520 19px/1.1 DM,sans-serif;border-radius:4px;height:clamp(37px,3.65vw,55px);width:16.5%}
 tbody th{text-align:right;font:19px/1.25 NR,Georgia,serif;padding:0 6px 0 0}
 th sub{font-size:12px}
 .diag{color:var(--bg);background:var(--accent)}
 .one{background:#1d514e;color:#c1fcf0}
 .zero{background:#162a33;color:#9cb6bd}
 .faint{opacity:.35}
-.plottext{font-size:15.5px;line-height:1.5}
+.plottext{min-width:0;font-size:15.5px;line-height:1.5}
+.exact-size{margin-top:14px;font-size:14px}
+.exact-size strong{display:block;margin-top:3px;color:var(--text);font-weight:540;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;user-select:all}
 .rank{font-size:36px;color:var(--accent);line-height:1.12;letter-spacing:-.032em;margin:12px 0}
 .summary,.related .papers article,.publication-row{display:grid;grid-template-columns:36fr 60fr;gap:4%}
 .summary p{max-width:625px;align-self:center}
@@ -189,6 +191,8 @@ footer .brand{font-size:19px}
 .register .register-plot .register-number{font:460 clamp(30px,3vw,43px)/1.2 NR,Georgia,serif;margin-block:7px 1px;letter-spacing:-.04em;color:var(--text)}
 .register-number strong{font-weight:470;color:var(--accent)}
 .register .register-note{margin-top:12px;color:var(--text)}
+.register-law span{color:var(--gold);font-weight:550}
+.explain .links{display:flex;flex-wrap:wrap;gap:0 25px}
 .register-law{border-top:1px solid var(--border);padding-top:17px}
 @media (max-width:1150px){
   .register .plothead{flex-wrap:wrap;row-gap:10px}

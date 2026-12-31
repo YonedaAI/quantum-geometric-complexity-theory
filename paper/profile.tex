@@ -12,7 +12,8 @@ a length distribution that persists even if a circuit chooses the
 population of sets. An orthogonality argument then gives the
 dimension needed to answer the parity questions. The order of the
 two operations matters. A sender who already knows the question
-can simply send the answer.
+can simply send the answer. Throughout this section \(\log\)
+without a subscript denotes the natural logarithm.
 
 \subsection{A length distribution shared by large families}
 
@@ -201,6 +202,137 @@ over \emph{all} queries, a stronger property than separation by a list.
 \path{effect_inner}, \path{memory_bound} and \path{basis_reads}
 in \path{QGCT.NameGrowth}. The minimum and the bounds are in
 \path{YonedaAI.parity_price}.}
+
+\subsection{The empty question has a price}
+
+The receiver knows one parity before seeing the message.
+It is tempting to drop that question from the calculation.
+Keeping it determines a strict finite correction, even when
+the old dimension bound was already an integer.
+
+\begin{theorem}[A fixed row in the parity table]\label{th:strict-readout}
+For \(0\le b\le1\),
+\[
+ d_b(\mathcal F)\ \ge\
+ N\left(b^2+\frac{(1-b)^2}{m}\right).
+\]
+In particular \(d_b(\mathcal F)>Nb^2\) for \(b<1\).
+If \(m>1\) and \(mb\ge1\), a sharper bound is
+\[
+ d_b(\mathcal F)\ \ge\
+ \frac{N}{m}\left(1+\frac{(mb-1)^2}{m-1}\right).
+\]
+\end{theorem}
+
+\begin{proof}
+Set the effect for \(q=0\) to the identity in every block.
+This can only improve the success probability. With the vectors
+of \cref{th:parity-price}, write
+\[
+ R_q=\sum_S z_{qS}\langle u_S,v_q\rangle .
+\]
+Thus \(R_0=N\) and \(\sum_q R_q\ge bmN\). Apply Cauchy--Schwarz
+to each row before summing. Orthogonality gives
+\[
+ \sum_q R_q^2\le d\sum_q\left\|\sum_S z_{qS}u_S\right\|^2
+ = dm\sum_S\operatorname{Tr}(\rho_S^2)\le dmN.
+\]
+Centering each row at \(bN\) now gives
+\[
+ (1-b)^2N^2\le\sum_q(R_q-bN)^2\le dmN-mb^2N^2 .
+\]
+For the last assertion the remaining \(m-1\) scores sum to at
+least \((mb-1)N\ge0\). Their squares sum to at least
+\((mb-1)^2N^2/(m-1)\). Add \(R_0^2=N^2\) and divide by \(mN\).
+\end{proof}
+
+For example, a family of 256 supports requires total dimension
+at least 17, 65 and 145 for success probabilities \(5/8,3/4\)
+and \(7/8\), respectively. Perfect recovery costs exactly 256.
+These are dimensions, so the middle estimate rules out a
+six-qubit message even with general mixed states and effects.
+
+For \(0\le b\le1\) the argument also permits a nonuniform
+distribution \(p_S\) on the supports. For any sign table with
+orthogonal columns and \(k\)
+rows identically \(+1\), use \(p_Su_S\) in the row sums. Now each
+constant row scores one and the sum of squares is at most
+\(dm\sum_S p_S^2\). Thus
+\[
+ d\sum_S p_S^2\ \ge\ b^2+\frac{k}{m}(1-b)^2 .
+\]
+The collision probability of the input distribution replaces
+\(1/N\). The queries are still uniform.
+
+\qedref{See \path{QGCT.NameGrowth.weighted_gap},
+\path{constant_optimum}, \path{price_anchored},
+\path{price_strict} and \path{grid_example}.
+The independent statement \path{YonedaAI.strict_readout}
+compares the strict inequality for \(b<1\).}
+
+\subsection{Two bits and four questions}
+
+Take all subsets of two names. There are four questions, the
+empty parity, the two single bits and their sum modulo two.
+Removing the empty question gives a generalized random access
+code. The qubit upper bound for the three balanced functions
+also follows from Theorem 2 of \cite{grac}. Here we include
+the empty question, allow the encoder to split its dimension
+between labels, and track equality in the estimates.
+
+\begin{proposition}\label{prop:two-bit}
+A single classical bit has optimal success \(13/16\), even
+with a randomized encoder. At total dimension at most two the
+optimal success is \((5+\sqrt 3)/8\).
+\end{proposition}
+
+\begin{proof}
+The success probability is \(1/2+\sum_qR_q/32\).
+A deterministic classical encoder partitions the four inputs
+into two classes. For a balanced parity, a class contributes
+the absolute sum of its signs if the receiver uses the majority
+answer. A singleton and its complement give two correct units of
+signed correlation on each of the three balanced rows. A split
+into pairs gives four on one row and zero on the other two,
+since exactly one nonzero parity is constant on a given pair.
+An empty class gives zero on all three. Add four for the empty
+question to obtain a maximum of ten. Each randomized encoder
+is a mixture of deterministic ones. For a fixed receiver its
+score is the corresponding average.
+
+For the quantum bound set \(R_0=4\) as above. The other three
+squares sum to at most \(2\cdot4\cdot4-16=16\), so their sum
+is at most \(4\sqrt3\). To attain equality, let \(x,y\) be
+the two input signs and use the pure qubit with Bloch vector
+\((x,y,xy)/\sqrt3\). Measuring the corresponding Pauli
+coordinate returns each of the three signs with bias
+\(1/\sqrt3\). The four Bloch vectors are the vertices of a
+regular tetrahedron.
+\end{proof}
+
+For \(d\le2\) the proof also bounds the loss incurred by an
+imperfect encoding. Write \(w=4/\sqrt3\) and use the original
+row scores, so \(R_0\le4\). The purity estimate applied
+after that replacement gives
+\(16+\sum_{q\ne0}R_q^2\le8\sum_S\operatorname{Tr}(\rho_S^2)\).
+Completing the squares yields
+\[
+\begin{split}
+ 8\left(4-\sum_S\operatorname{Tr}(\rho_S^2)\right)
+ +\sum_{q\ne0}(R_q-w)^2+2w(4-R_0)
+ \ \le\ 2w\left(4(1+\sqrt3)-\sum_qR_q\right).
+\end{split}
+\]
+All terms on the left are nonnegative. At the optimum the
+states are pure, \(R_0=4\) and the three nonconstant scores
+all equal \(w\). These equalities leave the choice of qubit
+coordinates free.
+
+\qedref{In \path{QGCT.NameGrowth.TwoBits} see
+\path{classical_stability}, \path{classical_optimal},
+\path{state_overlap}, \path{response}, \path{quantum_stability},
+\path{quantum_rigid} and \path{quantum_optimal}.
+The comparison statement is \path{YonedaAI.two_bit_optima}.}
 
 \subsection{The cost on typical mistakes}
 

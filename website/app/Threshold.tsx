@@ -2,14 +2,15 @@
 import { useState } from 'react'
 
 const steps = [
-  { m:'0', text:<>The empty word is the only input tested. The first passing budget is positive and below 2<sup>33</sup>.</> },
-  { m:'2', text:<>By length two, every budget below 2<sup>80</sup> fails. The first passing budget lies below 2<sup>161</sup>.</> },
-  { m:'4', text:<>The first passing budget reaches at least 2<sup>161</sup>. One 396-bit machine description suffices for all the tests through length four.</> },
-  { m:'5,862', text:<>Every budget below 2<sup>397</sup> fails by length 5,862. The four sampled columns form a triangular matrix with determinant one in every field.</> }
+  { m:'0', text:<>The first program that gets the empty word right also handles both one-bit words. The column repeats at length one.</> },
+  { m:'2', text:<>The first passing program uses 160 bits. Every program that short passing through length two also passes through length three.</> },
+  { m:'4', text:<>The first passing list contains at least 2<sup>161</sup> programs. A 396-bit description suffices, so the list has fewer than 2<sup>397</sup> entries.</> },
+  { m:'5', text:<>Lists below 2<sup>397</sup> fail. A 492-bit program passes all 63 tests. It accepts both <code>10100</code> and <code>101000</code>, missing the empty clause added by the final zero. That rules out one program at length six.</> },
+  { m:'118', text:<>Every list of fewer than 2<sup>493</sup> programs fails by length 118. These five columns give a square with determinant one over every field. Other columns could raise the rank further.</> }
 ]
 
-export default function Threshold() {
-  const [step, setStep] = useState(3)
+export default function Threshold({firstSizes}:{firstSizes:string[]}) {
+  const [step, setStep] = useState(steps.length-1)
   return <div className="experiment">
     <div className="plothead">
       <p>Input length cutoff</p>
@@ -26,8 +27,10 @@ export default function Threshold() {
         </tr>)}</tbody>
       </table>
       <div className="plottext" aria-live="polite">
-        <p className="rank">Rank ≥ {step+1}</p>
+        <p className="rank">Rank {step===steps.length-1?'≥':'='} {step+1}</p>
         <p>{steps[step].text}</p>
+        {firstSizes[step] && <p className="exact-size">First passing list size
+          <strong>{firstSizes[step]}</strong></p>}
       </div>
     </div>
   </div>

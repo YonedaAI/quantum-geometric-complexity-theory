@@ -1,0 +1,560 @@
+\section{Five thresholds and the first six columns}\label{sec:fifth}
+
+How much of a column can change when the input limit increases
+by one? The first two increases each follow a repeated column.
+The third comes immediately after the second.
+
+\begin{theorem}[The initial SAT profile]\label{th:fifth}
+For the enumeration and decoder of \cref{th:first}, put
+\[
+ A=6434027381,\qquad
+ B=2143535781198407307336898788443777419426918266741.
+\]
+Then
+\[
+\begin{aligned}
+ b_0^*=b_1^*&=A,& b_2^*=b_3^*&=B,\\
+ 2^{161}&\le b_4^*<2^{397},&
+ 2^{397}&\le b_5^*<2^{493}\le b_{118}^* .
+\end{aligned}
+\]
+Over every field, \(\rank T^*_{c,5}=4\) for \(c\ge b_5^*\).
+For \(m\ge118\) and \(c\ge b_{118}^*\), \(\rank T^*_{c,m}\ge5\).
+\end{theorem}
+
+The numbers \(A,B\) count programs, including the successful
+one. Their sizes reflect the binary format and its ordering.
+For example, the first witness is a single instruction that
+prints on blank input. It is the location of that instruction
+in the enumeration that costs billions of entries.
+
+\subsection{The first two plateaus}
+
+Here are details for reproducing the large integers without
+listing the programs. Write \(t(w)\) for the string obtained
+by replacing each bit \(a\) by \(1a\), and \(f(w)=t(w)0\).
+Juxtaposition denotes concatenation. Use the three row strings
+\[
+ D=0001010,\qquad E=f(01010)\,11001010000,\qquad
+ F=f(10)\,0000.
+\]
+For \(w=w_0\cdots w_{L-1}\) put
+\(I(w)=2^L+\sum_{j<L}2^jw_j\). Direct evaluation gives
+\[
+ A=I(t(00\,t(D))),\qquad
+ B=I(t(00\,f(D)f(E)t(F))).
+\]
+The first machine prints one on the empty input and halts
+silently on either singleton. The second retains that blank
+instruction. In state zero on a one it prints one, moves right
+and enters state one. On blank in state one it returns to
+state zero without moving. Thus a leading one followed by
+a second bit leaves exactly one output. A lone one leads to
+a second print and fails the output test.
+
+For minimality, charge a productive row of raw length \(h\)
+an amount \(4h+2\) before the final framing correction.
+Each row is framed twice. The two header terminators cost four
+bits and omitting the last row terminator saves two. In
+particular a blank print requires at least \(4\cdot7+2=30\)
+bits, plus the remaining two header bits. Equality forces both
+header fields to be empty. Minimizing the mandatory bits in
+the last row gives \(D\).
+
+The two-bit calculation must also allow work tapes, repeated
+keys and an incomplete last frame. We record the finite
+classification used in the proof. A description of at most
+160 bits passing the tests through length two has zero work
+tapes and initial state zero. Its three productive rows are
+a printing blank, a right move on one printing one and entering
+state one, and a second blank response. Their respective charges
+are \(30,90,38\), using all \(158\) bits available after framing.
+Here is the accounting behind the classification. The empty
+word forces a printing blank. Comparing the singleton one
+with its two extensions forces a continuing crossing on one.
+A single eligible blank key cannot both accept the empty input
+and suppress the singleton with these costs. With two blank
+keys, the distinct sources and the output test force the second
+source to be state one. The Lean derivation in \path{outline}
+bounds each field before imposing the 160-bit limit, including
+the work edits and the destination of the crossing. In
+particular it derives equality in the three charges, leaving
+no room for an additional silent row or a terminator.
+
+At equality the minimal bit patterns for these rows are
+\(D,E,F\). Each is a coordinatewise lower bound on its
+corresponding raw row of the same length. Framing preserves
+this order. Comparing the six permutations by \(I\) selects
+\(D,E,F\) in that order. The classification also implies that
+every successful description this short accepts exactly the
+empty word and words of length at least two beginning in one.
+This agrees with the decoder through length three, proving
+both equalities in the first line of \cref{th:fifth}.
+
+\qedref{See \path{QGCT.ThirdCut.billing}, \path{outline},
+\path{shape}, \path{language}, \path{order_min}, \path{least_index},
+\path{exact_value}, \path{exact_empty} and \path{YonedaAI.first_columns}.}
+
+\subsection{A short test for the fourth threshold}
+
+The bounds on \(b_4^*\) follow from \cref{th:first,th:fourth}.
+Suppose \(i+1<2^{397}\) and the program at \(i\) passes through
+length five. It is limited by the four-bit test in
+\cref{sec:fourth}. We may therefore work with its projected
+reader. The clock exceeds the number of relevant configurations,
+so acceptance for this test can be treated as eventual success.
+
+\begin{lemma}\label{lem:six-keys}
+Besides a productive blank response, the table needs two
+continuing keys on zero, at least one moving, and three
+productive keys on one, at least two moving and continuing.
+\end{lemma}
+\begin{proof}
+The main word comparisons are below. A plus means that the
+decoder accepts. We also use rejection of \(1\) and acceptance
+of \(11,111\) and \(1111\).
+\[
+\begin{array}{cc}
++ & -\\ \hline
+10010 & 10000\\
+100 & 1000\\
+1110 & 1100\\
+11100 & 1100\\
+11011 & 1101
+\end{array}
+\]
+The first pair forces travel past two consecutive zeros.
+With just one continuing key on zero, passing those zeros
+restores the same source. Inserting a zero into \(100\)
+would preserve acceptance. In making this inference one must
+also compare the output histories. A repeated printing step
+would already spoil the accepting traversal of the first pair.
+The argument for two moving keys on one uses \(1110\) and
+the contrast between \(100\) and \(1100\), allowing stationary
+steps between advances.
+
+Suppose these two moving keys are all the productive responses
+on one. With opposite directions the direction at each source
+is fixed. Identify the two inner crossings of a run of three
+ones. A right-moving source advances to the next cell, and
+a left-moving one returns to the preceding cell. The resulting
+run on two ones has the same successful exit or terminal
+answer. This is the contraction in \path{Directed.contract},
+proved by induction on the successful run, including returns
+from the suffix. It transfers \(11100\) to \(1100\).
+Two left moves cannot pass the first bit. With two right moves,
+the first two visits must use distinct keys. On the third one
+a repeat of the second key must be silent, since \(111\)
+is accepted. Inserting that step in \(100\) would accept
+\(1100\). A return to the first key repeats both steps
+on \(1111\). Its acceptance forces both steps to be silent,
+so deleting the first two steps on \(111\) would accept \(1\).
+Neither repeat is possible. Acceptance of \(111\) therefore
+requires the first two steps to have printed exactly one
+symbol, a one.
+
+To distinguish \(11011\) from \(1101\) the reader must cross
+the zero and continue on the following one. Using the first
+key there would repeat the printing pair on \(11011\). Using
+the second key must be silent and would leave the reader
+on \(1101\) in the same state, with the same output and blank
+suffix, as after \(11\). Each return to the preceding one
+moves right again, so acceptance of \(11\) would transfer to
+\(1101\). This final case is the sequence of transitions
+\path{Leads.not_snd}, \path{Leads.not_fst}, \path{Leads.emitted}
+and \path{Leads.impossible}. A further productive key may halt
+while printing, so the argument requires only two moving keys.
+\end{proof}
+
+The six distinct rows cost at least 94 raw units before
+charging for the required print. In fact the base charges
+are \(5+2\cdot11+3\cdot15\), three input moves cost at
+least six more, and distinct sources on each symbol contribute
+at least \(4+12\). Without work tapes, two distinct states
+cost at least \(4(0+1)\) extra units and three cost at least
+\(4(0+1+2)\). With work tapes each of the five bit keys
+already costs at least four extra units for the nonempty
+work field. The print costs two. Including the header
+and the five internal row boundaries gives
+\(4(94+2)+14=398\) bits, contradicting the limit of 396.
+Thus a word of length at most five detects every such program.
+
+For the upper bound use the following table without work
+tapes, initially in state one. A dash in the output column
+means silence. Unlisted keys halt silently.
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+State & Input & Motion & Output & Next\\
+\midrule
+1 & blank & stay & 1 & halt\\
+1 & 1 & right & --- & 2\\
+2 & 0 & right & --- & 0\\
+2 & 1 & right & --- & 0\\
+0 & blank & stay & 1 & halt\\
+0 & 1 & stay & 1 & halt\\
+0 & 0 & right & --- & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+At length five the decoder accepts precisely words starting
+in one with a one in position three or four. The table agrees
+there and on every shorter word, halting within six steps.
+The word \path{fivePacked} uses 492 bits, so \(b_5^*<2^{493}\).
+
+\qedref{See \path{QGCT.FixedWidth.zero_pair}, \path{three},
+\path{Charge.six_weights}, \path{length_bound}, \path{lower},
+\path{QGCT.AfterRelease.five_size}, \path{five_correct},
+\path{through_five} and \path{YonedaAI.short_catalog}.}
+
+\subsection{A program that passes the first 63 tests}\label{sec:block-example}
+
+The program in the table first fails at length six. Both \(10100\) and \(101000\)
+make it print one and halt on the third bit. Only the first
+word is satisfiable. The new zero starts an empty clause.
+More generally, the program accepts every continuation of
+\(1b1\) for either bit \(b\). For all \(b,c\in\{0,1\}\),
+every word starting with \(1b1c00\) contains an empty clause.
+
+There is a useful quantitative version of this example.
+For each integer \(n\ge0\), choose \(t\) uniformly from
+\(\{0,1\}^n\) and put \(x=u(t)\,t\,v(t)\). The surrounding
+strings can be arbitrary functions of \(t\). Every total
+deterministic rule \(D\) from binary words to bits, including
+one that first preprocesses the input, satisfies
+\[
+ \left|\Pr[D(x)=1]-\Pr[D(x)\ne\mathrm{SAT}(x)]\right|
+ \le (7/8)^{\lfloor n/3\rfloor},
+\]
+where \(\mathrm{SAT}(x)\) is the bit for the decoded formula.
+Indeed, the two events agree on every negative word.
+Any run of three zeros forces an empty clause regardless of
+where the decoder was in a frame. The first two zeros suffice
+to finish any pending pair and terminate the frame. The third
+forces an empty clause if none has occurred yet. Each disjoint
+triple of the uniform block avoids \(000\) with probability
+\(7/8\), independently of the other triples. This proves the
+bound without any independence assumption on the surrounding
+strings.
+
+For either bit \(b\), on \(x=1b1\,t\) the program errs with
+probability at least \(1-(7/8)^{\lfloor n/3\rfloor}\).
+The same estimate gives a small error rate for a rule that
+always rejects on these inputs. Uniform block sampling can
+miss the positive words that matter for worst-case decision.
+
+\qedref{The examples \path{sparse_block}, \path{error_rate},
+\path{fixed_prefix}, \path{six_bit_failure} and \path{prefix_mistakes}
+are in \path{verification/BlockExamples.lean}. Run
+\path{make block-examples} to check them separately from the
+eight comparison statements.}
+
+\subsection{Where a short program could hide a mark}
+
+For the next threshold suppose \(i+1<2^{493}\), so the
+description has length \(L\le492\). The extra space allows
+actions that the 396-bit argument excluded. We give the case
+division explicitly. The transition lemmas used in the cases
+are proved over arbitrary decoded descriptions in the
+supplementary Lean files.
+
+\begin{lemma}\label{lem:five-limited}
+If such a program agrees through length five, it is limited.
+\end{lemma}
+\begin{proof}
+Assume there is at least one work tape and the table contains
+a nonblank write and both directions of work motion. Charge
+\(W\) by adding four per nonblank write, two per erasure
+and two per moving work head over distinct rows. A write
+and a move in the same edit pay both charges. Thus \(W\ge8\).
+For at least four rows, the decoding estimate is
+\[
+                       C+4W\le117.
+\]
+Here \(C\) sums the productive row costs for the key, input
+motion and successor, before work edits and printing.
+The two header terminators cost four bits, the positive
+tape count costs at least four more and three internal row
+boundaries cost six. At least two raw units go to printing.
+A work edit is framed twice inside a raw row, giving the
+multiplier four. Thus \path{TapePrice.budget} gives
+\(4(C+4W)+14+8\le492\). We apply this estimate only after
+identifying four distinct rows.
+
+Count distinct eligible keys by input symbol. There must be
+a right crossing on each bit. A third key on one, or two
+keys on each bit, would exceed the available row budget.
+For example, with nonempty work keys a zero costs at least
+15 and a one at least 19, with another two for each right
+crossing. Each pair on a common symbol pays for distinct
+sources as well. A blank costs at least 11. The estimates
+\path{no_third_one} and \path{no_two_pairs} charge even
+entries shadowed in a lookup. Restricting to first matches
+leaves the following cases.
+
+\emph{One key on one.}
+Repeated ones force a silent right crossing that restores the
+initial state and scanned symbols. This is only a statement
+about visible symbols. To distinguish the empty word from
+\(1\) there must be two blank keys. Together with a crossing
+on each bit that makes at least four rows. With two zero keys
+the budget then gives \(W\le9\). With one it gives \(W\le13\).
+
+The comparison of \(100\) with \(1100\) forces a moving mark
+on the first one, of cost at least six. Otherwise inserting a
+leading one preserves the accepting computation up to translation.
+Even with that mark, one additional editing row cannot suffice.
+The coupling in \path{Reset.duplicate} compares one and two
+applications of the initial row tape by tape. A first mark
+lies behind its head. If the only other edit can move back
+toward it, the two runs see the same first mark on returning.
+The induction tracks how far their equal portions extend and
+preserves the selected row at each step. It carries acceptance
+of \(100\) to \(1100\), with one extra step allowed by the
+larger clock. Thus two further editing rows are needed and
+\(W\ge10\). In the one-zero-key case, the comparison of
+\(10010\) and \(10000\) forces a reset on zero as well.
+Inserting zero before \(11\) would accept \(011\), so the
+zero reset itself needs a moving mark. Now \(W\ge6+6+2=14\).
+Both bounds contradict the respective budgets.
+
+\emph{Two keys on one, one on zero.}
+The three bit keys and a blank already give four rows.
+With only one blank key the accepting run on the empty word
+forces that response to print and leave the initial source.
+The tests on a leading one and its extensions force the
+silent zero crossing both to match the initial source on
+blank tapes and to restore its state and scanned symbols.
+The same blank response would then accept \(0\).
+This is the contradiction in \path{Zero.one_blank}.
+
+With two blank keys the estimate tightens to one work tape,
+initial control state zero, control state zero at the zero
+key and at most one work move in each direction. The proof
+of \path{Zero.two_blanks} divides according to the first
+input motion on one. A left move cannot escape the blank
+boundary. A stationary move must switch to the other one
+key. In this case the budget charges both the successor
+state of the first row and the source state of the second.
+It forces their common value to be zero by \path{Tight.next}.
+The key can therefore change only by a visible mark without
+moving the work head. That step and
+the direct right move both reduce to the same test after
+leaving the first input cell. The unique zero crossing and
+the remaining motion budget force a reset up to translation.
+Inserting one again carries the accepting run on \(100\)
+to \(1100\). This exhausts the alternatives.
+\end{proof}
+
+\qedref{The cost estimates are \path{QGCT.TapePrice.budget},
+\path{nine}, \path{thirteen}, \path{tight} and
+\path{QGCT.Longer.split_initial}. The run arguments use
+\path{Single.many_edits}, \path{Single.both_expensive},
+\path{single}, \path{Zero.one_blank} and \path{Zero.two_blanks}
+in \path{QGCT.Longer}. The combined implication is
+\path{QGCT.Later.divide_five}.}
+
+\subsection{Two cuts through the same family of words}
+
+Use the opposed unit clauses of \cref{sec:fourth} with \(b\)
+free bits per name. The word length is \(16b+38\). One cut
+has zeros on both sides of the cut and a second has ones.
+For each cut the prefix depends only on the first name and
+the suffix only on the second. The reader must distinguish
+all \(2^b\) choices on either side, since acceptance is
+inequality of the names.
+
+\begin{lemma}\label{lem:two-cuts}
+For a limited reader at a saturated clock, let \(l_s,r_s\)
+count distinct continuing target sources from a left and a
+right crossing, respectively, on symbol \(s\). Write
+\(l=l_s,\ r=r_s\) for either cut. Then
+\[
+             2^b\le(2r+3)^{l+1},\qquad
+             2^b\le(2l+3)^r .
+\]
+If the description also passes the empty input, then
+\[
+ 4(15l_0+17r_0+19l_1+21r_1)\le L+12 .
+\]
+\end{lemma}
+\begin{proof}
+A live source needs one flag indicating whether the unique
+permitted output has already appeared. Three other states
+suffice for permanent rejection, success, and a pending silent
+step to success. Thus \(p\) sources give \(2p+3\) states.
+In an excursion, the motion and the emitted string until
+exit are independent of the initial output flag. A return
+record can therefore be shared by both values of the flag.
+It specifies an exit source with one of two admissible output
+histories, a terminal response with one of those histories,
+or failure. A second print or an invalid symbol makes both
+histories fail. These are at most \(2r+3\) records for a
+left excursion. Only the initial start and the \(l\) possible
+return sources need records. For right excursions there is no
+initial start, giving \(r\) records with \(2l+3\) choices each.
+
+As in \cref{lem:reader-reports}, replace a half by another
+with identical records and splice the excursions at their
+first exits. This preserves eventual acceptance. Saturation
+puts a successful run back inside the clock. Two equal reports
+on distinct names would allow a replacement changing an
+off-diagonal acceptance into a diagonal one. Counting the
+reports proves both inequalities.
+
+Each different target on a fixed symbol and direction needs
+a different instruction. With the possible exception of the
+zero-state empty-work key, their respective costs on zero are
+at least 15 and 17, and on one at least 19 and 21. First-match
+lookup selects just one row at the exceptional key, so the
+saving is at most four per symbol across both directions.
+The compulsory blank
+instruction pays at least five. The net discount of at most
+three raw units becomes twelve bits after framing.
+\end{proof}
+
+\begin{proof}[Completion of the proof of \cref{th:fifth}]
+Set \(b=5\), giving length 118. A description of length at
+most 492 passing the four-bit tests has \(42p+162\le L\)
+by \path{FinerPool.ten}, hence \(p\le7\) by
+\path{FinerPool.medium}. Even \(p\le28\) suffices, since
+\path{Fourth.saturation} gives a clock of at least
+\(60(118+2)\ge(2p+3)(118+2)\) steps.
+By \cref{lem:five-limited} a match
+through 118 must satisfy \cref{lem:two-cuts}.
+
+For each cut, \(l+r\ge4\), and either \(r\ge2\) or \(l+r\ge5\).
+Indeed \(r=0\) fails the second inequality. If \(r=1\) then
+\(2l+3\ge32\). For \(r=2\) and \(l\le1\) the second right
+side is at most 25, and for \(r=3,\ l=0\) it is 27.
+Thus the charges on zero and one are at least \(15\cdot4+4\)
+and \(19\cdot4+4\), respectively. We obtain
+\(L+12\ge4(64+80)=576\), a contradiction.
+This gives \(b_{118}^*\ge2^{493}\).
+
+The first six columns now have four different first-one
+positions. For columns \(0,2,4,5,118\) choose the five rows
+at their respective thresholds. Their submatrix is lower
+triangular with ones on the diagonal. Its determinant is one
+in every field. The rank formula of \cref{th:grid} proves
+both rank assertions.
+\end{proof}
+
+\qedref{See \path{QGCT.Compact.cross_splice}, \path{suffix_splice},
+\path{joint_limit}, \path{QGCT.FinerPool.ten}, \path{medium},
+\path{QGCT.Fourth.saturation},
+\path{QGCT.Later.limited_cost}, \path{initial_profile},
+\path{rank_exact}, \path{rank_five} and \path{eventually_five}.
+The independent statements are \path{YonedaAI.fifth_catalog},
+\path{exact_rank_through_five} (with \(c\ge2^{493}\))
+and \path{fifth_rank} (eventual square matrices).}
+
+\subsection{A linear bound from the lengths of the keys}\label{sec:key-length}
+
+A large finite reader can distinguish many names. Each
+instruction it actually selects has a distinct key, even
+if the program lists several responses at that key.
+Charging the lengths of these keys removes a logarithmic
+loss in the estimate from counting return maps.
+
+\begin{theorem}[Description length for limited programs]\label{th:key-length}
+Let \(L\) be the length of the description word of a limited
+program in the fixed enumeration. If the program is correct
+about satisfiability on every binary input of length at most
+\(m\), then
+\[
+                           2m\le L+98 .
+\]
+In particular it errs on a word of length at most
+\(\lfloor L/2\rfloor+50\). The program may have arbitrarily
+many states and work tapes. It must satisfy at least one of the
+four restrictions in \cref{lem:tape-reader} and its preceding
+definition.
+\end{theorem}
+
+\begin{proof}
+We first prove \(32b+8\le L\) whenever \(16b+38\le m\).
+Write \(M=16b+38\). Since \(4\le M\le m\), the four-bit
+tests give \(42p+162\le L\) by \path{QGCT.FinerPool.ten},
+where \(p\) counts sources. This estimate holds for every
+description length. In particular \(L\ge162\) rules out
+indices zero and one, whose descriptions have at most one bit.
+Suppose \(L<32b+8\). Then \(b\ge3\) and \(2p+3\le2M+2\).
+The clock at length \(M\) is at least
+\((2M+2)^2\ge(2p+3)(M+2)\).
+We may use both cut inequalities of \cref{lem:two-cuts}.
+
+For symbol \(s\in\{0,1\}\), take all productive rows on \(s\)
+selected by the first-match lookup at their keys. Denote
+this set by \(U_s\), write \(u=|U_s|\), and let \(l,r\)
+be the two target counts at the cut on \(s\). Each continuing
+row determines one target source. The rows crossing to the
+left and those crossing to the right are disjoint because
+their input motions differ. Hence \(l+r\le u\). Put
+\(k=\lfloor\log_2(u+1)\rfloor\). Both bases \(2l+3,2r+3\)
+are at most \(2^{k+2}\). Taking the two exponents together
+gives
+\[
+                     2b\le(u+1)(k+2).
+\]
+
+For each selected row \(a\), choose a raw string in the
+program that decodes to it. Let \(h_a\) be its length.
+From its key make a shorter code by writing the state \(q\)
+as \(1^q0\), then copying the entire tail
+that decodes to the work symbols. Let \(c_a\) be the length
+of this code. The omitted input symbol is fixed within
+\(U_s\). Equal codes therefore imply equal decoded keys,
+which select the same row. The original key has length at least
+\(c_a+2+2s\), since the symbol field uses at least
+\(2(s+1)\) bits in addition to the framed state. The key
+itself is framed before a productive action of length at
+least four. Consequently
+\[
+                     h_a\ge2c_a+9+4s .
+\]
+This construction copies the raw tail even when its last
+frame has no terminator.
+
+There are fewer than \(2^{j+1}\) binary strings of length
+at most \(j\). Counting the shortfall from \(k\) one level
+at a time gives
+\[
+ \sum_{a\in U_s}\max(0,k-c_a)
+ =\sum_{j=0}^{k-1}|\{a\in U_s:c_a\le j\}|
+ \le2^{k+1}-2\le2u .
+\]
+It follows that \(2b\le\sum_{a\in U_s} c_a+4u+k+2\).
+Use \(2k\le2^k\le u+1\) and the bound on \(h_a\) to get
+\[
+              16b+16su\le4\sum_{a\in U_s}h_a+20 .
+\]
+The two sets of selected rows are disjoint. Their raw strings
+are framed twice, so adding gives
+\[
+                        32b+16|U_1|\le L+40 .
+\]
+When \(b\ge3\), \(|U_1|\ge3\). Indeed if \(l+r\le2\),
+then \(r=0\) fails the second cut inequality, \(r=1\)
+gives \(2l+3\le5\), and \(r=2\) gives \(2r+3=7\)
+with \(l=0\). Each case contradicts \(2^b\ge8\).
+Thus \(32b+8\le L\), as claimed.
+
+For \(m\ge38\) take \(b=\lfloor(m-38)/16\rfloor\).
+Since \(m\le16b+53\), we obtain \(2m\le L+98\).
+Smaller \(m\) satisfy the bound immediately. Substituting
+\(m=\lfloor L/2\rfloor+50\) gives the error claim.
+\end{proof}
+
+A family that chooses a fresh limited program at every horizon
+still pays this linear description cost. To extend the argument
+to a general program, a return record would have to account
+for work symbols that a head can leave behind and revisit.
+The list of instruction keys alone need not describe those
+symbols.
+
+\qedref{See \path{QGCT.FinerPool.ten},
+\path{QGCT.SourceLength.deficit}, \path{lane_code},
+\path{trim_inj}, \path{payload_size}, \path{two_prices},
+\path{price}, \path{linear}, \path{failure} and
+\path{YonedaAI.restricted_error}.}
