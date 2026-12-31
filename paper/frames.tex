@@ -1,0 +1,305 @@
+\section{Real subspaces flat in two bases}\label{sec:frames}
+
+The even number of bits in \cref{th:walsh-opt} was used to
+construct a whole basis of sign vectors. A rank-\(k\)
+approximation needs less. It suffices that a single
+\(k\)-dimensional subspace has the same projection diagonal
+in the two bases. Individual basis vectors in that subspace
+may have zeros. This distinction removes almost all the
+restrictions on the dimension.
+
+\subsection{Why the minimum exists}
+
+For a finite real matrix \(A\) a price bound \(B\) means the
+existence of a factorization \(A_{ij}=\langle u_i,v_j\rangle\)
+with both squared norms at most \(B\). We use the conventional
+max-norm normalization \cite{srj,srebro-shraibman}. The ambient
+dimension in the definition has no upper bound.
+
+\begin{lemma}\label{lem:frame-compress}
+Every real Euclidean factorization can be represented in
+dimension \(\rank A\) without increasing the norm of any
+individual vector. In particular the matrices with
+\(\rank A\le k\) and price at most \(B\ge0\) form a compact set.
+\end{lemma}
+\begin{proof}
+Let \(U=\operatorname{span}\{u_i\}\). Project each \(v_j\)
+orthogonally onto \(U\) to obtain \(v'_j\). The map
+\(w\mapsto(\langle u_i,w\rangle)_i\) on \(U\) has zero kernel,
+since every vector orthogonal to all the generators is
+orthogonal to itself. It sends the \(v'_j\) to the columns
+of \(A\). Their span \(V\) inside \(U\) therefore has dimension
+\(\rank A\). Project the \(u_i\) onto \(V\) as well. The cross
+inner products have not changed, and both projections are
+contractions. Use orthonormal coordinates and pad with zeros
+to reach dimension \(k\). Conversely such coordinates give a
+matrix of rank at most \(k\) by multiplication. The feasible set
+is now the continuous image of a finite product of closed
+balls of radius \(\sqrt B\) in \(\R^k\).
+\end{proof}
+\qedref{\path{QGCT.Factorization.measurement_injective},
+\path{observed_rank}, \path{compress}, \path{joint_iff},
+\path{feasible_compact}, \path{minimize},
+\path{YonedaAI.euclidean_compression}.}
+
+\subsection{The two exceptional ranks}
+
+Let \(H\) be the Walsh matrix of order \(N=2^d\), and
+\(W=H/\sqrt N\). Write \(E_d(k,B)\) for the minimum squared
+Frobenius error under rank cap \(k\) and price cap \(B\).
+Set \(\theta=\min\{B\sqrt N/k,1\}\) and
+\[
+               L_d(k,B)=N^2-Nk(2\theta-\theta^2).
+\]
+
+\begin{theorem}\label{th:frame-classification}
+For \(1\le k\le N\) and \(0<B\sqrt N\le k\), the following
+three assertions are equivalent.
+\begin{enumerate}
+\item \(E_d(k,B)=L_d(k,B)\).
+\item There is a rank-\(k\) real orthogonal projection \(P\)
+such that both \(P\) and \(WPW^\top\) have constant diagonal \(k/N\).
+\item Either \(d\) is even or \(k\notin\{1,N-1\}\).
+\end{enumerate}
+When the third assertion holds the formula for \(E_d\) extends
+to every \(B\ge0\). In the two exceptional cases in the stated
+budget range, the minimum exceeds \(L_d\) by a positive amount.
+\end{theorem}
+
+\begin{proof}
+Suppose the second assertion holds. Write \(P=VV^\top\) with
+\(V^\top V=I_k\) and put \(U=WV\). Each row of \(U,V\) has
+squared norm \(k/N\). Thus
+\[
+           A=\theta HP=\theta\sqrt N\,UV^\top
+\]
+has a factorization of price \(\theta k/\sqrt N\le B\).
+Its pairing with \(H\) is \(\theta Nk\), and its squared
+Frobenius norm is \(\theta^2 Nk\).
+The lower bound from \cref{lem:walsh-price} is attained.
+
+We next construct the projections when the third assertion holds.
+For even \(d\) take the right singular directions in
+\cref{th:walsh-opt}. For odd \(d=2j+1\) write \(N=2M\).
+Let \(v_1,\ldots,v_M\) be the orthonormal basis just constructed
+in dimension \(M\). Both \(v_i\) and \(W_Mv_i\) have entries of
+modulus \(1/\sqrt M\), where \(W_M\) is the normalized Walsh
+matrix of order \(M\). Use vectors of the form \(w\otimes v_i\)
+with \(w\in\R^2\) a unit vector.
+
+For \(k=2m\) take both coordinate directions on each of \(m\)
+distinct indices. For \(k=2m+3\le 2M-3\) keep the same pairs
+and add one direction on each of three unused indices, choosing
+\[
+             (1,0),\quad(-1/2,\sqrt3/2),\quad(-1/2,-\sqrt3/2).
+\]
+The three outer products sum to \(3I_2/2\). This sum is invariant
+under conjugation by the two-dimensional Walsh transform.
+Distinct indices ensure orthogonality of the tensor vectors even
+when the planar directions are not orthogonal. Each coordinate
+therefore sees total squared length \(k/(2M)\) in both bases.
+The inequality on \(k\) is exactly what makes three unused
+indices available. This proves the second assertion from the third.
+
+For necessity, assume equality in the first assertion.
+Write \(z=\langle H,A\rangle_F\), \(y=\|A\|_F^2\) and \(D=Nk\).
+In the given regime \(B\sqrt N=\theta k\). Hence
+\(z\le D\theta,\ z^2\le Dy\) and \(y-2z=-D(2\theta-\theta^2)\).
+It follows that
+\[
+    (z-D\theta)^2+2D(1-\theta)(D\theta-z)\le0 .
+\]
+Both summands are nonnegative. In particular
+\(z=D\theta,\ y=D\theta^2\), and the rank must be exactly \(k\).
+
+Equality here is also local. For \(c_i=\sum_j H_{ij}A_{ij}\)
+and arbitrary real weights \(w_i\), apply the first bound of
+\cref{lem:walsh-price} to the left vectors scaled individually
+by \(w_i\). Its Cauchy--Schwarz proof gives
+\[
+             \Big(\sum_i w_i c_i\Big)^2
+               \le N(B\sqrt N)^2 \sum_i w_i^2.
+\]
+Take \(w_i=c_i\). Since the sum of the \(c_i\) is \(NB\sqrt N\),
+their variance vanishes. All equal \(\theta k\), and transposition
+gives the same conclusion for columns.
+
+Put \(R=\theta H-A\). Among all \(X\) of rank at most \(k\),
+the quantity \(2\theta\langle H,X\rangle_F-\|X\|_F^2\)
+is at most \(D\theta^2\), with equality at \(A\).
+Adding \(t\) times row \(j\) to row \(i\) cannot increase rank.
+The change in this quantity is
+\[
+                 2t(RA^\top)_{ij}-t^2\|A_{j,\cdot}\|^2 .
+\]
+It is nonpositive for all real \(t\), so \(RA^\top=0\).
+This implies \(\rank R\le N-k\) and
+\(\|A_{i,\cdot}\|^2=\theta c_i=\theta^2 k\).
+The same argument applies to columns.
+For \(R\) the row and column correlations and squared norms
+are \(\theta(N-k)\) and \(\theta^2(N-k)\).
+
+If \(k=1\) take \(T=A\). If \(k=N-1\) take \(T=R\).
+In either case all two-by-two minors of \(T\) vanish.
+Squaring the minor identity and summing the two free indices gives
+\[
+       T_{ij}^2\|T\|_F^2
+           =\|T_{i,\cdot}\|^2\|T_{\cdot,j}\|^2=\theta^4 .
+\]
+Thus \(|T_{ij}|=\theta/\sqrt N\). Each row correlation equals
+\(\theta\), so \(\sqrt N\) is a sum of \(N\) signs. This is
+impossible for odd \(d\). Finally \cref{lem:frame-compress}
+ensures the minimum is attained, ruling out convergence to
+the lower bound without equality.
+\end{proof}
+\qedref{\path{QGCT.Frames.Flat}, \path{doublets}, \path{three_more},
+\path{balanced}, \path{minimum}, \path{touching}, \path{uniform_row},
+\path{Tangent.perpendicular}, \path{Tangent.complement}, \path{no_line},
+\path{criterion}, \path{positive_gap}, \path{flat_iff},
+\path{YonedaAI.real_walsh_frontier}.}
+
+The Lean statement of flatness uses the columns of \(\sqrt N V\)
+and \(\sqrt N U\) with explicit orthogonality, transform and
+row-energy identities. The classification concerns a full matrix.
+Agreement on an arbitrary subset of columns in \cref{th:walsh}
+is still governed by a one-sided bound.
+
+\subsection{Complex phases remove the two exceptions}\label{sec:complex-walsh}
+
+Keep the target \(H\) real. Now allow a complex matrix \(A\),
+complex rank at most \(k\), and a Hermitian factorization with both
+squared norms at most \(B\). Write \(E^{\C}_d(k,B)\) for the least
+value of \(\sum_{x,y}|H_{xy}-A_{xy}|^2\). In particular, imaginary
+parts of the approximant contribute to the loss.
+
+\begin{theorem}\label{th:complex-walsh}
+For \(d\ge0\), \(1\le k\le N=2^d\) and \(B\ge0\),
+\[
+ E^{\C}_d(k,B)=N^2-Nk(2\theta-\theta^2),\qquad
+ \theta=\min\{B\sqrt N/k,1\}.
+\]
+For odd \(d\), \(0<B\sqrt N\le k\) and \(k\in\{1,N-1\}\),
+the complex minimum is strictly smaller than the real minimum.
+\end{theorem}
+
+\begin{proof}
+Write \(z=\Re\tr(H^*A)\) and \(m=\|A\|_F^2\). If \(P\) projects
+onto the complex column space of \(A\), then
+\(\|PH\|_F^2=N\rank P\). Pairing \(PH\) with \(A\) gives
+\(z^2\le Nkm\). Taking real parts of the Hermitian inner products
+in the factorization gives real inner products at the same price.
+The price inequality of \cref{lem:walsh-price} thus gives
+\(z\le NB\sqrt N\). Minimizing the quadratic lower bound
+\(N^2-2z+z^2/(Nk)\) over this half-line gives the stated value.
+
+The construction uses vectors of constant modulus in two bases,
+as in the theory of mutually unbiased bases \cite{klappenecker}.
+For a binary vector \(y\) write \(|y|\) for its Hamming weight.
+Set \(p(y)=\mathrm i^{|y|}\) and \(\omega=(1+\mathrm i)/\sqrt2\).
+The two sums on a single bit are \(1+\mathrm i\) and \(1-\mathrm i\).
+Taking products over coordinates gives
+\[
+ \sum_y H_{xy}p(y)=\sqrt N\,\omega^d\,\overline{p(x)}.
+\]
+Choose any set \(J\) of \(k\) indices and write
+\[
+ v_j(y)=H_{jy}p(y),\qquad
+ \ell_j(x)=\omega^d\overline{p(x+j)},\qquad
+ A=\frac{\theta}{\sqrt N}\sum_{j\in J}\ell_j v_j^* ,
+\]
+where addition is modulo two. Every coordinate of each vector
+has modulus one. The \(v_j\) are orthogonal, with squared norm
+\(N\), and \(Hv_j=\sqrt N\,\ell_j\). Thus the \(\ell_j\) are
+orthogonal with the same norms. Splitting the scalar evenly
+between the two factors gives a price of at most
+\(\theta k/\sqrt N\le B\) and the sum has rank at most \(k\).
+It gives \(z=Nk\theta\) and \(m=Nk\theta^2\), hence the claimed
+minimum. The strict comparison follows from
+\cref{th:frame-classification}.
+\end{proof}
+\qedref{\path{QGCT.WalshComplex.rank_dual}, \path{norm_dual},
+\path{bound}, \path{transform}, \path{orthogonal}, \path{price},
+\path{loss_exact}, \path{minimum}, \path{strict_advantage} and
+\path{YonedaAI.complex_walsh_minimum}.}
+
+The change of scalars concerns the cost of a matrix approximation.
+A circuit using the whole formula and the query model in
+\cref{th:walsh} are still distinct ways to access an input.
+
+\subsection{An explicit loss at the exceptional ranks}\label{sec:walsh-penalty}
+
+The real obstruction persists even when we increase the budget
+a little past the price \(k/\sqrt N\) at which the complex
+minimum stops decreasing.
+
+\begin{theorem}\label{th:walsh-penalty}
+If \(d\ge3\) is odd, \(N=2^d\), \(k\in\{1,N-1\}\) and
+\(B\ge0\), then
+\[
+ E_d(k,B)-E_d^{\C}(k,B)\ \ge\
+ \left(\max\{0,\ \theta\sqrt{k^2+N^{-2}}-B\sqrt N\}\right)^2 .
+\]
+In particular the complex minimum is strictly smaller throughout
+\(0<B^2<k^2/N+N^{-3}\).
+\end{theorem}
+
+\begin{proof}
+First we quantify the failure of a line to be flat in both
+bases. For a unit vector \(x\) put \(y=Wx\) and
+\(V(x)=\sum_i(x_i^2-1/N)^2\). Write \(\epsilon,\tau\) for
+the coordinate signs of \(x,y\), assigning either sign at zero.
+Let \(s=H\epsilon\) and \(u=\sqrt N\,\tau\). Each \(s_i\) is an
+even integer and \(N\) is a multiple of four that is not a square.
+Consequently \(|s_i^2-u_i^2|\ge4\). From
+\[
+ N^2(s_i-u_i)^2+(s_i+u_i)^2\ge2N|s_i^2-u_i^2|
+\]
+and \(\|s\|^2=\|u\|^2=N^2\) we obtain
+\((N^2-1)\|s-u\|^2\ge4N^2\).
+On the other hand,
+\(\|\epsilon-\sqrt N x\|^2\le N^2V(x)\), by factoring the
+difference of two squares coordinatewise. The same holds for
+\(\tau,y\). Inserting \(H\sqrt N x=Ny\) gives
+\[
+ \|s-u\|^2\le2N^3(V(x)+V(y)),\qquad
+ \max\{V(x),V(y)\}\ge\frac1{N(N^2-1)}>N^{-3}.
+\]
+
+Let \(A\) be feasible, let \(P\) project onto its row space,
+put \(r=\rank P\) and \(M=\theta HP\). Then \(AP=A\).
+Writing \(g=\|H-A\|_F^2-L_d(k,B)\) and expanding, we get
+\[
+ g=\|A-M\|_F^2+N\theta^2(k-r)
+          +2(1-\theta)(Nk\theta-\langle H,A\rangle_F).
+\]
+The last term vanishes at \(\theta=1\). Otherwise the price
+bound \(\langle H,A\rangle_F\le NB\sqrt N\) makes it nonnegative.
+If \(r<k\), the middle term alone suffices since
+\(B\sqrt N\ge k\theta\) and \(\sqrt{k^2+N^{-2}}\le k+1\).
+
+Assume \(r=k\). For a matrix \(D\), form the vector
+\(p_i(D)=\sum_j H_{ij}D_{ij}/N\). Then
+\(\|p(A)\|\le B\). Indeed, writing \(A_{ij}=\langle u_i,v_j\rangle\)
+and using orthogonality gives
+\[
+ \sum_i p_i(A)^2\le\frac B{N^2}
+   \sum_i\left\|\sum_j H_{ij}v_j\right\|^2
+ =\frac BN\sum_j\|v_j\|^2\le B^2 .
+\]
+Cauchy--Schwarz on each row gives
+\(\|p(A)-p(M)\|^2\le\|A-M\|_F^2/N\le g/N\).
+Both bounds hold for transposes as well.
+
+The two profiles of \(M\) are \(\theta\) times the diagonals
+of \(WPW^\top\) and \(P\). For \(k=1\) take \(P=xx^\top\).
+For \(k=N-1\) take \(P=I-xx^\top\). In either case the squared
+norms of the profiles are
+\(\theta^2(k^2/N+V(y))\) and \(\theta^2(k^2/N+V(x))\).
+Apply the triangle inequality on the side with larger variance.
+It yields \(\theta\sqrt{k^2+N^{-2}}\le B\sqrt N+\sqrt g\).
+The complex minimum in \cref{th:complex-walsh} is \(L_d(k,B)\).
+Taking the real minimum proves the claim.
+\end{proof}
+\qedref{\path{QGCT.WalshGap.Deviation.lower}, \path{deviation_strict},
+\path{residual_identity}, \path{either_side}, \path{outside},
+\path{quantitative}, \path{advantage} and \path{YonedaAI.walsh_penalty}.}

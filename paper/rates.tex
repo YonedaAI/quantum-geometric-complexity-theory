@@ -1,0 +1,72 @@
+\subsection{One signal observed at many rates}\label{sec:rates}
+
+A sampling rate \(a\) replaces each spectral point \(z\) by \(z^a\).
+Coincidences between powers would obstruct a direct application
+of the preceding argument. For instance a geometric progression of
+exponents could allow an entire shifted copy of one channel to
+reappear inside another.
+
+\begin{theorem}[Affine samples]\label{th:rates}
+For \(A\notin\mathcal E_s\) the family
+\[
+                 (m_{an+b})_{a\ge1,\ b\ge0}
+\]
+is algebraically independent over \(\R(n)\) in the ring of sequences
+modulo eventual equality. Conversely, a single nonzero polynomial
+relation in any finite selection of distinct pairs \((a,b)\),
+valid on a tail, forces a homogeneous constant-coefficient linear
+recurrence for the original sequence, starting at zero.
+\end{theorem}
+
+\begin{proof}
+First observe that for \(k,l,a,c>0\),
+\[
+       \lambda_k^a=\lambda_l^c \quad\Longrightarrow\quad
+       (k,a)=(l,c).
+\]
+The fractions are reduced. Equality of their denominators gives
+\((k+1)^{2a}=(l+1)^{2c}\). If \(k<l\) this forces \(a>c\).
+But then \(\lambda_k^a\le\lambda_k^c<\lambda_l^c\).
+Interchanging the two sides rules out \(k>l\).
+
+Fix a largest rate \(D\ge1\). Interleave the modes \((a,j)\) with
+\(1\le a\le D,\ j\ge0\), ordered first by \(j\). As in
+\cref{th:raw}, let \(z_j=\lambda_{j+1}\) have mass \(w_j\).
+The interleaved mode carries exponent \(-\log z_j^a\), mass \(w_j/D\)
+and direction with entries
+\[
+                v_{a,j}(c,b)=\ind_{\{a=c\}}z_j^b .
+\]
+The resulting vector of Laplace sums at \(n>0\) has coordinates
+\(m_{cn+b}/D\).
+
+For clarity, the isolation argument works for an injective list
+converging to one from below, in any order. Every member is
+isolated because all sufficiently late terms lie strictly above it.
+Replacing a late index \(j\) in a representation by \(j+1\) changes
+the sum by a nonzero amount tending to zero. These two facts give
+the freshness and one-term extension steps of \cref{lem:peel}.
+For the reflected list \(1+\log z_j^a\) the limit is one since
+\(z_j^D\le z_j^a<1\), and injectivity follows from the denominator
+argument. Reflected entries need no lower bound. The actual exponents
+are nonnegative.
+
+Every tail of the direction list spans every finite coordinate
+projection. A linear functional vanishing on such a tail gives,
+for each \(a\), a polynomial in \(z_j\) vanishing at infinitely
+many distinct \(z_j\). Thus every coefficient is zero. The
+directional derivative argument now gives algebraic independence
+over the constants. Multiplication by \(D\) preserves it.
+
+Clear denominators in the time variable. To remove time dependence
+as in \cref{th:raw}, assign the index \(Db+c-1\) to \((c,b)\).
+Advancing time by \(h\) shifts that index by \(Dch\). This renaming
+is injective and fixes any \(h\)-periodic assignment. The leading
+coefficient argument therefore applies verbatim. Conversely the
+bounded-band case has the recurrence of \cref{th:raw}, which uses
+rate one alone.
+\end{proof}
+
+\qedref{\code{Comparison.distinct\_powers}, \code{Approach.extend},
+\code{Rates.spanning}, \code{Rates.read}, \code{Index.remove\_time},
+\code{Rates.mixed\_free}, \code{Comparison.cycle\_affine}.}

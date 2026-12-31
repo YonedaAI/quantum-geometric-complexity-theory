@@ -1,0 +1,89 @@
+\subsection{Polynomial recurrences of the untransformed observations}\label{sec:raw}
+
+There is a discrete version of the differential test in which
+one needs only the original \(m_n\). It allows polynomial dependence
+on the sample number itself.
+
+\begin{theorem}\label{th:raw}
+For the measured sequence of \cref{sec:hankel} the following are
+equivalent.
+\begin{enumerate}
+\item \(A\in\mathcal E_s\).
+\item There is a nonzero constant-coefficient homogeneous linear
+recurrence for \(m_n\), valid for every \(n\ge0\).
+\item For some \(r\) and nonzero real polynomial \(P\),
+\[
+                P(n,m_n,m_{n+1},\ldots,m_{n+r})=0
+                \qquad\text{for every sufficiently large }n .
+\]
+\end{enumerate}
+For directed Hamiltonian cycle in mode zero, any of these conditions
+implies \(\Ptime=\NP\), and conversely.
+\end{theorem}
+
+\begin{proof}
+A bounded band gives the recurrence with characteristic polynomial
+\(\prod_{k=0}^{K}(X-\lambda_k)\). This proves the first two
+implications. For the converse we remove dependence on the time
+index, then recover each coefficient by the isolation argument.
+
+\emph{Removing time.}
+This step works for every real sequence \(u\). Write \(X_i\) for
+the variable standing for \(u_{n+i}\), and \(T\) for the time. Let
+\(P(T,X)\) be a nonzero relation of least degree \(d\) in \(T\)
+and let \(c(X)\) be its leading coefficient. Assume \(d>0\).
+For \(b>0\) put \((S_bX)_i=X_{b+i}\). The expression
+\[
+           c(X)P(T+b,S_bX)-c(S_bX)P(T,X)
+\]
+is still a relation and its degree in \(T\) has dropped if it is
+nonzero. Choose \(b\) greater than every variable index in \(c\).
+An assignment with \(c(x)\ne0\) can be made \(b\)-periodic while
+keeping those coordinates. At this assignment the expression becomes
+\(c(x)(P(T+b,x)-P(T,x))\). It cannot vanish identically since a
+polynomial with nonzero period is constant, whereas \(P(T,x)\)
+has degree \(d\). This proves \(d=0\).
+
+\emph{Multiplicative frequencies.}
+If \(A\notin\mathcal E_s\), discard the zero eigenvalue, which
+contributes nothing at \(n>0\). Relabel the positive eigenvalues
+\(z_j=\lambda_{j+1}\), their masses \(w_j=p_{j+1}>0\), and put
+\(a_j=-\log z_j\). We have
+\[
+           m_{n+r}=\sum_{j\ge0} w_j z_j^r e^{-n a_j}
+           \qquad(n>0).
+\]
+The labels governing interpolation are now \(z_j\), whereas
+the frequencies which add under convolution are \(a_j\downarrow0\).
+The filter in \cref{sec:jets} works unchanged on these nonnegative
+frequencies.
+
+Choose \(L=1-\log z_0\), and use \cref{lem:peel} for
+\(b_j=1-a_j/L\uparrow1\). For degree \(d\), use \(t\ge0\) when
+\(v=d-t/L\) is isolated at order \(d\) for the \(b_j\) and \(v>d-1\).
+The zero sum qualifies at degree zero. Appending \(a_k\) to an
+admissible \(t\) gives an admissible \(t+a_k\) at the next degree,
+for every sufficiently large \(k\), since its reflected value is
+\(v+b_k\). The distinguished index again occurs exactly once.
+A representation of \(t\) by only \(j<d\) terms would give a sum
+\(v-(d-j)\) of \(j\) reflected frequencies. Appending \(d-j\) copies
+of \(b_k\) then gives genuine \(d\)-term sums strictly below \(v\)
+converging to \(v\), contradicting isolation. This last step deals
+with products of different degrees having the same frequency.
+
+Equation~\eqref{eq:peel} now uses \(w_k\) and the direction
+\((1,z_k,z_k^2,\ldots)\). All weights are positive and there are
+infinitely many distinct \(z_k\). Interpolation, homogeneous descent
+and extraction by the same quadratic filter force every polynomial
+identity in the \(m_{n+r}\) holding eventually to be trivial.
+This contradicts the time-independent relation obtained above.
+\end{proof}
+
+\qedref{\code{Jets.reflectAxis}, \code{Law.no\_recurrence},
+\code{Law.full\_no\_recurrence}, \code{Index.reduce\_degree},
+\code{Index.survives}, \code{indexed\_iff},
+\code{Comparison.cycle\_indexed}.}
+
+The proof for the untransformed observations uses the whole tail.
+The least-frequency argument giving eventual sign in \cref{th:jets}
+does not apply directly to the decreasing frequencies \(a_j\).

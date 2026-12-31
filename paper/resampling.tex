@@ -1,0 +1,83 @@
+\section{A price from conditional resampling}\label{sec:resampling}
+
+An inexpensive state should receive high mass. The negative logarithm of this mass would be a useful price if two independently chosen extensions of one state could be combined at little extra cost. We enforce exactly the product estimate needed for this step. The cost of enforcing all the square inequalities will set the scale \(M\) in \cref{th:main}.
+
+\subsection{A finite balance inequality}
+
+Work on the finite state space \(\mathcal S=2^U\) for a finite set \(U\). Let \(F(S)\) be the set of legal one-step extensions of \(S\) when \(|S|<M\), and let \(F(S)=\varnothing\) otherwise. Suppose \(|F(S)|\le B\), where \(B\ge\max(1,M)\). The children \(D(S)\) are \emph{all} sets \(Sx\) with \(x\notin S\) and \(|Sx|\le M\). Each state belongs to at most \(M\) of the sets \(D(S)\), even though \(|D(S)|\) may be much larger than \(B\).
+
+\begin{lemma}[Mass assignment]\label{lem:mass}
+There are positive masses \(w_S\) with \(w_\varnothing\ge1\) and \(\sum_S w_S\le8\) such that
+\begin{align}
+ w_R &\le16B w_S &&(R\in D(S)),\label{eq:down}\\
+ w_S &\le16B w_R &&(R\in F(S)),\label{eq:up}\\
+ w_R w_V &\le(16B)^2 w_S w_{R\cup V} &&(R,V\in D(S)).\label{eq:square}
+\end{align}
+\end{lemma}
+\begin{proof}
+Put \(e=|\mathcal S|^{-1}\). For nonnegative \(a=(a_S)\), let \(d_S=\sum_{R\in D(S)}a_R\). Define three maps by adding masses at the indicated destinations. Deletion assigns \(d_S\) to \(S\). Growth sends \(a_S\) to each member of \(F(S)\). For every ordered pair \(R,V\in D(S)\), the third map contributes
+\[
+                    \frac{a_R a_V}{e+d_S}
+                    \quad\text{at }R\cup V .
+\]
+Let \(T(a)\) be the sum of these three maps.
+
+In the \(\ell_1\) norm, deletion and growth have Lipschitz constants at most \(M\) and \(B\), respectively. For the third map fix a child set and write \(z_a=e+\sum a_i\), \(u_i=a_i/z_a\) and \(v_i=b_i/z_b\). Then
+\[
+ \frac{a_i a_j}{z_a}-\frac{b_i b_j}{z_b}
+ = u_i(a_j-b_j)+(a_i-b_i)v_j+u_i v_j(z_b-z_a).
+\]
+The sum of absolute values over \(i,j\) is at most \(3\sum_i|a_i-b_i|\), since both normalized vectors have sum at most one. Adding over the parent sets multiplies this bound by at most \(M\). Combining contributions with the same destination cannot increase the norm. Thus \(T\) is \(8B\)-Lipschitz, with room to spare, and \(T(0)=0\).
+
+The map \(\Phi(a)=\ind_{\varnothing}+2e\mathbf 1+T(a)/(16B)\), where the first term is unit mass at the empty pool, contracts by a factor at most \(1/2\). Starting at zero, finitely many iterations suffice to obtain \(w\) with \(\|\Phi(w)-w\|_1\le e\). Coordinatewise,
+\[
+ \ind_{S=\varnothing}+e+\frac{T(w)_S}{16B}
+ \ \le w_S\le\
+ \ind_{S=\varnothing}+3e+\frac{T(w)_S}{16B}.
+\]
+Summing the upper bounds yields \(\sum w_S\le4+\frac12\sum w_S\). The lower bounds give \eqref{eq:down} and \eqref{eq:up}. They also give \(e+d_S\le16B w_S\) and \(w_Rw_V/(e+d_S)\le16B w_{R\cup V}\). Multiplying cancels the common normalizing factor, proving \eqref{eq:square}.
+\end{proof}
+
+\subsection{Repair of the square inequalities}
+
+Take \(L\) with \(32B\le2^L\). Define \(k_S\) by \(4<2^{k_S}w_S\le8\). This is a nonnegative integer, and \(k_\varnothing\le3\). Fewer than or equal to \(2^t\) states have \(k_S<t\), since each such state has mass greater than \(8/2^t\). The bounds of \cref{lem:mass} imply
+\begin{align*}
+ k_S&\le k_R+L &&(R\in D(S)),\\
+ k_R&\le k_S+L &&(R\in F(S)),\\
+ k_S+k_{R\cup V}&\le k_R+k_V+2L &&(R,V\in D(S)).
+\end{align*}
+To absorb both the downward error and the square error, set
+\begin{equation}\label{eq:repair}
+ u(j)=L\big(M^2-(M-j)_+^2\big),\qquad
+ v(S)=\min\{LM^2,k_S+u(|S|)\}.
+\end{equation}
+For \(j<M\), the increment \(u(j+1)-u(j)=L(2(M-j)-1)\) is at least \(L\). Successive increments drop by \(2L\) until saturation. Consequently the uncapped sum is monotone up to size \(M\) and satisfies the submodular square inequality for \(S,Sx,Sy,Sxy\) whenever \(|S|\le M-2\). Capping a monotone square at a common level preserves this inequality. Indeed, if one of the two intermediate values reaches the cap, the top value does too and monotonicity gives the result. If neither reaches the cap, only the top value can decrease. For \(|S|\ge M-1\) both intermediate values already equal the cap. Chaining these squares proves submodularity on arbitrary pairs of sets.
+
+A legal extension increases \(v\) by at most \(L+2ML\). Moreover, for every \(t\le LM^2\), at most \(2^t\) states have \(v(S)<t\), since each of them has \(k_S<t\).
+
+\begin{proof}[Proof of the first assertion of \cref{th:main}]
+Use the state space of all pools. Legal moves are generated from the pool together with \(E_n\). Put \(p(S)=v(S\setminus E_n)-v(\varnothing)\). Removal of \(E_n\) preserves unions and intersections. The preceding argument proves all price axioms with \(b=L(2M+1)\). On a pool of size below \(M\), the number of possible gate outputs is at most \(5(M+n)^2\), by counting the two binary gates, negation and both constants. Set \(B=5(M+n)^2\). For the values of \(M,L\) in \cref{th:main}, \(M\ge4\), \(LM^2\le 2^{n-1}\) and \(32B\le2^L\). For the last inequality use \(M^2\le2^n\), \(n^2\le2^n\), and \((M+n)^2\le2(M^2+n^2)\).
+
+For a non-projection \(f\), if \(4p(\{f\})<Mb\) then \(v(\{f\})<LM^2\), since \(v(\varnothing)\le3\) and \(Mb+12\le4LM^2\). There are at most \(2^{LM^2}\) such singleton pools. Adding the at most \(n\) projections proves the claim.
+\end{proof}
+
+The construction works for any finite extension relation with the stated branching bound. It uses the full state space, including pools which would themselves be very expensive to produce. In particular the counting argument gives no upper bound on the mass of a prescribed singleton.
+
+\subsection{The capacity of the construction}
+
+\begin{proposition}\label{prop:capacity}
+Keep the same price. A run starts empty, may discard tables at will, has access to all projections, and can apply a gate whenever it currently stores fewer than \(M\) tables. If it ends with the target \(f\) in \(g\) gates, then
+\[
+               p(\{f\})\le(2g+2M)L .
+\]
+In particular a target with \(\Gate(f)\le M\) receives strictly less than two gate units. Every target attaining the lower bound in \cref{th:main} requires \(8(g+M)\ge M(2M+1)\) in this space model.
+\end{proposition}
+\begin{proof}
+The quantity \(k_S+L|S|\) increases by at most \(2L\) on insertion, by \eqref{eq:up} and the code bound. It never increases on deletion, by \eqref{eq:down}. Delete all but the output. For a projection the price is zero, and otherwise \(u(1)\le2ML\) and \(v(\varnothing)=k_\varnothing\). Subtract the base and use \eqref{eq:repair}. Programs of size at most \(M\) fit even if no intermediate result is erased. The other assertion follows on substituting \(4p(\{f\})\ge Mb\).
+\end{proof}
+
+This is a limitation of the chosen price. It gives no upper bound of two on the optimal price. In particular, to extract a superpolynomial lower bound for a named target using this construction one must control its individual mass at an appropriate capacity.
+
+\qedref{\path{QGCT.Balance.Run.cost}, \path{QGCT.Balance.calibrated_near_sqrt}.}
+
+\qedref{\path{QGCT.Balance.System.mass_exists}, \path{QGCT.Balance.high_exists} and \path{QGCT.Balance.near_sqrt}.}

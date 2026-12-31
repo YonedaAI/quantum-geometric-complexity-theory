@@ -1,0 +1,185 @@
+\section{Computable dynamics and a normalized signal}\label{sec:signals}
+
+The previous section poses two problems. The universal permutation
+cannot be computed, and the nonzero acceptance probabilities of a
+polynomial verifier can be exponentially small. We first replace the
+permutation by a family of computable permutations. A single computable
+one will suffice after a change of verifier in \cref{sec:sectors}.
+
+\subsection{Computable witnesses}
+
+Call a sequence of disjoint pairs \emph{quiet} if it satisfies the first
+condition in \cref{lem:swap}. We also call its permutation unitary quiet.
+In the computable version the two sequences of endpoints are computable
+and the codes of both endpoints at stage \(j\) exceed \(j\). This last
+condition lets us compute the permutation on every word by bounded
+inspection. Let \(\mathcal Q\) be the resulting family of unitaries.
+
+\begin{theorem}\label{th:effective}
+For every reading with decidable strict rational superlevel sets,
+\[
+            2r(f)=\sup_{S\in\mathcal Q}\|[S,D_f]\|_{\rm ess}.
+\]
+Every decidable language outside \(\Ptime\) has a witness in \(\mathcal Q\)
+whose pairs all cross its boundary. But if \(S_0,S_1,\ldots\) are in
+\(\mathcal Q\) and the lengths of the images of unary inputs are jointly
+computable in the index and the input length, there is one language
+in \(\mathsf E\setminus\Ptime\) whose commutator with every \(S_i\) is compact.
+\end{theorem}
+
+\begin{proof}
+Use a computable enumeration of clocked polynomial machines. For any
+\emph{fixed} decidable disjoint promise \(A,B\) without a separator,
+search at stage \(j\) for a pair in \(A\times B\) agreeing on the first
+\(j\) tests. Require the two codes to exceed the previous maximum and
+\(j\). The finite exclusion argument in \cref{lem:swap} proves termination.
+Taking \(B=A^c\) gives the second assertion. For the first assertion,
+the finite readout bound applies to every quiet pair sequence. If a
+number \(c\) bounds all the essential norms, the same search gives
+a contradiction to any inseparable rational cuts separated by more
+than \(c\). The finite cover by rectangles in the proof of
+\cref{th:uniform} gives \(2r(f)\le c\).
+
+For the last assertion write \(u_n\) for the unary word of length \(n\).
+Apply the sparse unary construction from the preceding section to
+\(g(n)=\sum_{i\le n}|S_i u_n|\), where we identify a permutation unitary
+with the permutation of words. This gives an infinite \(Q\in\Ptime\)
+in which the longer of two words has length greater than \(g\) of the
+shorter length. Fix \(i\). Sufficiently late pairs agree on \(Q\).
+They cannot both be in \(Q\), since their shorter length is eventually
+at least \(i\). Thus each sequence eventually avoids \(Q\).
+Use the same set \(A\subseteq Q\) in \(\mathsf E\setminus\Ptime\)
+as in the propagation argument.
+\end{proof}
+
+\qedref{\code{Uniform.quiet\_witness}, \code{Quiet.machine},
+\code{Reading.computable\_metric}, \code{Quiet.missed}, \code{Quiet.blind}.}
+
+\subsection{Amplification with one marked state}
+
+For a verifier \(D\), let \(a(x)\) be its number of accepting witnesses.
+Write \(b=|x|\), and put
+\[
+              c=2^b a(x),\qquad r_x=1+c,\qquad
+              s_D(x)=\frac{c}{1+c}.
+\]
+The amplified table \(f_x\) on \(W_x=\B^b\times\B^{p(b)}\) ignores the first
+register and tests the witness in the second. Adjoin one extra basis state
+\(\ast\). In the uniform superposition on \(W_x\sqcup\{\ast\}\), condition
+on observing an accepting label or the marker. The probability of an
+accepting label given this event is \(s_D(x)\). Equivalently it is the
+nonmarker probability on a uniform state of dimension \(r_x\).
+The conditioning event can have exponentially small probability.
+
+We call \(v\) \emph{calibrated} for \(D\) if
+\[
+              s_D(x)\le v(x)\le \ind_{L(D)}(x)
+                       \qquad (x\in X).
+\]
+Thus \(v\) is zero on negative instances and its error on positive
+instances is bounded by \(1/(1+2^b)\).
+
+\begin{proposition}[Equality modulo the compact operators]\label{prop:calibration}
+For every calibrated reading \(v\), \(D_v-P_{L(D)}\) is compact. Hence
+for every bounded \(T\) on \(\mathcal H\),
+\[
+                 \|[T,D_v]\|_{\rm ess}
+                    =\|[T,P_{L(D)}]\|_{\rm ess}.
+\]
+\end{proposition}
+\begin{proof}
+Cut off the diagonal difference at length \(b\). The truncations have
+finite rank and converge in operator norm by the error bound.
+The compact operators form a two-sided ideal.
+\end{proof}
+
+Here are different ways to realize a calibrated value at one word.
+For the first three put
+\(M_x=\diag(1,0,(f_x(w))_{w\in W_x})\). Its two extra coordinates serve
+different purposes. The first prevents rank zero. The second ensures
+there is a larger orbit against which to separate it.
+\begin{enumerate}
+\item The least degree of a polynomial vanishing on the left-right
+orbit closure of \(M_x\) and nonzero at the full identity is \(d=r_x+1\).
+Read \(1-1/(d-1)\).
+\item The minimum transmission cost in bits of \(M_x\) between two sites
+at unit distance is \(b_x=\log_2 r_x\). Read \(1-\exp(-b_x\log 2)\).
+\item For three sites of positive arms, let \(A\) denote the sum of
+the arms and \(\mu_A(r)\) the infimum network cost in natural logarithmic
+units for \(\GHZ_r\). For any integer \(t\ge1\) read
+\[
+                 1-\exp\bigl(-\mu_A(r_x^t)/(tA)\bigr).
+\]
+This value is at least \(s_D(x)\) and tends to it with \(t\). At
+Euclidean sites the inequality is strict at every positive instance
+for every finite \(t\). When \(r_x=1\) the cost is zero.
+\item On \(W_x\times\B\) use the bit \(b'\lor f_x(w)\), with
+\(b'\) the extra bit. The phase trace is \(-2c\). At field size \(q\)
+the first Euler coefficient has modulus \(2qc\). At a place of
+degree \(d\) let \(j\) be the gcd of \(d\) and the induction index.
+If \(d/j\) is odd, the coefficient of degree \(d\) in the local
+denominator has modulus \((2c)^j\). Read \(u^{1/j}/(u^{1/j}+2)\)
+from this modulus \(u\). For the Euler version set \(j=1\) and divide
+the modulus by \(q\) first. For even \(d/j\) the whole local denominator
+is independent of the table, so that case is excluded.
+\end{enumerate}
+All equalities follow from the finite results on orbit degree, network
+prices and induced Frobenius traces. In the fourth item doubling makes
+each rejecting label contribute zero and each accepting label contribute
+\(-2\), fixing the sign before the power is taken. The modulus therefore
+recovers \(c\) even for even \(j\).
+The allowed interval is closed and convex. Choices of measurement,
+fields, positive block lengths, convex combinations and sequential limits
+may all depend on the word. No effectiveness hypothesis on this
+selection is needed in \cref{prop:calibration}.
+
+\qedref{\code{Uniform.Fiber.conditioned}, \code{Fiber.degree},
+\code{Fiber.recover\_local}, \code{Fiber.recover\_global},
+\code{Uniform.geometric\_strict}, \code{Uniform.geometric\_limit},
+\code{Observation.bounds}, \code{Calibrated.transfer}.}
+
+\subsection{Which measurements does a single verifier control?}
+
+A \emph{ratio} is a reading \(F/G\) where \(F,G\in\#\Ptime\),
+\(0\le F\le G\), and \(G\) is strictly positive everywhere. Both the
+extra free register and the additional marked witness preserve
+\(\#\Ptime\), so \(s_D\) is such a ratio.
+
+\begin{theorem}\label{th:ratios}
+Fix any polynomial verifier \(C\) deciding directed Hamiltonian cycle
+on the valid graph encodings and any unitary \(U\) from
+\cref{lem:swap}. The following are equivalent.
+\begin{enumerate}
+\item \(\Ptime\ne\NP\).
+\item \(\|[U,D_{s_C}]\|_{\rm ess}=1\).
+\item \(\|[S,D_{s_C}]\|_{\rm ess}=1\) for some \(S\in\mathcal Q\).
+\item \(r(s_C)=1/2\).
+\item Some ratio has positive approximation radius.
+\end{enumerate}
+Items 2 and 3 remain equivalent to item 1 with any calibrated
+measurement in place of \(s_C\).
+\end{theorem}
+
+\begin{proof}
+Such a verifier exists by extending the graph language to words using
+the encoding extension theorem in CSLib. Its membership in \(\Ptime\)
+is equivalent to \(\Ptime=\NP\) by completeness, independently of
+its behavior on invalid encodings. Apply \cref{th:uniform,th:effective,prop:calibration}.
+Rational cuts of a ratio are decidable by exact integer comparison,
+so the metric identity applies.
+
+It remains to show that \(\Ptime=\NP\) forces radius zero for all ratios.
+We use the deterministic approximate counting theorem formalized in
+CSLib. Under this hypothesis, for every integer \(k>0\) a \(\#\Ptime\)
+count \(F\) has a polynomial-time integer estimate \(\widehat F\)
+between \(F\) and \((1+1/k)F\). The hypothesis for other encodings
+follows by collapse of the polynomial hierarchy. Given rational
+\(0\le p<q\le1\), choose \(r=(p+q)/2\) and \(k\) so large that
+\((1+1/k)p\le r\) and \((1+1/k)r<q\). Then
+\(\widehat F>r\widehat G\) separates \(F/G>q\) from \(F/G\le p\).
+The other cuts are trivial. The finite cover argument now gives
+\(r(F/G)=0\) for each ratio.
+\end{proof}
+
+\qedref{\code{Uniform.ratio\_dichotomy}, \code{Uniform.exists\_cycle},
+\code{Cycle.criterion}, \code{Cycle.approximation}, \code{Uniform.uniform\_transfer}.}

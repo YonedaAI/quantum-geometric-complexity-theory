@@ -1,0 +1,135 @@
+\section{A sparse Hamiltonian with the same comparison levels}\label{sec:shift}
+
+The address projection of \cref{sec:comparison} used a decider of the
+target language. For a polynomial verifier we can remove that
+simulation, paying instead in the scale of a Hermitian matrix. The
+mechanism is a penalty for each valid witness. The absence of valid
+witnesses is detected by a delocalized zero-energy state.
+
+\subsection{The binary shift}
+
+On \(W=\B^m\), with \(N=2^m\), let \(p_bx\) prepend \(b\) and
+drop the last bit, giving the empty word if \(m=0\). Keep both edges
+at each vertex, even when endpoints coincide. This is the binary
+de Bruijn graph. For a Boolean marking \(f\) define
+\[
+ (\nabla v)(x,b)=v(p_bx)-v(x),\qquad
+ H_f=\nabla^*\nabla+\diag(f),\qquad
+ E(v)=\sum_{x,b}|v(p_bx)-v(x)|^2 .
+\]
+The augmented shift sending \((x,b)\) to the new word and the discarded
+bit is bijective. At \(m=0\) it is the identity. The action at one
+vertex uses that vertex, its two predecessors and its two successors,
+with multiplicities, and just the marking bit there.
+
+\begin{lemma}[An anchored energy bound]\label{lem:anchor}
+For every \(a\in W\) and \(v\in\C^W\),
+\[
+ \sum_y |v(y)-v(a)|^2\le 6N E(v),\qquad
+ \|v\|^2\le 7N\big(E(v)+|v(a)|^2\big).
+\]
+\end{lemma}
+\begin{proof}
+For endpoint \(y\), start at \(a\) and insert the bits of \(y\)
+in reverse order. Write \(x_j(y)\) for the vertex after \(j\) steps.
+At step \(j<m\) an edge can occur for at most \(2^{m-j-1}\)
+endpoints. The edge determines the last \(j+1\) bits of \(y\).
+For \(R_j=\sum_y |v(y)-v(x_j(y))|^2\) we have \(R_m=0\) and
+\[
+ R_j\le \tfrac32 R_{j+1}+3\cdot 2^{m-j-1}E(v)
+\]
+by the weighted square inequality. Backward induction gives
+\(R_j\le 6\cdot 2^{m-j}E(v)\). At \(j=0\) this proves the first
+claim. Sum \(|z|^2\le(7/6)|z-w|^2+7|w|^2\) with \(w=v(a)\).
+\end{proof}
+
+For every \(f\), \(0\preceq H_f\preceq9I\) by counting both ends of
+each edge. If even one vertex is marked, \cref{lem:anchor} gives
+\(H_f\succeq (7N)^{-1}I\). If none is marked, the constants give
+the entire kernel. Every eigenvector for a nonzero eigenvalue is then
+orthogonal to constants and the first bound in \cref{lem:anchor} gives
+\(\|v\|^2\le6NE(v)\). Thus the only possible eigenvalue below
+\(1/(7N)\) is zero, with a one-dimensional eigenspace in the unmarked case.
+
+\subsection{Two sources and one proposed witness}
+
+Let \(D(x,z)\) be a verifier for \(A\). For a record \(w=(x,y,k,t)\)
+and a proposed witness \(z\) for \(x\), take the matrix on the
+\(N\) witnesses for \(y\)
+\[
+ B_s(w,z)=
+ \begin{cases}
+ \lambda_{h_s(w)} I+14N H_{D(y,\cdot)} & D(x,z)=1,\\
+ 2I & D(x,z)=0 .
+ \end{cases}
+\]
+Let \(\mathcal L_s(D)\) consist of zero and the eigenvalues strictly
+below two of all these finite matrices. Here we take a union of
+eigenvalues, without topological closure.
+
+\begin{theorem}[Two realizations of one set of levels]\label{th:bridge}
+Let \(i\) be any decider for \(A\). Put \(K=[T_s,D_i]\),
+\(F=K^*K=-K^2\). Then \(\mathcal L_s(D)\) is the set of diagonal
+values of \(F\). It is either \(\{\lambda_0,\ldots,\lambda_{k_*}\}\)
+for some finite last index \(k_*\), or \(\{\lambda_k:k\in\N\}\).
+The first case holds exactly for \(A\in\mathcal E_s\).
+\end{theorem}
+\begin{proof}
+The energy estimate shows that a block has an eigenvalue below two
+precisely if \(D(x,z)=1\) and \(y\notin A\). Its only such eigenvalue
+is \(\lambda_{h_s(w)}\). On the two ports of \(w\), \(F\) has that
+same value when the reported bits differ, and zero otherwise.
+For either construction a positive level \(k\) occurs exactly when
+some compatible pair at \(k\) has opposite answers. Reorder the pair
+to put the positive instance first, supply a witness and take the clock
+sufficiently large. The reverse implication follows from legality
+and the common stopping condition. The zero level is automatic.
+Compatibility persists at every smaller level, and
+\eqref{eq:compat} gives the asserted alternative.
+\end{proof}
+
+\qedref{\code{Shift.congestion}, \code{anchored}, \code{point},
+\code{local\_action}, \code{quadratic}, \code{small}, \code{isolated},
+\code{identification}, \code{cycle}, \code{prefix\_cycle},
+\code{Comparison.effect\_apply}.}
+
+\subsection{The cost of a bounded energy scale}
+
+The factor \(N\) in the active block cannot in general be removed
+if its row dependence on the marking stays bounded. Here is a
+statement allowing different scales for the perturbations.
+
+\begin{theorem}[A sum bound for relative gaps]\label{th:query}
+Let \(Z\succeq0\) have a nonzero null vector on a finite row set
+\(X\). For \(j\in J\) let \(A_j\) be Hermitian with
+\(\delta_j I\preceq A_j\preceq B_j I\), \(B_j>0\).
+If for each row \(x\) at most \(q\) of the matrices can differ
+from \(Z\) in that row, then
+\[
+                         \sum_{j\in J}\frac{\delta_j}{B_j}\le q .
+\]
+\end{theorem}
+\begin{proof}
+Take a unit null vector \(v\) and let \(v_j\) equal \(v\) restricted
+to the possibly changed rows for \(j\) and zero elsewhere. By Hermitian
+symmetry \(A_j-Z\) is supported on the square of that row set. Thus
+\[
+ \delta_j\le \langle v,A_j v\rangle
+       =\langle v_j,(A_j-Z)v_j\rangle\le B_j\|v_j\|^2.
+\]
+Each coordinate contributes to at most \(q\) of these squared masses.
+\end{proof}
+
+For a row obtained by deterministic adaptive queries, take \(Z\)
+on the empty marking and \(A_j\) on the singleton \(j\). Until the
+row procedure queries \(j\) its transcript is the same as on the
+empty marking. Thus \(q\) queries per row imply the stated support
+condition. A common lower bound \(\delta\) and upper bound \(B\)
+satisfy \(N\delta\le qB\). Our binary shift has \(q=1,\ B=9\),
+\(\delta=1/(7N)\). Even for this specific construction the
+constant vector tested against a single mark gives \(\delta\le1/N\).
+The sparse action and the matrix inequality are formalized. Access
+to individual rows does not imply efficient extraction of eigenvalues.
+
+\qedref{\code{Shift.Rows.localize}, \code{mark}, \code{budget},
+\code{scale}, \code{Shift.tight}.}

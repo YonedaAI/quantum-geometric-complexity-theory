@@ -1,0 +1,123 @@
+\section{The sharp error for universal rank representations}\label{sec:intersection}
+
+Increasing the allowed error in \eqref{eq:meet} eventually permits exact recovery of every shared-circuit cost. There is a sharp constant for this statement when we ask to represent \emph{all} prices. The proof uses coherent amplitudes in both directions. The construction puts a common amplitude in every active ray. The obstruction tests the two-step operator on partially subtracted vectors, then averages the resulting interference terms.
+
+\begin{theorem}[Universal error]\label{th:universal}
+Let \(s=\sqrt3-1\). For a real number \(\delta\), the following are equivalent.
+\begin{enumerate}
+\item \(\delta\ge s\).
+\item On every finite \(X\), every monotone \(r:2^X\to\N\) occurs as \(r(A)=\rank P_A\) in \eqref{eq:meet} on a finite-dimensional real Hilbert space.
+\item For every \(n\) and every integer price \(p\) of budget one, there is such a representation on \(X=\F_n\) of
+\[
+                     r(A)=p(\F_n)-p(\F_n\setminus A).
+\]
+\end{enumerate}
+The threshold is unchanged if one may multiply each requested profile by a positive integer of one's choice. The lower bound holds for complex spaces too.
+\end{theorem}
+
+In the third assertion we specify the rank at the empty event to be zero. The example forcing necessity will be a price that charges one only on the full pool. Thus the theorem asserts neither necessity for the particular price \(C\) nor necessity for submodular prices alone.
+
+\begin{proof}[Construction]
+Use \(r(X)\) orthogonal layers. In each one take an orthonormal family \(e_*,(e_A)_{A\subseteq X}\) and put
+\[
+                       u_A=\sqrt s\,e_*+\sqrt{1-s}\,e_A .
+\]
+In layer \(i=1,\ldots,r(X)\), project onto \(u_A\) if \(i\le r(A)\) and onto zero otherwise. Distinct directions have inner product \(s\). In a layer where either test is inactive the assertion follows from monotonicity. If both are active but the intersection is inactive, the product has norm \(s\). For nested active events the error is at most \(\sqrt{1-s^2}\le s\), by projecting one direction perpendicular to the other.
+
+In the remaining case let the three distinct active directions be \(u,v,w\), in order \(A,B,A\cap B\). For an input \(x\) put \(b=\langle v,x\rangle\) and \(c=\langle w,x\rangle\). By Cauchy--Schwarz on the complements of \(v\),
+\[
+                      (c-sb)^2\le(1-s^2)(\|x\|^2-b^2).
+\]
+The identity \(s^2+2s=2\) gives
+\[
+\begin{split}
+(1-s^2)\left(s^2\|x\|^2-\|cw-sbu\|^2\right)
+  &=s^2\big((1-s^2)(\|x\|^2-b^2)-(c-sb)^2\big)\\
+  &\quad+s^4(b-c/2)^2\ge0 .
+\end{split}
+\]
+Summing over the layers gives \eqref{eq:meet} with \(\delta=s\). The dimension in this construction is \(r(X)(1+2^{|X|})\). The rank readout is exact even at the error threshold.
+\end{proof}
+
+\subsection{An obstruction with equal ranks}
+
+\begin{proposition}\label{prop:grid}
+Let \(t\ge1\) be an integer. In the ground set choose \(t^2\) disjoint groups of \(t^3\) distinct points each. Suppose the empty event has rank zero, and every singleton among these points and every transversal of the groups has the same positive rank \(h\). Then
+\[
+                         t(s-\delta)\le 6.
+\]
+No rank condition is needed on other events.
+\end{proposition}
+
+\begin{proof}
+We can assume \(0\le\delta\le s<3/4\). Write \(\tau\) for the real part of the trace, and use the real Hilbert--Schmidt inner product on self-adjoint operators. Choose a uniform transversal \(A\) by selecting one independent point \(X_i\) in each group. Set \(S=\E P_A\), \(M_{i,a}=\E[P_A\mid X_i=a]\). For different \(i\), the centered random operators \(Z_i=M_{i,X_i}-S\) are orthogonal in mean square. Further,
+\[
+ \E\tau(Z_i P_A)=\E\tau(Z_i^2).
+\]
+Expanding \(\E\|P_A-\sum_i Z_i\|_{\rm HS}^2\ge0\) gives
+\(\sum_i\E\tau(Z_i^2)\le h\). Fix one point \(a\) in one group \(i\) with
+\[
+ M=M_{i,a},\qquad D=P_{\{a\}},\qquad
+                      V=\tau((M-S)^2)\le h/t^2 .
+\]
+Here the point label includes its group. This step uses only the total rank of a transversal, irrespective of the dimension available for all events together.
+
+Put \(a_0=\tau(SD)\), \(b_0=\tau(DS^2D)\). For disjoint events with projections \(P,Q\), we have \(\|PQ\|_{\op}\le\delta\), hence \(\tau(PQ)\le\delta^2\tau(Q)\). Also, for every \(w\),
+\[
+  2\operatorname{Re}\langle Pw,Qw\rangle
+                    \le\delta(\|Pw\|^2+\|Qw\|^2).
+\]
+For the latter insert \(P\) on the second vector and use the bound on \(PQ\) restricted to \(\im Q\). A random transversal hits \(a\) with probability \(1/t^3\), and two independent transversals agree in \(1/t\) positions in expectation. In the exceptional cases use contractivity. Apply the scalar inequality on the range of \(D\), sum and average, obtaining
+\begin{equation}\label{eq:disjoint}
+                  t a_0\le(t\delta^2+1)h,\qquad
+                  t b_0\le \delta t a_0 + h .
+\end{equation}
+
+Now sample two independent transversals conditioned on containing \(a\), with projections \(P,Q\). Write \(\eta\) for the number of extra common points, so \(\E\eta\le1/t\). We have
+\(\|D-PQ\|_{\op}\le\delta+2\eta\), by \eqref{eq:meet} when \(\eta=0\) and contractivity otherwise. For \(w\in\im D\), apply this bound to the bilinear test
+\[
+     \operatorname{Re}\langle 2w-Pw,(D-PQ)(2w-Qw)\rangle .
+\]
+The squared norm of the first argument is \(4\|w\|^2-3\|Pw\|^2\), and likewise for the vector on the right. Bound the product of norms by half the sum of their squares. Expansion gives
+\begin{align*}
+ 4(1-\delta)\|w\|^2
+  -(2-3\delta/2)(\|Pw\|^2+\|Qw\|^2)
+  &+\operatorname{Re}\langle Pw,DQw\rangle\\
+  &-\operatorname{Re}\langle Pw,Qw\rangle
+    \le 8\eta\|w\|^2.
+\end{align*}
+Sum over an orthonormal basis of \(\im D\). Conditional independence replaces the two cross terms, in expectation, by \(\tau(DMDMD)\) and \(-\tau(DM^2D)\). The squared norm of \(DMD-\delta^2D\) gives
+\(\tau(DMDMD)\ge2\delta^2\tau(MD)-\delta^4h\). Therefore, with \(u=4-3\delta-2\delta^2\in[0,4]\),
+\[
+   (4(1-\delta)-\delta^4)h
+           \le u\,\tau(MD)+\tau(DM^2D)+8h/t .
+\]
+Two applications of the squared norm inequality give
+\begin{align*}
+  2t(\tau(MD)-a_0)&\le h+t^2 V,\\
+  t\tau(DM^2D)&\le(t+1)b_0+(t+t^2)V .
+\end{align*}
+For the latter use \(M D=SD+(M-S)D\) and
+\(\|(M-S)D\|_{\rm HS}^2\le V\). Consequently
+\[
+             t(4(1-\delta)-\delta^4)h
+              \le t u a_0+(t+1)b_0+14h .
+\]
+From \eqref{eq:disjoint}, \(t b_0\le t\delta^3h+2h\) and \(b_0\le3h\). Division by \(h\) and collection of terms give
+\[
+ 4t(s-\delta)\le t(2-\delta^2)(2-2\delta-\delta^2)\le23 .
+\]
+The first inequality uses \((s+\delta+2)(2-\delta^2)\ge4\). This proves the proposition.
+\end{proof}
+
+\begin{proof}[Completion of \cref{th:universal}]
+Every target profile in part 3 is monotone. Conversely, define \(p(S)=\ind_{\{S=\F_n\}}\). It vanishes on the inputs and the gate inequality holds since its range lies in \(\{0,1\}\). Its requested profile has rank one on every nonempty set. The coordinate projections on \(n=t^5\) bits supply the required grid. Even with a common positive multiplier, \cref{prop:grid} gives \(\delta\ge s-6/t\) for every \(t\), hence \(\delta\ge s\).
+\end{proof}
+
+For the price \(C\) from \cref{prop:duality}, write \(L_n\) for the constructed family. Simultaneously for every \(S\subseteq\F_n\),
+\[
+           \rank L_n(\F_n)-\rank L_n(\F_n\setminus S)=C(S).
+\]
+Consequently a binary language belongs to \(\PP\) exactly when these deficits on its singleton slices are polynomially bounded. Construction of \(L_n\) already uses \(C\), so this characterization does not provide an independent estimate of the deficits.
+
+\qedref{\path{QGCT.Intersection.triple}, \path{realize}, \path{total_variance}, \path{test_trace}, \path{estimate}, \path{grid}, \path{universal_iff}, \path{scaled_iff}, \path{price_iff}, \path{scaled_price_iff}, \path{all_pools} and \path{nonuniform}.}

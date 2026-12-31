@@ -1,0 +1,87 @@
+\subsection{Finite observations and their precision}\label{sec:readout}
+
+There are two independent limits in the correlation test. One can
+take a larger family of possible recurrences, or measure more
+accurately for a fixed family. We first hold the family fixed.
+Put
+\[
+  m^{(M)}_j=\sum_{a<M}2^{-a-1}\lambda_{k(a)}^j,\qquad
+  Y_q(v,t)_{ij}=q_j(t_i,v_{t_i},v_{t_i+1},\ldots).
+\]
+Here \(q_1,\ldots,q_d\) are real polynomials in time and finitely many
+future readings and \(t_1,\ldots,t_d\) are observation times.
+
+\begin{theorem}\label{th:finiteobs}
+For a decidable language \(A\), the condition \(A\notin\mathcal E_s\)
+is equivalent to the following statement. For every linearly
+independent family \(q_1,\ldots,q_d\) and every \(N\), there are
+times \(t_i\ge N\) such that, for all sufficiently large \(M\),
+\[
+     |\det Y_q(v,t)|>2^{-M}\quad
+     \text{whenever}\quad
+     |v_j-m^{(M)}_j|\le 2^{-M}\quad(0\le j\le M).
+\]
+\end{theorem}
+
+\begin{proof}
+The vectors of evaluations at times \(n\ge N\) span \(\R^d\).
+A nonzero functional annihilating their span would give a recurrence
+in \cref{th:raw}. Choose a basis of rows. The resulting determinant
+is continuous in the product topology on sequences. If the claim
+failed along an unbounded sequence of precisions, the offending
+readings would converge coordinatewise to \(m\), since their errors
+in the initial \(M+1\) coordinates are bounded by \(2^{1-M}\).
+This would make the chosen determinant zero. Conversely a recurrence
+on a tail gives a one-element family failing the test on that tail,
+since \(v=m\) always obeys the error bound.
+\end{proof}
+
+\qedref{\code{Jets.observe}, \code{Index.square}, \code{Index.tolerant},
+\code{Comparison.cycle\_readout}.}
+
+For example, choose all monomials in a bounded number of future
+readings and time up to a fixed degree. One square matrix then
+rules out every choice of coefficients of that format on the
+given tail. It takes a separate quantifier over tails to rule out
+an identity that begins at an unknown time.
+
+\begin{theorem}\label{th:delay}
+There is a polynomial-time family of diagonal projections \(D_d\),
+uniform in a binary program \(d\) and the address, with the following
+properties in both comparison modes. Put \(K_d=[T_s,D_d]\) and use
+the same state as in \cref{sec:hankel} for \(F_d=-K_d^2\).
+Whether the sequence has any polynomial recurrence on a tail is
+undecidable. Moreover, for every total computable function \(B\)
+from programs to natural numbers, some \(d\) simultaneously satisfies
+\[
+  \|K_d\|_{\rm ess}=1,\qquad
+  0\le m_n(d)\le 2^{-2^{B(d)}}\quad(n\ge1).
+\]
+For this \(d\) there is no polynomial recurrence, even allowing
+dependence on the time index. The first \(2^{B(d)}\) addresses
+of the state all have eigenvalue zero.
+\end{theorem}
+
+\begin{proof}
+Use the switched projection at the end of \cref{sec:comparison}.
+Enable the two ports if the computation has halted at some step
+strictly less than the record budget. A nonhalting computation gives
+\(m_n=0\) for every \(n>0\). A halting computation retains every
+level since each has witnesses with arbitrarily large budgets.
+The full-support direction of \cref{th:raw} applies, and the
+essential norm equals one.
+
+For any computable \(B\), there is a halting program \(d\) which
+has not halted at any step less than \(B(d)\). Otherwise simulation
+up to this computable bound would decide halting. For
+\(j<2^{B(d)}\), the word \(w_j\) has length at most \(B(d)\), and
+its budget is bounded by its length. Only the remaining mass of
+the state can contribute to any positive power.
+\end{proof}
+
+\qedref{\code{Comparison.Switch.measured}, \code{Switch.free\_iff},
+\code{Switch.undecidable}, \code{Switch.no\_budget}.}
+
+This obstruction concerns a uniform family of input projections.
+It places no quantitative restriction on the signal of a specific
+Hamiltonian-cycle decider.

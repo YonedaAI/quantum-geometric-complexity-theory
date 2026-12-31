@@ -1,0 +1,145 @@
+\section{The size of vectors that realize the comparison table}\label{sec:hilbert}
+
+Could arbitrarily many coordinates encode all the comparisons
+with uniformly bounded vectors? We give a dimension-independent
+answer. Call \(B\) a \emph{budget} for a real matrix \(A\) if
+\(A_{ij}=\langle x_i,y_j\rangle\) in some Euclidean space, with
+\(\|x_i\|^2,\|y_j\|^2\le B\) for every \(i,j\). Reciprocal
+rescaling of the two families identifies the infimum of these
+budgets with the usual factorization norm \(\gamma_2\).
+Logarithmic growth for triangular matrices is classical
+\cite{mnt}. For the related squared logarithm in approximate rank
+see \cite{kmr}, Section~2, with the corresponding sign convention.
+Changing from signs to bits scales the error by \(1/2\) and adds
+at most one to rank. We include a direct proof with explicit
+constants. It uses the parallelogram law and works on the two
+open triangles even when the diagonal readings are unreliable.
+
+\subsection{Descent on ordered blocks}
+
+Fix \(0\le\eps<1/2\), write \(\delta=1/2-\eps\), and choose
+a positive integer \(d\) with \(d\delta>2\eps\). Set \(q=2d+2\).
+Suppose \(x_i,y_i\) are vectors indexed in increasing order,
+\(0\le i<N\), satisfying
+\begin{equation}\label{eq:open-tri}
+     i<j\quad\Longrightarrow\quad
+      |\langle x_i,y_j\rangle|\le\eps,\qquad
+      \langle x_j,y_i\rangle\ge1-\eps .
+\end{equation}
+
+\begin{lemma}\label{lem:hilbert-spread}
+Among \(q\) consecutive pairs there are two, with indices \(i,j\),
+such that
+\(\|x_i-x_j\|^2+\|y_i-y_j\|^2\ge\delta\).
+\end{lemma}
+\begin{proof}
+Renumber from zero and suppose all such distances squared are
+smaller. For \(0\le a<d\) put \(u=2a+1\), \(v=u+1\).
+Cauchy--Schwarz gives
+\[
+ \langle x_v-x_0,y_u-y_{u+2}\rangle<\delta.
+\]
+Since \(u<v<u+2\), the contribution of \(x_v\) is at least
+\(1-2\eps=2\delta\). It follows that the difference
+\(\langle x_0,y_u\rangle-\langle x_0,y_{u+2}\rangle\) is at least
+\(\delta\). Summing gives a drop of at least \(d\delta\) in a
+sequence contained in \([-\eps,\eps]\), a contradiction.
+\end{proof}
+
+\begin{theorem}[Cost in any real inner product space]\label{th:hilbert}
+For \(q^k\le N\), condition \cref{eq:open-tri} implies
+\[
+   k\delta\ \le\ 4\max_i\big(\|x_i\|^2+\|y_i\|^2\big).
+\]
+If \(\|x_i\|^2\le X,\ \|y_i\|^2\le Y\), with \(X\ge0,\ Y>0\),
+then \((k\delta)^2\le64XY\).
+\end{theorem}
+\begin{proof}
+Write \(M\) for the maximum. We prove that each interval of
+\(q^k\) indices admits a pair of convex averages with squared
+norms summing to at most \(M-k\delta/4\). At \(k=0\) take the
+given pair. For the induction step split the interval into \(q\)
+equal consecutive intervals and apply induction to each. By
+bilinearity their representative pairs still satisfy
+\cref{eq:open-tri} across distinct intervals. Choose two of the
+representatives by \cref{lem:hilbert-spread} and average them. Applying
+\[
+ \left\|\tfrac12(u+v)\right\|^2
+  =\tfrac12(\|u\|^2+\|v\|^2)-\tfrac14\|u-v\|^2
+\]
+to both coordinates decreases the upper bound by another
+\(\delta/4\). Nonnegativity proves the first claim.
+For \(D=k\delta>0\) rescale \(x_i\) by \(t\) and \(y_i\) by
+\(1/t\), where \(t^2=8Y/D\). Then
+\(D\le4(8XY/D+D/8)\), giving the second claim. The case \(D=0\)
+is immediate.
+\end{proof}
+
+\subsection{Approximate rank and the optimal order of the budget}
+
+\begin{theorem}\label{th:square}
+Put \(s=|S_{c,m}|\), and let the real matrix \(A\) be within
+\(\eps\) of \(T_{c,m}\) in every entry.
+\begin{enumerate}
+\item If \(q^k\le s\), every budget for \(A\) is at least
+\(k\delta/8\). Conversely, if \(s<2^a\), the exact matrix
+\(T_{c,m}\) admits budget \(a+1\).
+\item If \(2q^k\le s\), then
+\[
+                   (k\delta)^2 \le 128(1+\eps)^2\rank A .
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For the first lower bound apply \cref{th:hilbert} to the selected
+rows and columns of \cref{th:grid}. To prove the upper bound,
+first realize the order matrix on \(2^a\) indices. At \(a=0\)
+use a unit vector. At a split, put the two copies of the previous
+space in orthogonal summands and add one coordinate. Put a one
+there for upper-half row indices and lower-half column indices,
+and a zero otherwise. This realizes exactly the missing rectangle
+of ones and increases each squared norm by at most one. For an
+arbitrary table, replace a row index \(i\) by the number of
+visible thresholds at most \(i\), and similarly for a visible
+column threshold. These numbers are between \(0\) and \(s\), and
+the replacement preserves the comparison. For an invisible
+threshold use the zero column vector.
+
+For the rank estimate let \(M\) be the selected \(s\)-by-\(s\)
+minor of \(A\), of rank \(r\le\rank A\). Choose an orthonormal
+basis of its column space. Take \(x_i\) to be the row of basis
+entries at \(i\), and \(y_j\) to be the coordinates of column
+\(j\). Then
+\[
+  M_{ij}=\langle x_i,y_j\rangle,\qquad
+  \sum_i\|x_i\|^2=r,\qquad
+  \|y_j\|^2=\sum_i M_{ij}^2\le s(1+\eps)^2 .
+\]
+At least half the indices satisfy \(\|x_i\|^2\le2r/s\).
+Retain those indices on both sides. Their inherited order still
+satisfies \cref{eq:open-tri}. Apply the product estimate of
+\cref{th:hilbert} with \(X=2r/s,\ Y=s(1+\eps)^2\).
+\end{proof}
+
+\begin{corollary}\label{cor:hilbert}
+For fixed \(\eps\ge0\), the budgets of all entrywise
+\(\eps\)-approximations to \(T_n^*\) diverge uniformly if and
+only if \(\Ptime\ne\NP\) and \(\eps<1/2\).
+\end{corollary}
+\begin{proof}
+Use \cref{th:grid,th:square}. At or above the endpoint a
+one-dimensional factorization of the constant \(1/2\) suffices.
+\end{proof}
+
+The squared norm of a factor vector, the rank of a matrix, and
+the price of a tensor network have different scales. In particular
+the bound on rank in \cref{th:square} gives a price lower bound
+of \(2\ell\log_2 k-O_{\eps}(\ell)\) for \(k\ge1\), by
+\cref{prop:two-terminal}. Its parameter measures the number of
+distinct thresholds, which may grow very slowly.
+
+\qedref{In \path{QGCT.Factorization}, see \path{spread},
+\path{descent}, \path{energy_finite}, \path{product}, \path{dyadic},
+\path{coordinates}, \path{select} and \path{quadratic}. Their applications
+are \path{QGCT.Prefix.grid_obstruction}, \path{grid_budget},
+\path{square_rank} and \path{hilbert_sat}.}

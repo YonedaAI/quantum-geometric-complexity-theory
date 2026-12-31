@@ -1,0 +1,154 @@
+\section{A single computable test preserving word length}\label{sec:sectors}
+
+Can one replace all the dynamics in \cref{th:effective} by one
+computable unitary for the separation question? We will do so while
+moving only two words at each positive length. This does require
+changing the language presented to the test. The distinction is
+important since every length-preserving permutation commutes with
+the projection onto any union of whole length sectors.
+
+Write \(\Ptime/O(1)\) for the languages given by a finite menu
+\(L_1,\ldots,L_M\in\Ptime\) and a choice \(i(n)\in\{1,\ldots,M\}\)
+for each length, with no effectiveness requirement on \(i\). On
+length \(n\) membership is given by \(L_{i(n)}\). This is the usual
+constant-advice class. A menu separates a promise \(A,B\) if at each
+length one member accepts all the words of \(A\) and rejects all the
+words of \(B\) at that length.
+
+\begin{theorem}[One transposition per sector]\label{th:sector}
+There is a computable quiet involution \(\sigma\) moving exactly two
+words of each positive length and fixing the empty word, with the
+following properties. Write \(S\) for its permutation unitary.
+\begin{enumerate}
+\item If \(A,B\in\mathsf{EXP}\) are disjoint and no menu separates
+them, \(\sigma\) has an \(A\)-to-\(B\) transposition at infinitely
+many lengths.
+\item For every \(A\in\mathsf{EXP}\),
+\[
+ \|[S,P_A]\|_{\rm ess} =
+  \begin{cases}
+   0 & A\in\Ptime/O(1),\\
+   1 & A\notin\Ptime/O(1).
+  \end{cases}
+\]
+In the zero case the commutator has finite rank.
+\item There is an explicit \(A_0\in\mathsf E\) in the second case.
+Every quiet involution satisfying the first property and the stated
+sector condition has \(\{x:\sigma x\ne x\}\notin\mathsf{EXP}\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Fix the computable list of polynomial-time predicates used above,
+and call two distinct words of the same length \(k\)-equivalent if
+they agree on its first \(k\) entries. If no menu separates \(A,B\),
+then for every \(k\) infinitely many lengths have \(k\)-equivalent
+words \(x\in A,\ y\in B\). Otherwise, at every sufficiently large length
+take the union of the atoms meeting \(A\) at that length. Only finitely
+many such unions are possible. They are all in \(\Ptime\), and one
+extra finite language deals with all the exceptions.
+
+Use a computable list of ordered pairs \((A_i,B_i)\) of
+\(\mathsf{EXP}\) languages, allowing overlaps. We use the recursive
+presentation theorem in CSLib. The construction never tests whether
+a pair is disjoint or has a separator. For each index \(i\) give it
+infinitely many distinct requests \(j\), using a computable pairing
+of natural numbers. At stage \(n\), for each \(j\le n\) yet unserved,
+test the availability of a \(j\)-equivalent pair in \(A_i\times B_i\)
+of length \(n+1\). Serve the least available request by exchanging
+one such pair and marking that request served. If none is available,
+exchange two \(n\)-equivalent words. Such a pair exists since
+\(2^{n+1}>2^n\). Every stage is a finite computation.
+
+Each request available infinitely often is served, since each earlier
+one can preempt it only once. The number of tests on which the chosen
+pair agrees tends to infinity. Hence the involution is quiet and has
+property 1. A finite menu agrees across every sufficiently late pair.
+Taking \(B=A^c\) proves property 2 by the weighted permutation formula.
+
+For the last property, enumerate words in length-lexicographic order
+starting at index zero. At a word \(x\) of index \(N\) and Hamming
+weight \(i\), simulate machine \(i\) on \(x\) for \(N\) steps and
+complement its acceptance bit, treating timeout as failure to accept.
+The bounded universal simulation takes polynomial time in the unary
+index, hence this defines a language \(A_0\in\mathsf E\).
+For each \(L\in\Ptime\) take an index \(i\) for its machine. At every
+large enough \(n\) the marker
+\[
+                          w_{i,n}=1^i0^{n-i}
+\]
+has index at least \(2^n-1\), exceeding the running time. Thus
+\(A_0\) disagrees with \(L\) there. This defeats every member of a
+fixed menu at each sufficiently late length.
+
+For fixed \(i\) the markers are polynomial-time recognizable and
+unique at their length. Quietness and length preservation therefore
+force \(w_{i,n}\) to be fixed for all sufficiently large \(n\).
+If the fixed set \(Q\) belonged to \(\mathsf{EXP}\), both
+\(Q\cap A_0\) and \(Q\setminus A_0\) would belong to \(\mathsf{EXP}\).
+The same marker argument defeats every separating menu. Property 1
+would move two fixed words. This proves the assertion for \(Q\) and
+for its complement.
+\end{proof}
+
+\qedref{\code{Uniform.Level.conservation}, \code{Level.exists\_detector},
+\code{Detector.classification}, \code{Detector.gap}, \code{Detector.control},
+\code{Detector.moved\_inside}, \code{Detector.support\_outside}.}
+
+\subsection{Removing the advice on a complete verifier}
+
+Let \(C\) be any polynomial verifier as in \cref{th:ratios} and write
+\(p(|x|)\) for its witness length. An auxiliary language answers
+whether a given prefix \(u\) of a witness can be extended to an
+accepting witness at \(x\). Use the product encoding of CSLib, with
+pair length \(2|a|+1+|b|\). Query the triple
+\[
+       \bigl(x,\bigl(u,0^{2(p(|x|)-|u|)}\bigr)\bigr),
+               \qquad |u|\le p(|x|).
+\]
+Its length is \(2|x|+2p(|x|)+2\), independent of \(u\).
+The predicate ignores the third component. The prefix problem is in
+\(\NP\) on the product encoding, and admits an extension to a word
+language in \(\NP\). Let \(D\) be a verifier of any such extension.
+
+\begin{theorem}[Uniform transfer with conserved length]\label{th:conserved}
+For \(S\) as in \cref{th:sector}, and every calibrated reading \(v\)
+for this single \(D\), including every mixture of the measurements
+in \cref{sec:signals},
+\[
+  \Ptime\ne\NP \ \Longleftrightarrow\ \|[S,D_v]\|_{\rm ess}=1,
+  \qquad
+  \Ptime=\NP\ \Longleftrightarrow\ [S,D_v]\text{ is compact}.
+\]
+The latter condition is also equivalent to compact commutation of
+every ratio with every member of \(\mathcal Q\).
+\end{theorem}
+
+\begin{proof}
+The advice removal is the constant-menu case of the classical
+self-reduction argument of Karp and Lipton~\cite{karplipton}.
+Suppose \(L(D)\) has a finite menu. For each member take the standard
+prefix self-reduction from CSLib on the original verifier, with that
+member's answers to the padded queries. Accept its output only on
+verification of an actual witness. The associated polynomial-time
+language is contained in \(L(C)\). For every positive instance \(x\),
+one member is correct on the whole prefix sector at \(x\). The standard
+self-reduction correctness lemma, specialized to this single \(x\),
+shows that the corresponding sublanguage contains \(x\). Their finite
+union therefore equals \(L(C)\), which implies \(\Ptime=\NP\).
+Conversely under equality the entire extension \(L(D)\) belongs to
+\(\Ptime\). Apply \cref{th:sector,prop:calibration} and the ratio
+argument in \cref{th:ratios}. For the reverse implication about ratios,
+\(s_D\) itself is a ratio and \(S\in\mathcal Q\).
+\end{proof}
+
+\qedref{\code{Level.exists\_lift}, \code{Level.removal}, \code{Level.advice\_collapse},
+\code{Level.uniform\_sector}, \code{Level.length\_all}.}
+
+The detector is fixed independently of every input, verifier and
+measurement in this theorem. Its construction uses the exponential-time
+class to obtain the simultaneous guarantee in \cref{th:sector}. The
+lower bound on the cost of recognizing its moved set applies to that
+guarantee. It gives no lower bound for deciding the particular prefix
+language. A proof that the two selected words at infinitely many
+lengths have opposite prefix answers would settle the separation.

@@ -1,0 +1,144 @@
+\section{Exact threshold degree for the three swaps}\label{sec:swap}
+
+The characterization in \cref{th:triples} allows a separate
+complement of the output on each triple. A score reproducing
+the three answers up to this ambiguity may cost considerably
+less than a score for the middle answer alone. We compute the
+precise saving on a family carrying parity.
+
+For \(d\ge1\) and \(v\in\B^d\), use the six initial clauses of
+\cref{sec:triples} followed by
+\[
+   (\neg P_0\vee z_0),\qquad (P_d\vee z_2)
+\]
+and the \(d\) data clauses and \(4d\) ternary clauses from
+\cref{sec:anchors}. Before relabeling, the two names at index
+\(i\) have numbers \(2^m+2i,\ 2^m+2i+1\), with
+\(m=\operatorname{bits}(2d+3)\). Increase every name by
+\(2^{m+4}\). With \(s=m+5\), the encoded words \(X_i(v)\) for
+\(i=1,2,4\) have common length
+\[
+ n=(8+d)(16s+21)+4d(24s+31).
+\]
+Their selectors occupy bits \(7,15,23\). Their truths in order
+are \(0,\pi(v),1\), with \(\pi\) the parity bit. Indeed \(i=1\)
+contradicts \(z_1=1\), \(i=2\) forces \(P_d=1\), and \(i=4\)
+allows \(z_2=1\). Every satisfying assignment has data \(v\).
+In particular, the positive words of two different triples
+have disjoint verifier supports, including across different
+selector choices.
+
+Write \(f_i(v)=f(X_i(v))\). A triple has a collision if it has
+a positive word and a negative word of equal color. It is free
+of collisions precisely when
+\[
+   (f_1,f_2,f_4)=(b,\pi(v)\oplus b,1-b)
+\]
+for some \(b=b(v)\). Say \(f\) has cost at most \(k\) here if
+a degree-\(k\) threshold \(g\) on the raw words has
+\(g_i(v)=f_i(v)\oplus c(v)\) for all three \(i\), where \(c\)
+is arbitrary. No restriction is placed on \(g\) outside the
+triples other than its degree.
+
+\begin{theorem}\label{th:swap}
+If \(f\) is free of collisions on every triple, its least cost
+is \(\lfloor d/2\rfloor+1\). This includes the SAT bit.
+More generally, set
+\[
+    K=k+\max\{k-1,0\},\qquad B(d,r)=\sum_{j=0}^r\binom dj .
+\]
+For cost at most \(k\) and \(K+2r<d\), at least \(B(d,r)\)
+distinct triples have collisions.
+\end{theorem}
+
+\begin{proof}
+Take a strict real score \(G\) for \(g\) and denote its three
+restrictions by \(G_i\). On every triple without a collision,
+\[
+                      G_2(G_4-G_1)
+\]
+is positive exactly for odd parity. In the difference the terms
+that ignore the selector cancel. Every remaining term has spent
+at least one of its positions on the selector, so the difference
+has degree at most \(\max\{k-1,0\}\) in the data. The product
+has degree at most \(K\).
+
+We recall the parity argument for polynomial thresholds
+\cite{abfr}. Shift the product by a small constant to make all
+signs strict without changing any Boolean output. Evaluation
+of multilinear polynomials of degree at most \(r\) on the error
+set is injective. Otherwise take a nonzero polynomial \(Q\)
+vanishing on the errors. Multiply the shifted score by \(Q^2\)
+and by the parity sign, positive on odd inputs. The sum over
+the cube is strictly positive, since a nonzero multilinear
+polynomial is nonzero somewhere on the cube. Yet the product
+before multiplication by the parity sign has degree below \(d\).
+Pairing each monomial along a missing coordinate gives sum zero.
+The domain of evaluation has dimension \(B(d,r)\), as required.
+Taking \(r=0\) gives the lower bound on the least cost.
+
+For attainment put \(j=\lfloor d/2\rfloor\) and let \(A,B\)
+be the signs of parity on the first \(j\) and the remaining
+\(d-j\) sign bits, with one represented by \(+1\). Each data bit
+can be sampled at a predetermined position of the raw word.
+With \(\sigma(t)=2t-1\) take the score
+\[
+             A\bigl(\sigma(x_7)-\sigma(x_{23})\bigr)+B .
+\]
+Its three signs are \(A,B,-A\), hence agree with the required
+truths up to a common complement. Its degree is at most
+\(\max\{j+1,d-j\}=j+1\).
+\end{proof}
+\qedref{\path{QGCT.Swap.low}, \path{middle}, \path{high},
+\path{low_product}, \path{many}, \path{optimal}, \path{sharp},
+\path{sat_degree}, \path{QGCT.Cycles.CloudGeometry.PolynomialPanel.mistake_bound}.}
+
+In contrast, the single response \(f_2(v)\oplus f_1(v)\)
+equals parity on every collision-free triple. Form it on raw
+words by replacing the first 24 bits twice and comparing the
+two answers. A threshold for this response has degree at least
+\(d\) if all triples are free. A response of degree \(k\)
+gives the same error bound with \(k\) in place of \(K\).
+\qedref{\path{QGCT.Swap.response}, \path{necessary}, \path{error_bound}.}
+
+\begin{corollary}\label{cor:swap-fault}
+Assume the quantitative hypotheses of \cref{th:swap}. Let \(u\)
+agree with \(\beta\circ f\) at length \(n\) outside an arbitrary
+finite set of words \(E\). If
+\[
+             6(2^h-1)+|E|<B(d,r),
+\]
+there are \(2^h\) disjoint surviving pairs, all for a single
+swap and a single color. Both labels admit a packing on these
+pairs, with the query and cut bounds of \cref{sec:anchors}.
+If \(u\) is calibrated, it violates \(2^h\) disjoint prescribed
+deletion equations avoiding \(E\).
+Without calibration or a requirement of a common swap, accurate
+apparatuses using at most \(T\) queries for \(u\) must satisfy
+\[
+                    B(d,r)\le |E|+36T^2 .
+\]
+\end{corollary}
+\begin{proof}
+The data in the initial binary segment identify the triple
+throughout descent. At most \(|E|\) triples lose their protected
+regions. Group the remaining collisions by the three swaps
+and the two colors, assigning one pair per triple. Apply the
+argument of \cref{th:anchors} in the largest group.
+
+For the last bound suppose first that all negatives at this
+length have the same color under \(u\). Take one positive from
+each surviving collision and use any negative as the base.
+Otherwise at least half of all \(X_4(v)\) have a common color
+and that color contains a negative. Since \(2r<d\), taking
+complements of subsets gives \(B(d,r)\le 2^{d-1}\).
+In either case \cref{lem:packing-energy} suffices.
+\end{proof}
+\qedref{\path{QGCT.Swap.optimal_transfer}, \path{necessary_queries},
+\path{assisted_cost}.}
+
+In particular, if \(T\le(n+1)^e\) at every length and there are
+no edits, eventually \(d\le K+4e+2\). Take \(r=2e+1\) and use
+\(\binom{d}{r}>36(n+1)^{2e}\) for large \(d\), since
+\(n=O(d\log d)\). This is a degree obstruction. A polynomial
+time bound by itself gives no such upper bound on the degree.

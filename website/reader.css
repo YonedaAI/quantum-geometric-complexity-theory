@@ -1,0 +1,83 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;scroll-padding-top:110px;--ink:var(--text);--dim:var(--text-muted)}
+body{background:var(--bg);color:var(--ink);margin:0;font:16px/1.6 DM,system-ui,sans-serif}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:.18em}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+a:hover{color:white}
+.skip{position:fixed;z-index:6;top:-90px;padding:9px 16px;background:var(--bg)}.skip:focus{top:0}
+header,.reading,.lean{max-width:1240px;margin:auto;padding:0 4.6%}
+header{position:sticky;top:0;background:var(--bg);z-index:5;height:76px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+header>div,.brand{display:flex;align-items:center;gap:30px}
+header a,.book{color:var(--text);text-decoration:none;font-size:15px}
+.brand{gap:11px;font-size:21px;letter-spacing:-.04em;font-weight:680}
+.brand img{width:31px}
+.pdf{color:var(--accent);border:1px solid #43776f;border-radius:6px;padding:8px 16px;font-weight:580}
+.reading{display:grid;grid-template-columns:240px minmax(0,1fr);gap:7%;margin-top:64px}
+aside{position:sticky;top:114px;max-height:calc(100dvh - 146px);overflow-y:auto;scrollbar-width:thin}
+.book{display:block;color:var(--ink);font:500 23px/1.18 NR,serif;letter-spacing:-.02em;padding-right:18px}
+main{width:100%;max-width:778px;min-width:0}
+summary{display:flex;align-items:center;justify-content:space-between;color:var(--accent);cursor:pointer;border-block:1px solid var(--border);font-weight:560;padding:12px 0;margin:26px 0 16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:21px}details[open] summary::after{content:"−"}
+.chapters,.sub{font:15px/1.4 DM,system-ui,sans-serif;position:relative}
+.chapters a,.sub a{padding:9px 12px 9px 0;color:var(--dim);display:flex;gap:.5em;text-decoration:none}
+.chapters a>span{min-width:1.6em;color:var(--accent)}
+.chapters a[aria-current],.sub a.active,.chapters a:hover,.sub a:hover{color:var(--accent)}
+.sub a{padding-left:15px;border-left:1px solid var(--border)}.sub a.active{border-left-color:var(--accent)}
+details[open]+.sub{display:none}
+details .chapters{overflow-y:auto;max-height:calc(100dvh - 335px);scrollbar-width:thin;overscroll-behavior:contain}
+.index .chapters a{border-bottom:1px solid var(--border);padding:14px 0}
+article,.lean{font:400 21px/1.58 NR,Georgia,serif;overflow-wrap:break-word}
+article a{color:#99dfd4}
+h1,h2,h3{font:475 40px/1.16 NR,serif;letter-spacing:-.02em;text-wrap:balance;margin:1.4em 0 .5em}
+h1{font-size:clamp(38px,4vw,60px);font-weight:425;letter-spacing:-.04em;margin:0 0 .48em}
+h2{font-size:32px}h3{font-size:26px}h4{font-size:23px}
+.byline,.return,.proofref,.lean p{font:15px/1.58 DM,sans-serif;color:var(--dim)}
+.return{display:inline-block;margin:0 0 24px}
+.statement{padding:17px 23px;border-left:2px solid var(--accent);background:var(--surface);margin:32px 0 21px}
+.statement>p:first-child{margin-top:0}.statement>p:last-child{margin-bottom:0}
+.proof p:last-child:after{content:' □';color:var(--accent)}
+.proofref{overflow-wrap:anywhere;margin:1.9em 0 2.4em}
+.proofref em{color:var(--accent)}
+.reference{display:block}
+.math.inline .katex{font-size:1em}
+.math.display,.katex-display,.formula,table,pre{max-width:100%;display:block;overflow-x:auto;overflow-y:hidden}
+.math.display{scrollbar-width:thin;font-size:.87em;padding-bottom:4px}
+.math .katex-display{width:max-content;min-width:100%;overflow:visible;margin:14px 0}
+.eqno{display:block;color:var(--dim);font:14px DM,sans-serif;text-align:right}
+figure{margin:36px 0}figure img{width:100%;max-width:480px;display:block;margin:0 auto 27px}
+figcaption,table{font:16px/1.48 DM,sans-serif;color:var(--dim)}td,th{padding:8px;border-bottom:1px solid var(--border)}
+code{font: .87em/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+pre{font:15px/1.5 ui-monospace,monospace;background:var(--surface);padding:16px;overflow-wrap:normal;border-radius:6px}
+.lean{margin:48px auto}.lean h1{margin-top:24px}.lean pre{max-height:none}.lean pre span{display:inline-block;min-width:100%}.lean pre span>a{color:var(--dim);margin-right:24px;display:inline-block;width:3em;text-align:right;text-decoration:none}
+.lean pre span:target{background:#193c3d}
+.pager,footer{margin:64px 0 32px;padding-top:24px;display:flex;justify-content:space-between;gap:6%;border-top:1px solid var(--border)}
+.pager a{max-width:47%;text-decoration:none;line-height:1.35}.pager a:last-child{text-align:right}.pager small{display:block;color:var(--dim);margin:0 0 9px}
+footer{color:var(--dim);font-size:14px}
+:target{scroll-margin-top:12px}
+@media(max-width:860px){
+  .reading{display:block;margin-top:0}aside{position:relative;top:0;max-height:none;overflow:visible}
+  summary{margin:0 0 25px;border-top:0;padding:8px 0}.book,.sub,.back{display:none}
+  details[open] .chapters{max-height:50dvh;margin:0 0 30px}
+  header{height:62px}.brand{font-size:19px}.brand img{width:28px}
+  article{font-size:19px;line-height:1.55}article h2{font-size:27px}p{margin:1em 0}
+  .statement{padding:12px 14px}.katex{font-size:1em}ol,ul{padding-left:1.4em}
+  .math.inline{overflow-wrap:anywhere}.math.inline .katex{white-space:normal}
+  .math.inline .katex-html>.base{max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:bottom}
+  .pager a{font-size:14px}.lean h1{font-size:32px}.lean pre{padding:12px 8px}.lean pre span>a{margin-right:12px}
+}
+@media print{
+  header,aside,.pager,.return,.skip,footer,.index,.sub{display:none}
+  body,article,.statement{background:white!important;color:#161616}
+  .reading{display:block;padding:0;margin:0}article{font-size:13pt}
+  .math.display,pre{overflow:visible}a{color:#173130}
+}
+
+.section-number{color:var(--accent);margin-right:.14em;font-variant-numeric:tabular-nums}
+
+.guide{font:16px/1.55 DM,system-ui,sans-serif;border-left:2px solid var(--accent);background:var(--surface);margin:28px 0;padding:22px 24px}
+.guide h2{font-size:25px;letter-spacing:-.01em;margin:0}
+.guide p{margin:13px 0 0}
+.guide div{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px}
+.guide a{font-size:15px}
+@media(max-width:540px){.guide{padding:17px 15px}.guide h2{font-size:23px}.guide div{gap:6px 12px}}

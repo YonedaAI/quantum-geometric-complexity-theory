@@ -1,0 +1,70 @@
+\section{A local price attaining the full-pool order}\label{sec:restrictions}
+
+A circuit can compute parity with a linear number of gates. Nevertheless, when the number of input variables is unrestricted, parity alone attains the order of \cref{thm:full}. The construction uses a mixture of noise levels. We choose the mixture before specifying any gate or wire.
+
+\begin{theorem}\label{thm:restrictions}
+Put \(r=4k,\ L=16^k,\ D=rL^2\). If \(k\ge21\) and \(n\ge Lr D^L\), there is a sum of monotone submodular rows of width at most \(k\) with gate budget one such that
+\[
+  p(E_n\cup\{\operatorname{parity}_n\})-p(E_n)
+           \ \ge\ \frac{4^k}{3840 k^2}.
+\]
+\end{theorem}
+
+\subsection{Decoherence of a Boolean observable}
+
+For a bit \(b\) write \(s(b)=(-1)^b\). Choose \(t\) uniformly from \(D^{-1},\ldots,D^{-L}\). Given this choice make a map \(X:\B^r\to\B^n\) by setting
+\[
+ X_i(z)=\sigma_i\oplus Z_i(z),
+ \qquad Z_i\in\{0,z_1,\ldots,z_r\}.
+\]
+The bits \(\sigma_i\) are independent and fair. Independently of them, the \(Z_i\) are independent with probabilities \(1-t,t/r,\ldots,t/r\). Write
+\[
+ c_X(f,u)=\E_z s(f(X(z)))s(u(z))
+\]
+for \(z\) uniform on \(\B^r\). We call \(u\) balanced if \(\E_z s(u(z))=0\).
+
+\begin{lemma}\label{lem:variance}
+For every \(f\in\F_n\) and every balanced \(u\in\F_r\), one has
+\(\E_X c_X(f,u)^2\le 3/L\).
+For parity in place of \(f\), the bound \(2/L\) holds for every \(u\), including constants.
+\end{lemma}
+
+\begin{proof}
+Expand \(s\circ f\) in Walsh characters \(\chi_w(x)=(-1)^{w\cdot x}\) with coefficients \(a_w=\E_x s(f(x))\chi_w(x)\). In the squared correlation, averaging \(\chi_w(\sigma)\chi_{w'}(\sigma)\) removes every term with \(w\ne w'\). Conditional on \(t\), the result is
+\[
+ \sum_w a_w^2 K_{|w|}(t),\qquad
+ K_d(t)=\E_{z,z'}s(u(z))s(u(z'))\,\lambda(z,z')^d,
+ \qquad
+ \lambda(z,z')=1-\frac{2t}{r}\dist_H(z,z'),
+\]
+where \(\dist_H\) is Hamming distance. Indeed, each input coordinate in \(w\) supplies one factor \(\E_{Z_i}s(Z_i(z))s(Z_i(z'))=\lambda(z,z')\). The weights \(a_w^2\) sum to one. This is a finite dephasing calculation, with random input signs acting diagonally in the character basis.
+
+We have \(0\le\lambda\le1\). When \(dt\le1/L\), balance allows us to subtract one from \(\lambda^d\), and \(1-\lambda^d\le2dt\) gives \(K_d(t)\le2/L\). At the other extreme, \(dt\ge Lr\), the diagonal has mass \(2^{-r}=1/L\). Off the diagonal \(1-\lambda\ge2t/r\), whence
+\[
+ \lambda^d \le (1+(1-\lambda))^{-d}
+               \le (1+d(1-\lambda))^{-1}\le 1/L.
+\]
+This second bound needs no balance. For each fixed \(d\) at most one rate has \(1/L<dt<Lr\), since consecutive rates have ratio \(D\). Using \(K_d(t)\le1\) there proves the first assertion by averaging. Parity has a single frequency of degree \(n\), and \(nt\ge Lr\) throughout the mixture.
+\end{proof}
+
+\subsection{Paying for the first escape}
+
+Given \(X\), draw independent uniform \(z^{(1)},\dots,z^{(k)}\) from \(\B^r\). A wire \(f\) is ordinary on this sample if the \(k\) bits \(f(X(z^{(j)}))\) agree with the values on the sample of one of the constants or signed coordinates of \(z\). We include even the coordinates unused by \(X\). The indicator that the pool contains a wire which is not ordinary is monotone and submodular. It depends only on the at most \(k\) distinct points \(X(z^{(j)})\), and vanishes on the inputs. The gate delivering the first such wire must be binary with operands matching signed coordinates on distinct axes. Indeed every Boolean function of a single bit is a signed literal or a constant.
+
+Fix operands \(f,h\) and a pair \(u,v\) of signed coordinates on distinct axes. For a single draw conditional on \(X\) the simultaneous match probability \(q\) satisfies
+\[
+   4q=1+c_X(f,u)+c_X(h,v)+c_X(f\oplus h,u\oplus v).
+\]
+All three tests are balanced. Denote the correlations by \(a,b,c\). If \(k(a+b+c)\le3\), then \(q^k\le e^3/4^k\). Otherwise \(k^2(a^2+b^2+c^2)\ge1\). Therefore
+\[
+    \E_X q^k\le e^3/4^k+9k^2/L .
+\]
+The union bound over at most \(4r^2\) ordered pairs and \(k^2\le4^k\) bound the expected increment of any gate by
+\(B=1920k^2/4^k\). This bound applies to every initial pool. Prior escape can only decrease the increment.
+
+For parity and one test, put \(a=c_X(\operatorname{parity}_n,u)\). The probability of matching all \(k\) samples is at most \((3/4)^k+4a^2\) conditionally on \(X\), by distinguishing \(a\le1/2\) from \(a>1/2\). Thus the probability that parity is ordinary is bounded by
+\[
+       2(r+1)\left((3/4)^k+8/L\right)\le1/2 .
+\]
+The last bound holds at \(k=21\) and decreases thereafter. Taking the expectation of the indicator price and dividing by \(B\) proves \cref{thm:restrictions}. In conjunction with \cref{thm:full}, it determines the order of the optimum over input dimensions both for a single output and for the entire pool.
+\qedref{In \code{Restrictions}, see \code{at\_one\_scale}, \code{Rate.small}, \code{Rate.large}, \code{Schedule.rare}, \code{Schedule.variance}, \code{Schedule.parity\_variance}, \code{two\_power}, \code{binary\_escape}, \code{submodular}, \code{Schedule.model} and \code{lower}.}

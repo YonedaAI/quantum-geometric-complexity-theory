@@ -1,0 +1,156 @@
+\section{Formal statements and reproduction}\label{sec:verification}
+
+The \href{https://yoneda-qgct.vercel.app/}{online edition} includes
+a \href{https://yoneda-qgct.vercel.app/yoneda-lean.zip}{Lean archive with reproduction scripts}.
+The repository uses the Lean toolchain in \path{lean/lean-toolchain}
+and the package revisions in \path{lean/lake-manifest.json}. The
+direct dependency is CSLib Frontier. For binary languages the target
+in \path{lean/QGCT/Goals.lean} is the proposition
+\(\mathsf P\,\mathsf{encBits}\ne\mathsf{NP}\,\mathsf{encBits}\)
+from CSLib's complexity classes. The declaration
+\path{YonedaAI.UniformGoal} defines this proposition.
+\path{YonedaAI.sufficient} takes a proof of
+\path{YonedaAI.MissingPriceBound} as an explicit hypothesis. The separate uniform equivalences
+in \path{QGCT.Prefix} have no price-bound assumption. In particular
+\path{euler_cost} proves an equivalence, with the divergence claim
+on one side and \path{YonedaAI.UniformGoal} together with the error
+threshold on the other.
+
+\subsection{How to inspect the claims}
+
+Starting in the repository root with Elan, Python and the LaTeX
+packages available, use the following commands.
+\begin{verbatim}
+cd lean
+lake build QGCT
+lake env lean ../verification/Targets.lean
+lake env lean ../verification/Claims.lean
+lake env lean ../verification/Examples.lean
+cd ..
+python3 -B verification/replay.py --compare verification/receipt.json
+cd paper
+latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+\end{verbatim}
+The first build requires the pinned dependencies. The README gives
+cache and platform instructions. The target file prints the three
+research propositions, the exact implication and its assumptions.
+The claims file checks selected declaration names and prints their
+types and axioms. The examples instantiate finite formulas.
+
+The replay driver checks reachability from \path{QGCT.lean}, hashes
+the Lean source file names and contents together with the toolchain
+file, manifest and Lake configuration, and checks that the digest is
+unchanged after replay. It calls
+\path{lake check --paranoid --json}. The driver requires a sandboxed
+acceptance report, successful resolution, build and axiom stages,
+and successes from Lean default, Lean paranoid, \path{con-ron} and
+\path{con-leche}. The permitted axioms are \path{propext},
+\path{Classical.choice} and \path{Quot.sound}. Receipt comparison
+also requires the recorded source digest. These checks are distinct
+from auditing whether an English formulation matches a Lean type.
+The digest covers the library and package configuration. It excludes
+the manuscript, the reporting scripts and the command output.
+
+\subsection{Independent statement files}
+
+The three Lean files under \path{verification/challenges} import upstream
+libraries only. They contain statements with the proof holes
+required for the challenge side of our comparison. None is
+imported by the solution. The command \path{make compare} runs
+Lake's comparator on \path{Transfer.lean} against
+\path{QGCT.Certified}. There are twenty-four claims. The first four concern the
+SAT transfer in \cref{th:grid}, failure by length four below
+\(2^{161}\), the rank bound in \cref{th:first} and the first two
+assertions of \cref{th:relay}. Two more give the exact three-swap
+criterion and the gate bound \(2m-142\) for \(m\ge254\).
+The next three give the length and rank bounds of \cref{th:fourth}
+and the gate bound \(2m+\lfloor m/125\rfloor-311\) for all \(m\).
+Two further statements give \(2m+\lfloor m/37\rfloor-72\) for all
+\(m\) and the exact real Walsh minimum of \cref{th:walsh-opt}.
+The next two certify the rank compression of \cref{lem:frame-compress}
+and the criterion for exact attainment in \cref{th:frame-classification}.
+The fourteenth gives the complex minimum in
+\cref{th:complex-walsh}. The fifteenth expands the two-length
+criterion of \cref{cor:burst}. The next three give the real
+loss penalty of \cref{th:walsh-penalty}, the bounds on
+\(\log_2 U_L\) in \cref{th:support-count} and the polynomial
+comparison for unit supports in \cref{th:unit-density}.
+Three more give the exact raw support condition
+(\cref{lem:raw-cost}), the distinct square-root coefficients in
+\cref{th:growth} and the corresponding limit for the width of
+the errors. The final three are the concentration bound for error
+supports, the price of parity measurements with a classical
+label and the asymptotic dimension after finitely many length
+tests (\cref{th:concentration,th:parity-price,th:thermal}).
+The statements expand the language, the success test
+and the matrix down to definitions in the dependencies. The
+command starts with a fresh project directory. It checks both
+statement comparisons, the axiom list and four kernel verdicts.
+Use \path{make compare-verify} to compare a fresh run with the
+released transfer receipt.
+
+The separate command \path{make matrix} combines the local transfer
+with the proof of the tagged volume bound. The helper
+\path{verification/matrix.py} uses the comparison in
+\cite{frontiervolume} to check the digest of 489 original files
+at revision \path{3344da5999} of \cite{oaimatrix}. It applies the
+Frontier toolchain patch, then replaces thirteen uses of subtype
+extensionality by injectivity of the coercion from nonnegative
+reals. These additional edits change proof steps in four files.
+The external sources and build products remain outside the main
+library. In particular \path{QGCT.Quantum.SatRouteTop} takes the
+volume inequality as a hypothesis. The proof that discharges it
+is imported in \path{verification/SatVolume.lean}.
+
+The command \path{make matrix-compare} builds a separate project
+from source, including the import closure of that file. Its
+challenge \path{Volume.lean} asks for five closed statements.
+They concern arbitrary binary gates under the unit promise, the
+full SAT slice, trivalent networks over \(\mathbb F_2\), the antichain of errors and the limiting rates in
+\cref{cor:error-rate}. The fourth statement uses an injection
+from bit strings of length \(\lfloor\delta L\rfloor\) and
+expresses inclusion directly on the sets of variables of
+decoded formulas. The two rates in the fifth quantify over
+length-dependent signatures, interpretations and circuits. The trusted file imports none of the local
+transfer proofs or external volume proofs. The command
+\path{make matrix-verify} also compares the resulting receipt with
+the released one.
+
+The distinct command \path{make separation} asks for the unconditional
+separation in \path{Separation.lean}. It requires a closed proof
+of \path{YonedaAI.UniformGoal} independently of the twenty-four statements
+tested by \path{make compare}.
+
+\subsection{Scope of the formalization}
+
+The named declarations following the arguments identify the formal
+results. In particular the finite group, finite-field, verifier,
+gate-price and circuit-size arguments use the local library.
+Physical interpretations, comparisons with the literature, choices
+of exposition and motivations are prose. Statements whose proofs
+are purely analytic in the text should be read with the specific
+scope of their accompanying Lean references. For example, a rational
+identity for a formal power series is sufficient to read the order
+of a pole of the corresponding rational function. No analytic
+continuation theorem for automorphic \(L\)-functions is used here.
+
+The external research projects \cite{euclidean,openaihc,anthropic,gln}
+are sources of constructions and comparison statements. In particular
+\path{Challenge.lean} in \cite{gln} specifies a comparator challenge.
+The separate solution files provide proofs for that comparison. The
+independent verification described by Sutherland \cite{sutherland}
+concerns the formal statements in that repository. Our finite
+arguments neither import its challenge file nor require its general
+number-field assertions.
+
+\subsection{Contributions}
+
+Matthew Long proposed the research programme and directed the choice
+of problems. OpenAI models working in Codex developed arguments,
+formalized results in Lean and drafted the manuscript. Anthropic
+Claude models contributed research notes, mathematical alternatives,
+literature searches and review of the verification code. Google
+Gemini, running in Antigravity, examined the circuit transfer,
+the counting arguments and the quantum memory bound. The references
+to declarations and the reproduction commands specify which
+statements can be checked independently.

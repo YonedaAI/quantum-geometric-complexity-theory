@@ -1,0 +1,255 @@
+\section{How much memory survives finite precision?}\label{sec:resolution}
+
+There is a different transfer in the presence of measurement error.
+It identifies the largest level reached by a specified finite time.
+It also gives a common cutoff for the Boolean comparison, the price
+of a bond, the least separating degree, and the control experiment.
+The distinction between counting sources and locating them is
+important in super-resolution \cite{moitra,liuheammari}. Here the
+quantity to be bounded is the dimension of a competing pair of
+reflections. No promise is made about the spectrum of that pair.
+
+Throughout this section \(n\) indexes precision. Write
+\[
+  p_j=2^{-j-1},\quad p=p_{2n},\quad
+  e_n=\tfrac34p,\qquad r_n=1+\max_{j\le 2n}k(j).
+\]
+A simulation of dimension \(D\) uses any two reflections \(B_0,B_1\)
+on \(\C^D\) and a vector \(y\), with complex entries
+\(\langle y,B_wy\rangle\). We allow \(y\) to have arbitrary norm
+in lower bounds. All upper bounds use a unit vector. An error bound
+applies to each entry separately in complex modulus.
+
+\begin{lemma}[One cutoff]\label{lem:onecut}
+In the experiment of \cref{th:memorytransfer}, replace \(z_l\)
+by an arbitrary phase \(u_l\) for every level \(l\).
+The entire table admits a \(2r_n\)-dimensional simulation to
+error \(e_n\). Moreover \(B_{2n+1,d}\) detects level \(d\) if
+and only if \(d<r_n\).
+\end{lemma}
+
+\begin{proof}
+The argument of \cref{th:meter} that shortens a record proves
+that every nonempty prefix has an initial interval of levels.
+Consequently the first \(2n+1\) addresses have exactly \(r_n\)
+distinct levels. This proves the detection claim by
+\cref{th:structural} and the rank criterion.
+
+Replace the phase at every later address by \(u_0\). A word
+amplitude is the sum, with weights \(p_j\), of its first diagonal
+entries on the two-dimensional fibers. The entries have modulus at
+most one, and the tail starting at \(j=M\) is bounded by \(2^{-M}\).
+Odd addresses already have level zero. Up to but excluding \(2n+4\)
+only address \(2n+2\) can change. The total error is at most
+\[
+           2p_{2n+2}+2\cdot 2^{-(2n+4)}=\tfrac34 p.
+\]
+Compress the modified device as in \cref{th:memorytransfer}, padding
+the result if necessary. The empty word preserves the unit norm.
+\end{proof}
+\qedref{\code{Resolution.terms}, \code{accurate}, \code{sufficient},
+\code{initial\_image}, \code{exact\_board}.}
+
+\subsection{Rational rotations and exact cancellation}
+
+First keep the original rational phases \(u_l=q^{l+1}\).
+Let \(U=A_0A_1\) and \(V=B_0B_1\).
+The spectrum of \(V\) is invariant under inversion since
+\(B_0VB_0=V^{-1}\). This constraint makes a measurement on one
+of the two ports informative about the other one.
+
+\begin{theorem}\label{th:fixed}
+Fix \(D\ge0\), set \(d=\lfloor D/2\rfloor\) and \(b=8\cdot5^{d+1}\).
+For any \(e_n\le\eps<p\), the following statements are equivalent.
+\begin{enumerate}
+\item Dimension \(D\) suffices at error \(\eps\) through word
+length \(16bD\).
+\item A unit probe in dimension \(D\) suffices at error \(e_n\)
+for all words.
+\item \(2r_n\le D\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Only the implication from the first to the third needs proof.
+Suppose \(d<r_n\). The \(2(d+1)\) phases \(q^{\pm(l+1)}\),
+\(0\le l\le d\), have pairwise distance at least \(8/b\).
+Indeed, for \(1\le h\le2(d+1)\) the number
+\(5^h|q^h-1|^2\) is a positive integer by \cref{sec:rotation}.
+
+Fix \(z=q^{l+1}\) in the positive list. We show that some
+eigenvalue of \(V\) lies strictly within \(4/b\) of \(z\).
+Otherwise take any eigenvalue \(t\) and put \(a=t/z\). The average
+of \(1,a,\ldots,a^{b-1}\) has modulus at most \(2/(b|a-1|)\le1/2\).
+Some power has real part at most \(1/2\). Squaring it if its real
+part is positive gives an \(m\le2b\) with \(\Re a^m\le0\).
+With \(c=-2\Re a^m\), the polynomial
+\[
+             F(X)=\frac{1+c(X/z)^m+(X/z)^{2m}}{2+c}
+\]
+satisfies \(F(t)=0\), \(F(z)=1\), and its coefficient absolute
+values sum to one.
+
+Apply the filter to both probes. Any new entry is a combination of
+old entries whose total absolute coefficient is at most one and
+whose words use at most \(8m\) extra letters. Hence the error stays
+at most \(\eps\). In the simulator the new probe lies in the
+invariant complement of the chosen eigenvector. Repeat on that
+complement. At most \(D\) steps exhaust the simulator and consume
+at most \(16bD\) letters. Meanwhile some address \(j\le2n\)
+has phase \(z\), and its initial first-port amplitude is unchanged.
+The empty word now differs by at least \(p_j\ge p\), a contradiction.
+Inversion supplies the remaining arcs. They are disjoint and each
+requires an eigenvector, contradicting \(D<2(d+1)\).
+\end{proof}
+
+An alternative filter uses the same average at each step,
+independently of the simulator. If an arc is missing, \(n+3\)
+steps reduce the simulated squared norm to at most
+\(2\cdot 4^{-n-3}\). This uses the initial empty word to bound
+the squared norm by two. The retained probability \(p\) exceeds
+this bound plus \(e_n\). The length bound in this version can be
+taken to be \(800(\lfloor\log_2(2n+1)\rfloor+1)(n+3)\), since
+\(5^{d+1}\le25D(d)\) for \(d>0\) and \cref{th:meter} bounds
+\(D(d)\) whenever the level has appeared.
+
+\qedref{\code{Resolution.Close.repeated}, \code{must\_hit},
+\code{count\_pairs}, \code{required}, \code{fits\_iff},
+\code{permanent}, \code{opposite\_arc}, \code{trinomial},
+\code{Close.notch}, \code{eliminate}, \code{fixed}, \code{bounded}.}
+
+\subsection{A linear number of rotations}
+
+The exponential dependence on \(d\) can be removed by changing
+only the angle assigned to each level. Define
+\[
+ a_l=2^{\lfloor\log_2(l+1)\rfloor},\qquad
+ u_l=\exp\left(\frac{\pi i}{3}\frac{2(l+1)+1}{2a_l}\right),
+ \qquad L_d=12a_d .
+\]
+The fraction lies strictly between one and two. Its odd numerator
+makes the fractions distinct even across scales.
+Thus \(\Im u_l\ge4/5\) for all \(l\), and \(u_l^{L_d}=1\)
+for \(0\le l\le d\). This is one fixed device for all \(n,d\).
+Measure
+\[
+             h_j=\langle\psi,U^j\psi\rangle
+                 =\sum_{b\ge0}p_b\,u_{k(b)}^j .
+\]
+
+\begin{theorem}[Signed rotations]\label{th:signed}
+Let \(d=\lfloor D/2\rfloor\) and \(3p/4\le\eps<4p/5\).
+The following conditions are equivalent.
+\begin{enumerate}
+\item For some simulator of dimension \(D\),
+\(\left|h_j-\langle y,V^jy\rangle\right|\le\eps\)
+for every \(0\le j\le L_d\).
+\item A simulator of dimension \(D\) with a unit probe
+fits the entire word table at error \(\eps\).
+\item \(D\ge 2r_n\).
+\end{enumerate}
+Failure is equivalent to all the conditions of \cref{th:meter}
+and to detection by \(B_{2n+1,d}\).
+\end{theorem}
+
+\begin{proof}
+It remains to prove the lower bound when \(d<r_n\).
+For any rotation \(V=B_0B_1\) use the real quadratic form
+\[
+              J_V(v)=\Im\langle v,Vv\rangle.
+\]
+It satisfies \(J_V(B_0v)=-J_V(v)\). If \(J_V\) is positive
+definite on a subspace of dimension \(r\), its image under \(B_0\)
+has zero intersection with that subspace. Hence \(D\ge2r\).
+
+Put \(L=L_d\), take \(f(X)=\sum_{m<L}c_m X^m\), and write
+\(x_f=f(U)\psi\), \(y_f=f(V)y\). Unitarity reduces the mixed
+inner products in \(J_U(x_f)\) to moments of orders \(j+1-i\),
+\(0\le i,j<L\). Negative orders are complex conjugates of
+positive ones. Consequently
+\begin{equation}\label{eq:signederror}
+  J_U(x_f)-J_V(y_f)\ \le\ \eps\left(\sum_{m<L}|c_m|\right)^2 .
+\end{equation}
+For an arbitrary vector \(b\in\C^{d+1}\), take
+\[
+    c_m=\sum_{l=0}^d b_l u_l^{-m}.
+\]
+Orthogonality on the cyclic grid gives \(f(u_l)=L b_l\) for
+\(l\le d\). By Cauchy--Schwarz and Parseval,
+\[
+       \left(\sum_m|c_m|\right)^2
+       \le L\sum_m|c_m|^2=L^2\sum_l|b_l|^2 .
+\]
+The current on the original space is a sum of nonnegative terms,
+including at least one term of mass at least \(p\) for each
+\(l\le d\). Hence
+\[
+  J_U(x_f)=\sum_{j\ge0}p_j(\Im u_{k(j)})|f(u_{k(j)})|^2
+           \ \ge\ \tfrac45p L^2\sum_{l=0}^d|b_l|^2.
+\]
+By \eqref{eq:signederror}, \(J_V(y_f)>0\) for \(b\ne0\).
+Thus \(b\mapsto y_f\) is injective and its image is a positive
+subspace of dimension \(d+1\). This contradicts \(D<2(d+1)\).
+The remaining implications follow from \cref{lem:onecut}.
+\end{proof}
+
+\qedref{\code{Chirality.clock\_inj}, \code{oriented}, \code{together},
+\code{doubled}, \code{Samples.form}, \code{interpolate},
+\code{parseval}, \code{lower}, \code{necessary}, \code{exact\_test},
+\code{transfer}, \code{binary}.}
+
+\subsection{A finite alphabet and a lower bound on the observation time}
+
+Define \(M=2n+8\) and \(Q=2^M\). Compute
+\(\tilde h_j=\sum_{b<M}p_b u_{k(b)}^j\).
+The record at time \(j\) consists of two signed integers
+\[
+         \big(\lfloor Q\Re\tilde h_j\rfloor,
+                    \lfloor Q\Im\tilde h_j\rfloor\big).
+\]
+Both have absolute value at most \(Q\).
+Divide by \(Q\) to obtain the complex value \(\hat h_j\).
+Truncation contributes at most \(1/Q\), and rounding at most
+\(2/Q\). Thus \(|\hat h_j-h_j|\le3p/128\).
+The two cutoffs play different roles. The additional addresses
+produce extra precision, while the property detected by these
+readings depends only on addresses through \(2n\).
+
+\begin{theorem}[Finite record transfer]\label{th:digital}
+Call a record through \(K\) inconsistent at level \(d\) if no
+pair of reflections in \(2d+1\) dimensions and no vector \(y\)
+satisfy
+\[
+      |\hat h_j-\langle y,V^jy\rangle|\le31p/40
+                                     \qquad(0\le j\le K).
+\]
+Inconsistency occurs for some \(K\) precisely when \(B_{2n+1,d}\)
+detects level \(d\). If it occurs, the first such \(K\) satisfies
+\[
+                     d+1\le K\le L_d\le12(d+1).
+\]
+For the binary verifier of \cref{cor:binary}, \(\Ptime\ne\NP\)
+is equivalent to the assertion that for every \(d\) some \(n\)
+gives an inconsistent record through \(L_d\) in mode zero.
+\end{theorem}
+
+\begin{proof}
+We have \(3/4+3/128<31/40<4/5-3/128\).
+Thus the same lower and upper bounds apply after rounding.
+Inconsistency persists when the record is extended. For \(K\le d\)
+the exact table through word length \(2K\) has a realization in
+at most \(2K+1\) dimensions by \cref{th:memory}. Its rotation
+entries suffice for the rounded test. The last assertion follows
+from \cref{th:meter} and the unbounded-level criterion.
+\end{proof}
+\qedref{\code{Chirality.signed\_bits}, \code{deviation}, \code{short},
+\code{digital\_iff}, \code{digital\_price}, \code{onset},
+\code{digital\_binary}.}
+
+The data in this test are finite. The simulator variables are
+still complex numbers. Equivalently one can ask feasibility of
+real polynomial equations and inequalities in the real and imaginary
+parts of the two matrices and the vector. The bound counts distinct
+amplitudes, not repetitions needed to estimate them. Neither the
+necessary precision nor the first successful index \(n\) is bounded
+by this argument in terms of the verifier's input length.

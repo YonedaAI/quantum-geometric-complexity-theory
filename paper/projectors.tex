@@ -1,0 +1,119 @@
+\section{Intersections and orthogonal measurements}\label{sec:proj}
+
+For a finite ground set \(X\), suppose \(P_A\), \(A\subseteq X\), are orthogonal projections on a finite-dimensional Hilbert space satisfying
+\begin{equation}\label{eq:meet}
+             \|P_A P_B-P_{A\cap B}\|_{\op}\le\delta.
+\end{equation}
+We impose no commutativity, no condition on \(P_\varnothing\) and no dimension bound. The norm measures the worst error on a unit vector when successive projections replace the joint test. We distinguish two applications, with \(X=\F_n\) and with \(X=\B^n\).
+
+Intersection makes the power set a semilattice. The map
+\(A\mapsto P_A\) is approximately multiplicative for that product.
+For a related stability problem in semilattice algebras see
+\cite{choi}. Here we only require inequalities on ranks.
+
+\subsection{Rank comparison}
+
+Write \(W\preceq_\eta P\) if \(\|(1-P)w\|\le\eta\|w\|\) on \(\im W\). Inclusion of events gives this relation with \(\eta=\delta\). For \(\eta<1\), projection onto \(\im P\) is injective on \(\im W\), so ranks are monotone.
+
+\begin{lemma}\label{lem:angle}
+Let \(P,Q,T,D\) be orthogonal projections, \(P\preceq_a T\), \(Q\preceq_b T\), and \(\|Pv\|\le c\|v\|\) for \(v\in\im Q\cap\ker D\). For nonnegative errors with \(a^2+b^2+c<1\),
+\[
+                 \rank P+\rank Q\le\rank T+\rank D.
+\]
+\end{lemma}
+\begin{proof}
+Consider \((u,v)\mapsto(Tu-Tv,Dv)\) on \(\im P\oplus\im Q\). In its kernel either both vectors are zero or both are nonzero. In the latter case \(Tu=Tv\) gives
+\[
+  \frac{\operatorname{Re}\langle u,v\rangle}{\|u\|\|v\|}
+     \ge\sqrt{(1-a^2)(1-b^2)}-ab > c.
+\]
+The first inequality follows by splitting orthogonally at \(T\). For the second put \(s=1-a^2-b^2\). Then \(c<s\) and
+\((1-a^2)(1-b^2)-(ab+s)^2=s(a-b)^2\ge0\).
+On the other hand, \(\langle u,v\rangle=\langle u,Pv\rangle\), giving a contradiction.
+\end{proof}
+
+Use \(P=P_A,Q=P_B,T=P_{A\cup B},D=P_{A\cap B}\). For \(\delta<1/2\), \(2\delta^2+\delta<1\), proving supermodularity of rank. With \(X=\F_n\), the complementary deficit
+\[
+            p(S)=\rank P_X-\rank P_{X\setminus S}
+\]
+is therefore submodular. The two local hypotheses of \cref{th:main} give all the price axioms. The strict endpoint matters for this implication. On two points take the empty projection zero, the full projection onto a line, and the two singleton projections onto lines at angles \(\pm\pi/6\) to it. Condition \eqref{eq:meet} holds with \(\delta=1/2\), while the sum of singleton ranks exceeds the sum for the empty and full events.
+
+\subsection{Removing a common subspace}
+
+For the rest of the price argument we need only \(\delta\le1/2\), provided the deficit is a submodular price. Write \(W\preceq P\) for \(W\preceq_{1/2}P\). When \(W\preceq P\) let \(N_P\) project onto \(P(\im W)\), and let \(R_P=P-N_P\). This is a projection with range in \(\ker W\), since every vector in \(\im P\) orthogonal to \(P(\im W)\) is orthogonal to \(\im W\). Moreover
+\begin{equation}\label{eq:common}
+     \rank R_P=\rank P-\rank W,\qquad
+     \|N_P y\|\le\tfrac12\|y\|\quad (Wy=0).
+\end{equation}
+Indeed \(N_P w=Pw\) for \(w\in\im W\). The map \(N_P:\im W\to\im N_P\) is an isomorphism with smallest singular value at least \(\sqrt3/2\). The adjoint has the same lower bound, so the norm of the component orthogonal to \(\im W\) on \(\im N_P\) is at most \(1/2\). Taking the adjoint gives the second assertion.
+
+\begin{lemma}[Two overlap bounds]\label{lem:overlap}
+Suppose \(W\preceq P,Q,D\). If \(Q\preceq P\), then
+\[
+     \tr(R_P R_Q)\ge\tfrac23\tr R_Q.
+\]
+If \(\|PQ-D\|_{\op}\le1/2\), then
+\[
+     \tr(R_P R_Q)\le\tfrac58\tr R_Q+10\tr R_D.
+\]
+\end{lemma}
+\begin{proof}
+Take \(y\in\im R_Q\). In the first case
+\[
+ \tfrac34\|y\|^2\le\|Py\|^2
+   =\|R_Py\|^2+\|N_P(y-R_Py)\|^2
+   \le \|R_Py\|^2+\tfrac14(\|y\|^2-\|R_Py\|^2).
+\]
+In the second case let \(x=R_Py\). Both \(x\) and \(y\) lie in \(\ker W\). Thus
+\[
+ \|x\|^2=\operatorname{Re}\langle x,Py\rangle
+ \le \tfrac12\|x\|\|y\|+\|N_Dx\|\|N_Dy\|+\|x\|\|R_Dy\|.
+\]
+By \eqref{eq:common}, \(\|x\|\le\tfrac34\|y\|+\|R_Dy\|\). Squaring gives the desired coefficients by \((\|y\|-12\|R_Dy\|)^2\ge0\). Sum each bound over an orthonormal basis of \(\im R_Q\) and use \(\tr(R_D R_Q)\le\tr R_D\).
+\end{proof}
+
+Subtracting the common rank at the outset is important. An additive error proportional to \(\dim H\) would make these bounds ineffective when the ambient dimension is arbitrarily large.
+
+\subsection{A finite incidence calculation}
+
+Fix \(d=24\), \(m=2^d\), a tuple of wires \(z\) and a background \(T\). Suppose \(p(g\mid T)\le r\) for every \(g\in\Post(z)\). For \(a,u\in\mathbb F_2^d\) define \(\pi_a(u)=a\cdot u\). Let
+\[
+ U=\{\pi_a\circ z:a\in\mathbb F_2^d\},\quad
+ A_a=\{\pi_a\circ z\},\quad
+ B_v=\{\pi_a\circ z:a\cdot v=0\}.
+\]
+Put \(F=p(U\mid T)\) and \(L_0=(1+2^d(4d+1))b\). For \(v\ne0\) the following bounds hold:
+\begin{align}
+      p(B_v\mid T)&\le(d-1)r+L_0,\label{eq:plane}\\
+      p(U\mid T\cup A_a\cup B_v)&\le L_0\quad(a\cdot v=1).\label{eq:outside}
+\end{align}
+To prove \eqref{eq:plane}, choose \(j\) with \(v_j=1\) and replace the vector \(u\) by \(u+u_j v\). Every parity indexed by \(v^\perp\) retains its value and the \(j\)-th bit vanishes. The other \(d-1\) readings cost at most \(r\) each. A constant and at most \(d\) exclusive-or gates compute each parity, at four De Morgan gates per exclusive-or. For \eqref{eq:outside}, each missing parity is the exclusive-or of \(\pi_a\) and a parity in \(B_v\). These proofs allow collisions among truth tables.
+
+Set \(P(S)=P_{X\setminus(T\cup S)}\) and take \(W=P(U)\). For \(S\subseteq U\),
+\[
+                  \tr R_{P(S)}=F-p(S\mid T).
+\]
+Write \(E_a=R_{P(A_a)}\) and \(G_v=R_{P(B_v)}\). If \(a\cdot v=0\), then \(A_a\subseteq B_v\), giving the first overlap bound. Otherwise take \(D=P(A_a\cup B_v)\) in the second bound. By \eqref{eq:outside}, \(\tr R_D\le L_0\).
+
+With \(W_{av}=(-1)^{a\cdot v}\), each nonzero column has equally many positive and negative signs, and the zero column is positive. Thus
+\begin{equation}\label{eq:mix}
+ \frac m{48}\sum_v\tr G_v-10m^2 L_0
+ \le \sum_{a,v} W_{av}\tr(E_a G_v)
+ \le m\sqrt m\,F .
+\end{equation}
+The left coefficient is half the difference \(2/3-5/8\). For the right inequality use Hilbert--Schmidt Cauchy--Schwarz and \(W W^\mathsf{t}=mI\). The squared norms of the two vector families are \(\sum_a\tr E_a\) and \(\sum_v\tr G_v\), both at most \(mF\). On the other hand \eqref{eq:plane} gives \(\sum_v\tr G_v\ge m(F-23r-L_0)-F\). Since \(\sqrt m=4096\), substitution yields
+\begin{equation}\label{eq:loss}
+      2p(\{z_1,\ldots,z_{24}\}\mid T)\le2F\le47r+1000L_0 .
+\end{equation}
+
+\begin{proof}[Proof of the projector assertions of \cref{th:main}]
+Minimize \(p(T)+2304r_G(T)\) as in \cref{lem:cube}. Choose \(24\) successive maximizers of the conditional radius in \(G\). At each step \eqref{eq:stationary} bounds the next increment from below by \(2280r/2304\). Their total cost is at least \(23.75r\). Equation \eqref{eq:loss} now gives \(r\le2000L_0\). Adding input coordinates by multiplexers as before gives the bound
+\[
+           2304\big(b+n(2000L_0+4b)\big).
+\]
+Use the budget \(c\) of the projector price for \(b\) here. The coefficient in \cref{th:main} follows by multiplication. The comparison with \(M/4\) holds at \(n=144\), and induction preserves it since \(2^n\) grows faster at each step than the cubic obtained by squaring the comparison and clearing \(2(n+10)\).
+\end{proof}
+
+For sharpness in order, take the nested sets of functions synthesizable from the inputs in fewer than \(2^i\) gates, \(0\le i<k\). Charge one for each set which fails to contain the whole pool. Each gate can newly fail at most one test, since combining two syntheses at level \(i\) produces a synthesis at level \(i+1\). This is an exact diagonal measurement. On \(2k+1\) inputs for \(k\ge6\), a balanced function of circuit complexity at least \(2^k\) incurs charge \(k\). Existence follows by the counting and masking argument below.
+
+\qedref{\path{QGCT.Angles.rank_inequality}, \path{QGCT.Contextual.Realizes.parity_loss}, \path{QGCT.Contextual.local_ceiling}, \path{QGCT.Contextual.measurement_separation} and \path{QGCT.Contextual.exact_linear_examples}.}

@@ -1,0 +1,129 @@
+\section{Dependence on the number of input wires}\label{sec:spans}
+
+There is a substantial difference between exponential and doubly exponential input dimensions in \cref{thm:restrictions}. We obtain a third upper bound, using two different distributions of linear measurements. Sparse sums allow us to enlarge a linear space one direction at a time. Two uniform linear measurements control what is left when the space already has a large trace.
+
+\begin{theorem}\label{thm:spans}
+For the measurements of \cref{sec:locality}, if \(k\ge1\), then
+\[
+ p(\F_n)-p(E_n)\le
+    83\,000\, k\,2^k\sqrt{k(\lfloor\log_2 n\rfloor+3)} .
+\]
+We set \(\lfloor\log_2 0\rfloor=0\).
+\end{theorem}
+
+For \(n=4^k\), the bound is \(O(k^2 2^k)\). For \(k\ge2\) the construction with \(2^{k-2}\) addressed inputs in \cref{sec:locality} still gives \(2^{k-3}\) on a single wire. Indeed one may restrict the unused inputs to duplicates of the first coordinate in every row. Pullback along this map preserves every gate and sends the input pool onto the smaller input pool. It also takes NOR to NOR. Thus in this regime the optimum has exponential rate \(2\), including for arbitrary monotone components. At the other extreme, reaching a fixed positive multiple of \(4^k/k^2\) requires \(\log_2 n=\Omega(4^k/k^7)\).
+
+Throughout this section \(H\) is a linear subspace of \(\F_n\) under XOR, \(H_j\) its restriction to \(R_j\), \(c_j=|H_j|\), and \(r_j=\log_2 c_j\). We use the same symbol \(+\) for XOR of functions and addition of subspaces. Write \(A_H=E_n\cup H\) and
+\[
+ \Delta_j(H,g)=p_j(A_{H+\langle g\rangle})-p_j(A_H).
+\]
+The coset \(g+H_j\) determines this increment on row \(j\). We can charge the increment even when a different expression for \(g\) is needed on every row.
+
+\subsection{Paying for a coset}
+
+Say that row \(j\) is saturated at \(H\) if \(p_j(A_H)=p_j(\F_n)\). Suppose \(c_j\le 2^m\) on every unsaturated row. For each global \(g\) there are nonnegative numbers \(e_j(H,g)\) such that
+\begin{equation}\label{eq:invoice}
+ \sum_j e_j(H,g)\le20\cdot2^m,\qquad
+ \Delta_j(H,g)\le e_j(H,g)
+ \quad\text{if }g|_{R_j}\in A_H|_{R_j}+H_j .
+\end{equation}
+
+For the first payment take \(u\) uniform in \(H\). Start from \(A_H\cup\{g+u\}\) and add \(g\) by XOR with \(u\), at cost at most four. Under the condition in \eqref{eq:invoice}, the starting pool has the value of \(A_H\) on row \(j\) with probability at least \(2^{-m}\) whenever the row is unsaturated. Indeed all restrictions of \(u\) are equally likely. Include \(2^m\) times the mean of this increment in \(e_j\).
+
+For the second payment, start from \(T=A_H\cup\{g\}\) and consider the increments \(w_j\) for adjoining \(g+H\). For \(D\le H\) define
+\[
+       L(D)=\sum_j w_j\left(\frac{|H_j|}{|D_j|}-1\right).
+\]
+Adjoining a uniform element of \(H\) to \(D\) halves \(L\) in expectation. A term of index \(a=|H_j|/|D_j|\) keeps its index with probability \(1/a\), and otherwise the index halves. Starting with zero and making \(m+1\) successive choices at least as good as the mean gives \(|D|\le 2^{m+1}\) and \(2L(D)\le\sum_j w_j\). Every row with incomplete trace has index at least two. Consequently adding \(g+D\) realizes at least half the total increment. This costs at most \(4|D|\) gates. Include \(w_j\) in \(e_j\), proving \eqref{eq:invoice}. In particular, if the new wire \(g\) has already been paid for, the additional cost of the full translate is at most \(16\cdot 2^m\), without a condition on \(g\).
+
+\subsection{Sparse extensions}
+
+Let \(V\) be the span of the projections. For the moment suppose that for every \(H\le V\), each row is saturated when \(c_j>2^m\) or when \(H_j=V_j\). Write \(U_j=p_j(\F_n)-p_j(E_n)\), \(R_j(H)=p_j(\F_n)-p_j(A_H)\), and let \(b_j(H)\) count the input projections outside \(H_j\), with multiplicity. Here \(R_j(H)\) designates a real residual, while \(R_j\) alone is the observation set.
+
+\begin{lemma}\label{lem:sparse}
+Under this saturation hypothesis, for \(4n\le2^d\) one has
+\[
+                  \sum_j U_j\le 3+5120dk2^m.
+\]
+\end{lemma}
+\begin{proof}
+Fix \(H\) and a level \(B=2^a\). Let \(y\) be the XOR of projections independently selected with probability \(q=1/(16B)\), and define an independent \(x\) with probability \(4q\) in place of \(q\). On every row with \(b=b_j(H)\le B\) we claim that
+\begin{equation}\label{eq:reassess}
+ \E_y\Delta_j(H,y)\le \E_{x,y}e_j(H+\langle y\rangle,x).
+\end{equation}
+Suppose that among the \(b\) outside indices we want exactly the nonempty set \(A\). Fix any \(i\in A\). The probability that \(x\) selects exactly \(i\) outside and that \(y\) selects exactly \(A\setminus\{i\}\) outside, divided by the probability that \(y\) selects exactly \(A\) outside, is
+\[
+             4(1-4q)^{b-1}(1-q)\ge 2.
+\]
+This follows from \(bq\le1/16\) and Bernoulli's inequality. The joint events for distinct \(A\)'s are disjoint. On such an event \(x+y\) represents the desired coset and \(x\) satisfies the condition of \eqref{eq:invoice} even after \(y\) is adjoined. Monotonicity bounds the desired increment by
+\(\Delta_j(H,y)+e_j(H+\langle y\rangle,x)\). The empty set has increment zero. Summing gives twice the left side of \eqref{eq:reassess} bounded by one copy of that side plus the right side. This cancellation accounts for every selection size.
+
+Now maximize over \(H\le V\) the functional
+\[
+       \Phi_a(H)=\sum_j\left[\frac{r_j}{2k}U_j+
+              (1-b_j(H)/2^a)_+ R_j(H)\right],
+       \qquad M_a=\max_H\Phi_a(H).
+\]
+When \(H\) grows, \(b_j\) cannot increase. On an active row \(b_j\le B\), the event that \(y\) selects just one outside projection has probability at least \(b_j/(32B)\) and increases \(r_j\) by one. Inactive rows have no loss. At a maximizer the expected gain cannot exceed the loss. Using \eqref{eq:reassess} and \eqref{eq:invoice} gives
+\[
+     \sum_{j:\,b_j\le B}\frac{b_j}{B}U_j
+                \le 64k\cdot20\cdot 2^m .
+\]
+The left side bounds \(M_a-M_{a-1}\) for \(a\ge1\), by evaluating both functionals at the maximizer for \(a\). At level zero only rows with \(b_j=0\) can have positive residual weight and those are saturated, so \(M_0\le\frac12\sum_j U_j\). At level \(d\), the zero subspace gives at least \(\frac34(\sum_j U_j-1)\), since the zero function costs one gate. Summation gives the claim.
+\end{proof}
+\qedref{In \code{Spans}, see \code{halve}, \code{select}, \code{translates\_cost}, \code{invoice\_total}, \code{combine}, \code{insert\_probability}, \code{renewal}, \code{growth\_rate}, \code{step\_credit}, \code{retreat} and \code{clipped\_estimate}.}
+
+\subsection{Removing the saturation hypothesis}
+
+Here the distinction between a common pool and a row-dependent pool is essential. Fix a single \(S\supseteq E_n\), used on every row. For this subsection all random wires are uniform in \(V\), drawn independently unless specified. On a fixed row put
+\[
+ w(z)=p_j(Sz)-p_j(S),\quad v=\E_z w(z),\quad
+ D(x)=\E_z[w(z+x)-w(z)]_+,
+\]
+and let \(B_j\) be the expected increase from adjoining \(y+z\) to \(S\cup\{y,z\}\). We have \(\sum_j B_j\le4\). The positive part is subadditive, and translation preserves uniform measure, so \(D(x+x')\le D(x)+D(x')\).
+
+If \(y\) has the same restriction as projection \(a\), then it adds nothing to \(Sz\) on this row. The increase for the XOR therefore dominates \([w(z+a)-w(z)]_+\). These events are disjoint for distinct projection traces, each with probability at least \(2^{-k}\). Every \(x\in V\) agrees locally with a sum of projections having pairwise distinct traces, since a repeated pair may be dropped. Consequently
+\[
+              D(x)\le\sum_{a}D(a)\le 2^k B_j ,
+\]
+where the sum uses one representative of each projection trace.
+
+Fix \(H\le V\) and let \(P=p_j(S\cup A_H)-p_j(S)\). When \(z|_{R_j}\in H_j\), we have \(w(z)\le P\), and the conditional expectation over \(x\) of \(w(z+x)\) equals \(v\). This event in \(z\) has probability at least \(c_j2^{-k}\). Averaging the preceding display over \(x\) thus gives
+\begin{equation}\label{eq:omitted}
+                 c_j[v-P]_+\le 4^k B_j.
+\end{equation}
+Although \(H\) may now vary from row to row, \(B_j\) still comes from the same experiment on the same starting pool.
+
+Write \(v_j\) for the mean \(v\) on row \(j\). Cap the contribution of that row by setting
+\[
+ \widetilde p_j(T)=
+    \min\{(v_j-4^kB_j/2^m)_+,\,p_j(T\cup S)-p_j(S)\}.
+\]
+This has width at most \(k\) and is zero on the inputs. Its increment is bounded by the original increment at \(T\cup S\), so the new sum obeys the gate bound. Its full-pool value equals its cap. By \eqref{eq:omitted} it saturates whenever \(c_j\ge2^m\). It also saturates if \(H_j=V_j\), because then \(w(z)\le P\) everywhere. Apply \cref{lem:sparse} and restore the caps to obtain
+\begin{equation}\label{eq:uniformlinear}
+      \E_{z\in V}p(z\mid S)\le
+      3+5120dk2^m+4\cdot4^k/2^m ,
+       \qquad 4n\le 2^d .
+\end{equation}
+
+\subsection{From one wire to all wires}
+
+Suppose the mean on the left of \eqref{eq:uniformlinear} is at most \(B\) for every common background containing the projections. Maximize
+\[
+           \sum_j \left(\frac{r_j}{2k}U_j+R_j(H)\right)
+\]
+over \emph{all} linear spaces \(H\le\F_n\). At the maximum we have \(\sum_j R_j(H)\ge\frac12\sum_j U_j-1\) by comparison with the zero space. For any test wire \(g\), adjoining its direction gives
+\[
+ \sum_j \frac{U_j}{2k}\ind\{g|_{R_j}\notin H_j\}
+ \le \sum_j\Delta_j(H,g)\le p(g\mid A_H)+16\cdot 2^k .
+\]
+The last step is the translate payment with \(m=k\).
+
+Use three tests, the constant one, a uniform element of \(V\), and \(x\land y\) with \(x,y\) uniform independent elements of \(H\). On every row with positive residual the sum of the three detection probabilities is at least \(1/4\). Indeed, if the constant is present and all projections belong to \(H_j\), the space separates the observed points. Closure under multiplication would give the indicator of each point by multiplying signed literals, hence every pattern by addition. If a product escapes, the bilinear map to the quotient by \(H_j\) is nonzero. Its left kernel has relative size at most \(1/2\), as does the kernel in the second variable outside that left kernel. If a projection is missing, the uniform linear test already has probability at least \(1/2\).
+
+Summing the three bounds gives
+\[
+     p(\F_n)-p(E_n)\le 2+16k(2+B+48\cdot2^k).
+\]
+To finish, take \(d=\lfloor\log_2 n\rfloor+3\), \(s=\sqrt{dk}\). For \(s\le2^k\) choose \(m\ge0\) so that \(2^m s\le 2^k\le 2^{m+1}s\). Then \eqref{eq:uniformlinear} gives \(B\le5131\cdot2^k s\). For \(s>2^k\), apply \eqref{eq:omitted} directly with \(H=0\). The zero wire costs at most one, giving \(B\le 1+4\cdot4^k\), which suffices for the same estimate. Substitution proves \cref{thm:spans}.
+\qedref{In \code{Spans}, see \code{compact}, \code{triangle}, \code{variations}, \code{omission}, \code{eligible}, \code{uniform\_wire}, \code{algebra\_full}, \code{products}, \code{whole}, \code{balanced\_mean} and \code{at\_inputs}. For the lower bound see \code{at\_least}.}

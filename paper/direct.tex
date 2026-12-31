@@ -1,0 +1,98 @@
+\section{A single output with a linear price gap}\label{sec:direct}
+
+Label seven bits by \(a_0,a_1,a_2,s_0,s_1,s_2,z\). Join selector \(s_i\) to \(z\) and to the two \(a_j\) with \(j\ne i\). Let
+\[
+ h=\bigvee_{i=0}^2\left(s_i\wedge\left(z\vee\bigvee_{j\ne i} a_j\right)\right),
+ \qquad H_m=\bigvee_{i=1}^m h(x^{(i)})
+\]
+on disjoint blocks. Thus \(h\) detects a selected edge of a bipartite graph. Write \(b(g)\) for the number of binary gates when constants and signs are free. It can be smaller than \(\Gate(g)\).
+
+\begin{theorem}\label{th:direct}
+For every nonconstant \(g\) on independent inputs,
+\[
+ b(h\vee g)=10+1+b(g),\qquad P(\{h\vee g\})\le \tfrac{21}2+P(\{g\}).
+\]
+For every \(m\ge1\),
+\[
+ \begin{split}
+ b(H_m)=\Gate(H_m)&=11m-1,\\
+ B_N(\{H_m\})+m\lfloor N/2\rfloor&\le N(11m-1),\\
+ P(\{H_m\})&\le \Gate(H_m)-m/2 .
+ \end{split}
+\]
+All sharing between blocks is allowed.
+\end{theorem}
+
+The three inner disjunctions of \(h\) cost five gates. Build two of them from a shared pair, then the third in two more gates. To serve two copies, let the first pool make the two containing \(z\vee a_0\), the second the two containing \(z\vee a_1\). At cost six an exchange gives one complete pool and one containing the common triple. Its two missing triples both contain \(z\vee a_2\) and cost three more gates. The three ANDs and two final ORs cost five in each pool. This gives \(10\) for one copy and \(19\) for two. A batch procedure can carry any previously computed common pool through every move by union, since union with a fixed set preserves intersection. Supply the inputs throughout. Pair off copies independently in each block and pay for the output ORs as usual. This proves the upper bounds, including the price bounds by \cref{th:amortized}.
+
+The difficulty is the extra unit in the binary lower bound. Simply pinning all seven inputs need not remove eleven gates directly. We give details of the argument because a signed circuit may mix the two sides well before the output.
+
+\subsection{Counting a restricted computation}
+
+Orient each wire by its value at a fixed origin, deleting constants and identifying copies up to sign. Bypass unary gates and gates with identical arguments. Retain only the ancestors of the output. Every remaining gate has two distinct parents and, on each argument, a controlling bit which forces its output. Write \(E(W)=\sum_{w\in W}(\deg^+w-1)_+\) for excess fan-out. If all \(d\) primary inputs are used and the output is a gate, a circuit of \(b\) binary gates has \(E(\mathrm{all})=b+1-d\), by counting the \(2b\) argument slots.
+
+\begin{lemma}[Restriction by detectors]\label{lem:detectors}
+Pin some inputs, leaving \(r\) free. Choose a nonempty set \(D\) of rejected rows in the remaining cube. Call a wire live if it varies on \(D\), and fixed otherwise. If the restriction accepts some row, there is a signed circuit accepting every original positive row and rejecting \(D\), of binary cost \(c\) satisfying
+\[
+ c+1+L\le r+E(\mathrm{live}).
+\]
+Here \(L\) counts gates with a fixed output and exactly one live argument. In particular, when all pinned variables were used,
+\[
+ c+\#\{\text{pinned inputs}\}+E(\mathrm{fixed})+L\le b
+\]
+when unused free inputs are dropped from the count.
+\end{lemma}
+\begin{proof}
+Replace each fixed signal by its value on \(D\). Simulate live signals, paying only at gates with two live arguments. When both arguments are live but the output is fixed, insert a detector for departure from its prescribed value. A free input constant on \(D\) also gives a detector, at zero initial cost. Take the OR of the detectors. They cannot fire on \(D\). On any positive row consider the first fixed signal to differ. If a gate with one live parent has fixed output, fixing the other parent forces the same output for both possible live values. Thus this first difference is detected. In particular the list is nonempty.
+
+One unit enters for each use of a live argument. A live output retains one unit and pays one more at a binary simulation. A gate detector uses two units, including one towards the final OR. A gate counted in \(L\) loses one. Summing cancels the live gate outputs against one use of each. The unused final OR unit accounts for \(+1\). Each free primary constant on \(D\) contributes one unit for its detector in the OR. This proves the first bound. Apply it with only the used primaries, then subtract from the total fan-out identity to get the second.
+\end{proof}
+
+\subsection{A seven-bit promise}
+
+For a distinguished selector \(s_\ell\), retain all positive rows and all negative rows except those with both other selectors on. Call the retained negatives \(D_\ell\). Only two negatives have been removed.
+
+\begin{lemma}\label{lem:seven}
+Every signed circuit accepting the positives of \(h\) and rejecting \(D_\ell\) needs at least ten binary gates.
+\end{lemma}
+\begin{proof}
+We include the counting argument and specify the finite tests used in the proof. The six noncentral primaries are robust. Fixing any one of them to either bit leaves each other variable essential on the promise. This can be checked by toggling the other variable over the remaining five bits for each choice of \(\ell\). In particular all seven inputs are used.
+
+A corridor starts at a primary and follows unique uses up to and including the first fork or the output. A robust primary cannot enter a gate whose other argument is a single-use corridor from a different primary. Its controlling value would erase the other primary. Let \(J\) be the repeated robust primaries, \(D'\) the gates on no corridor, \(R=\sum_w(\deg^+w-2)_+\), and \(E=E(\mathrm{all})\). Give each use of a member of \(J\) capacity one. Give each use of any other repeated wire or gate in \(D'\) capacity two, and the rest zero. Summing by source gives capacity at most \(4E+2|D'|-2|J|-2R\). Each gate in \(D'\) receives at least two units, and the \(6-|J|\) private robust inputs feed distinct gates outside \(D'\), each with a sibling of capacity two. Thus \(6+R\le 2E\). At nine gates we need equality throughout.
+
+Here are the equality conditions used below. Every repeated wire has two uses, and a repeated robust input must meet another repeated robust input in each branch. Indeed its capacity-one use has to enter a gate in \(D'\) receiving exactly two. This gate has a single user by equality in the source count. Its capacity-two use must go to a gate with a private robust input, since a gate in \(D'\) cannot receive an argument of capacity zero. The same reasoning shows every gate in \(D'\) takes two repeated robust primaries.
+
+No selector \(i\) can be repeated. To describe the finite check, write \(M(i;a=\alpha,b=\gamma)\) when fixing the indicated coordinates erases every witnessed change of \(i\) on the required rows. Use only positives and rows having at most one selector on. For the two branches let \(a,b\) be the partners of \(i\) and \(u,v\) the private inputs at their users. A controlling setting on either partner or on the corresponding private input stops that branch. There must therefore be settings \(\alpha,\beta,\gamma,\delta\) masking \(i\) for all four pairs in
+\[
+ \{a=\alpha,u=\beta\}\times\{b=\gamma,v=\delta\}.
+\]
+Moreover there are bits \(\eta,\xi\) masking \(u\) at \((i=\eta,a=1-\alpha)\) and \(v\) at \((i=\xi,b=1-\gamma)\). Indeed, when the partner is noncontrolling the inner gate can attain the controlling value for the private input. Otherwise the branch cannot transmit the repeated input when its other branch is stopped. The check ranges over the six noncentral indices, allowing \(a=b\), with \(u,v\) distinct and private. For each mask it suffices to test the two values of the toggled bit with the two prescribed controls and at most one further bit set. Inconsistent controls impose no test. No tuple passes all six masks. The finite statement is \path{thin_table} in the proof library.
+
+At the earliest gate reading a selector \(i\), the sibling ignores every selector. No primary can reach that sibling along a corridor. For a selector this follows from independence and essentiality. For a data bit or the center \(j\), choose a neighbor \(a\) of \(i\) and another selector \(k\) with \(a\) not adjacent to \(k\) and \(j\) adjacent to \(k\), with \(a\ne j\). On the rows supported on \(a\) and on \(a,j\), selector \(i\) is essential. The sibling must take its noncontrolling value on both. It still agrees when \(k\) is raised, yet now the two outputs differ. This contradicts transmission through the corridor. The sibling thus belongs to \(D'\) and reads two repeated data bits. With the center on and all selectors off, these two bits can be varied freely while \(i\) remains essential. Their gate can attain its controlling value for the first selector gate, a contradiction.
+\end{proof}
+
+
+\subsection{A block in an arbitrary surrounding circuit}
+
+\begin{proof}[Proof of the lower bounds in \cref{th:direct}]
+Translate the inputs of \(g\) so that \(g(0)=0\), allowed at binary cost zero. Write \(R=g^{-1}(0)\). Suppose a trimmed circuit for \(h\vee g\) has at most \(b(g)+10\) gates. Pin the seven-bit block to a negative row \(p\) and take \(D=R\) in \cref{lem:detectors}. The resulting circuit computes \(g\) exactly. Consequently
+\[
+                    E(\mathrm{fixed\ at\ }p)+L_p\le3.             \tag{*}
+\]
+
+For each of the seven primaries follow its corridor to the first fork or the output, called its endpoint. Order endpoints by a topological ordering. Until its endpoint a primary has only one path, so whenever a toggle is transmitted, its orientation along the path is fixed. The endpoint cannot depend on a primary whose distinct endpoint comes later. Adjacent primaries have distinct endpoints. Indeed on the two bits of any edge, one can obtain both AND and OR as restrictions of \(h\). For AND set all others to zero. For OR set to one a neighbor of each endpoint of the edge, choosing the two extra vertices nonadjacent. If the paths had met before branching, the first meeting gate would have to pass a change on the first input both when the second has value zero and when it has value one, with the same orientation on both paths. This contradicts its controlling value.
+
+Call a vertex early if it has a neighbor with a later endpoint. Its endpoint is a fork. Distinct early vertices have distinct endpoints. To see this, suppose two share one. On the three settings neither, first alone, second alone, their effects on all later variables must factor through that one bit. If their nonempty sets of later neighbors differ, the three responses are distinct. Otherwise they have a common later neighbor and lie on the same side. Turn on a vertex distinguishing their neighborhoods. It is not adjacent to the common later neighbor. Varying that later neighbor now gives three different responses, again impossible. This argument uses the fact that the seven-vertex graph has no twins.
+
+Early vertices cover all edges. At the zero setting every early endpoint is fixed over \(R\). Turn on a later neighbor. This leaves the endpoint unchanged but makes its primary essential for every outside row in \(R\), fixing the endpoint value by orientation. Hence by (*) there are at most three early vertices. The only cover of size at most three consists of the selectors. For instance a missing selector forces its three neighbors, which do not cover all edges.
+
+Choose a selector \(\ell\) with latest endpoint. All three selector endpoints are fixed over \(R\) at each \(p\in D_\ell\). To test a selector, clear the latest selector if it is different. At most one other selector is now on. Raise a neighboring data vertex not adjacent to that other selector, or raise the center when no other is on. This makes the tested selector essential. The changes were all at later endpoints, so the same orientation argument applies. By (*) we have \(L_p=0\) throughout \(D_\ell\).
+
+Induct over the gates on \(D_\ell\times R\). Each wire either ignores the block at every outside setting, or is constant in the outside setting for each fixed block row. Only the mixed case needs proof. If the block-dependent parent varies, it attains its controlling value at one block setting for every outside row. The output is then fixed. Since \(L_p=0\), the other parent must be fixed there as well. It ignores the block, so it is fixed everywhere.
+
+Now restrict the outside inputs to zero and apply \cref{lem:detectors} with \(D=D_\ell\). By \cref{lem:seven} the live wires carry excess at least \(10+1-7=4\). The dichotomy just proved makes every such wire fixed over \(R\) when the block is zero, contradicting (*). This proves the asserted increment for every nonconstant \(g\). Start with \cref{lem:seven} and iterate. The upper programs use only binary gates, so the ordinary cost agrees on \(H_m\).
+\end{proof}
+
+The absolute gap on a singleton is unbounded. In ratio terms \(22P(\{H_m\})+1\le21\Gate(H_m)\). This estimate alone is compatible with a constant distortion on every singleton.
+
+\qedref{\path{QGCT.Gap.triangle_pair}, \path{QGCT.Gap.PairTests.compression}, \path{thin_table}, \path{promise_lower}, \path{direct_sum}, \path{Isolation.joined_lower}, \path{Isolation.joined_exact}, \path{Isolation.chain_exact} and \path{Isolation.chain_price}.}

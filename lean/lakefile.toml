@@ -1,0 +1,11 @@
+name = "qgct"
+version = "0.1.0"
+defaultTargets = ["QGCT"]
+
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "a707f42e512d94c132c09c5cf1ee4c08bc44863f"
+
+[[lean_lib]]
+name = "QGCT"

@@ -1,0 +1,174 @@
+\section{How many labelled rows are necessary?}\label{sec:agreement}
+
+The input list is short compared with the truth table. Its size
+still depends on the margin and on the size of the comparison family.
+We determine these dependencies up to constants over a polynomial
+range of gate budgets. The lower bound counts \emph{distinct}
+addresses. Repeating an address, even with very high multiplicity,
+cannot substitute for this many distinct addresses.
+
+Our argument uses the sign and block construction of Andreev,
+Clementi and Rolim \cite{acr}. See also Trevisan's exposition
+\cite{trevisan} and Kumar's result for an arbitrary distribution on
+a Boolean cube \cite[Lemma~1]{kumar}. We first compress the set of
+observed addresses, then choose linear tests by their weighted
+occupancy. This permits an estimate in terms of the size of the
+support, with no regularity assumption on the weights. A second use
+of the compression yields the bound for invariant measurements.
+
+\begin{theorem}[Size of an experiment]\label{th:lists}
+Fix a positive integer \(A\). For all sufficiently large \(n\),
+simultaneously for all integers \(s,B\) with
+\[
+                600An\le s\le n^A,\qquad 2\le B\le n^A,
+\]
+write \(T(s,B)=B^2s\lfloor\log_2 s\rfloor\). Use the class of all
+shared circuits of size at most \(s\).
+\begin{enumerate}
+\item At error \(\epsilon=(B-1)/(4B)\) in \cref{sec:quarter},
+every nonempty passing list contains more than \(T(s,B)/96\)
+distinct inputs. If \(\Gate(f)>R(n,B,s)\) there is a passing list
+of length at most \(272T(s,B)\).
+\item For the invariant comparison at the least \(j\) with
+\((n+2)^{2j}\ge2^{n+1}\), every nonempty list giving
+\(2G_z(g)<m^{2j}\) for all comparisons contains more than
+\(T(s,n+2)/864\) distinct inputs. If \(\Gate(f)>R(n,n+2,s)\)
+a list of length at most \(272T(s,n+2)\) suffices.
+\end{enumerate}
+\end{theorem}
+
+The lower bounds apply to any \(f\). The upper bounds have a
+hypothesis on \(f\), necessary in some form since even an arbitrarily
+long list fails for a target in the comparison class. We give the
+details of the finite argument.
+
+\subsection{One quadratic sign for all cells}
+
+Consider \(u\) distinct inputs with signed weights \(v_i\), each
+nonzero, of total absolute mass \(M\). For a labelled list these
+weights are the label signs multiplied by the respective repetition
+counts, so \(M=m\). Choose \(d\) with \(u^2<2^d\). A linear map
+\(R:\mathbb F_2^n\to\mathbb F_2^d\) is injective on the observed
+inputs for some choice of its \(d\) rows. A uniformly random row
+halves the expected number of unresolved ordered pairs. Write \(x_i\)
+for the compressed inputs.
+
+Let \(e(x)\) have all \(d^2\) coordinates \(x_i x_j\), including the
+diagonal, over \(\mathbb F_2\). If \(x\ne y\), the word \(e(x)+e(y)\)
+determines the unordered pair. The diagonal gives \(x+y\). At a
+coordinate where they differ, the corresponding row gives the one
+of \(x,y\) with bit one there. For a uniform \(w\in\mathbb F_2^{d^2}\)
+let \(\xi_i=(-1)^{w\cdot e(x_i)}\). For any subset of the indices put
+\(Z=\sum_i v_i\xi_i\), \(Q=\sum_i v_i^2\), summing over this subset.
+Orthogonality and the pair property give
+\[
+                  \E Z^2=Q,\qquad \E Z^4\le3Q^2 .
+\]
+Indeed in the fourth moment only the three pairings can occur.
+Their overlaps contribute nonnegative fourth powers. The inequality
+\[
+        3t^2z^2\le2t^3|z|+z^4,\qquad t\ge0,
+\]
+has slack \(|z|(|z|-t)^2(|z|+2t)\). Taking \(t=\sqrt{3Q}\) gives
+\(\E|Z|\ge\sqrt{Q/3}\), also valid for \(Q=0\).
+
+Choose a further linear map \(W:\mathbb F_2^d\to\mathbb F_2^k\).
+For each word \(y\) in the codomain call the indices with \(Wx_i=y\)
+a cell. Write \(b=2^k\), \(u_y\) for its size, \(M_y\) for its
+absolute mass, and \(Z_y\) for the signed sum with the common \(w\).
+There exists a \(W\) with
+\begin{equation}\label{eq:occupancy}
+           b\sum_y u_y M_y\le (b+u-1)M .
+\end{equation}
+For a uniform map the expected cell size at each specified input is
+\(1+(u-1)/b\) since each other distinct input collides with
+probability \(1/b\). Multiply by its absolute mass and sum.
+
+For fixed \(w\), a table \(a:\mathbb F_2^k\to\B\) can orient every
+cell sum to be nonnegative. Thus among functions
+\begin{equation}\label{eq:predict}
+     g(x)=w\cdot e(Rx)+a(WRx)\pmod 2
+\end{equation}
+there is one of signed payoff at least \(Y=\sum_y\E |Z_y|\).
+The second and fourth moments and Cauchy--Schwarz give
+\(M_y^2\le3u_y(\E|Z_y|)^2\).
+For \(B>0\) this implies
+\[
+                3B^2 M_y\le3u_y M_y+2B^3\E|Z_y|.
+\]
+If \(u_y<B^2\), square the desired inequality after moving the first
+term on the right to the left and use
+\[
+          4B^6-27u_y(B^2-u_y)^2=(B^2-3u_y)^2(4B^2-3u_y)\ge0.
+\]
+The other case is immediate. Consequently if \emph{every} function
+\eqref{eq:predict} has payoff strictly less than \(M/B\), then
+\(BY<M\). Summing and applying \eqref{eq:occupancy} yields
+\begin{equation}\label{eq:obstruction}
+                 B^2 b<3(b+u-1).
+\end{equation}
+For \(B\ge2\) it follows that \(B^2 b<12u\).
+
+\subsection{Paying for the comparison circuit}
+
+We show how the numerical hypotheses make all of
+\eqref{eq:predict} affordable. Write \(l=\lfloor\log_2 s\rfloor\)
+and \(J=A(\lfloor\log_2 n\rfloor+2)\). Take \(d=8J\), and choose
+\(k=\lfloor\log_2(sl)\rfloor-2\). For large \(n\),
+\[
+ l\le k\le2l\le2J,\qquad 4b\le sl<8b,\qquad
+          (B^2 b)^2\le 2^d.
+\]
+If \(u\ge B^2b\) there is nothing to prove. Otherwise the dimension
+\(d\) permits the first compression.
+
+Batch parity outputs into groups of width at most
+\(\lfloor(\log_2 n)/2\rfloor\). For a group of width \(c\), classify
+the input coordinates by their column in \(\mathbb F_2^c\). Compute
+the parity of each class and use it in the outputs selected by that
+column. Using four gates per XOR and a possible initial constant costs
+at most \(4n+2^c+c(4\cdot2^c+1)\le9n\) for sufficiently large \(n\).
+At most \(32A\) groups cover \(d\) outputs. The remaining cost apart
+from the table \(a\) is at most
+\[
+               d^2+6(d^2+1)+6k(d+1)+4\le1000J^2.
+\]
+These terms pay for the quadratic features, their parity, the second
+projection and the final XOR. The table uses at most \(2b/k\) gates
+for sufficiently large \(k\), by Lupanov's bound as formalized in
+CSLib. Thus the cost before the table is at most \(288An+n\le s/2\),
+and \(2b/k\le s/2\).
+
+For the perturbed scalar comparison the score of every such circuit
+at translation zero must be below \(m/B\), by the definition of
+\(\epsilon\). Equations \eqref{eq:obstruction} and \(sl<8b\) give
+the first lower bound.
+
+\subsection{Why averaging cannot remove this cost}
+
+Every circuit \eqref{eq:predict} is constant on the fibres of \(R\).
+At each translation belonging to \(\ker R\) its payoff equals that
+at zero. Nonnegativity of the other summands yields
+\[
+               2^n c_z(f,g,0)^{2j}\le 2^dG_z(g).
+\]
+Use \(B'=\lfloor(n+2)/2\rfloor\). For large \(n\),
+\(d+2\lceil\log_2(n+2)\rceil\le 2j\) since
+\(2j(\lfloor\log_2 n\rfloor+2)\ge n+1\).
+Minimality of \(j\) gives
+\[
+  2^d(B')^{2j}\le 2^{d-2j}(n+2)^2(n+2)^{2(j-1)}
+                \le 2^{n+1}.
+\]
+Hence \(2G_z(g)<m^{2j}\) forces payoff strictly below \(m/B'\).
+The previous argument applies with \(B'\le n\), and \(n+2\le3B'\)
+accounts for the factor nine in the second bound. Both upper bounds
+follow from \cref{lem:game} since \(q+n+1\le16s\lfloor\log_2 s\rfloor\)
+for the circuit comparison under the hypotheses. This completes the
+proof of \cref{th:lists}.
+
+\qedref{In \path{QGCT.Agreement} see \path{feature_code},
+\path{fourth}, \path{average_lower}, \path{split_load}, \path{list_bound},
+\path{predict_comp}, \path{robust}, \path{invariant_lower},
+\path{moment_necessary}, \path{calibration}, \path{stable_scale}
+and \path{invariant_scale}.}

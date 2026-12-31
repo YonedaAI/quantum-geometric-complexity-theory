@@ -1,0 +1,309 @@
+\section{From cycle coefficients to the cost of a decision}\label{sec:hc}
+
+We return to a target whose input comes to the circuit as ordinary
+bits. Let \(x_{ij}\), \(1\le i,j\le m\), be the \(m^2\) bits of a
+directed adjacency matrix, including the diagonal. Write \(J_m\)
+for the indicator that the input is exactly the matrix of a cyclic
+permutation, and \(H_m^\to\) for its upward closure. Thus \(H_m^\to\)
+asks for the existence of a directed spanning cycle. Over a
+commutative ring the arithmetic polynomial is
+\[
+             F_m(X)=\sum_{\sigma\text{ cyclic}}\prod_i X_{i,\sigma(i)}.
+\]
+For \(m=3\) the complete loopless digraph has two such cycles. In
+characteristic two the sum vanishes and the decision is true. The
+precise relation to the polynomial in the arithmetic lower bounds
+\cite{openaihc,anthropic} is a statement about a homogeneous component.
+
+\subsection{Where multilinearization loses the cost}
+
+For a Boolean function \(f\) denote its multilinear representative by
+\(\widetilde f\), and write \([q]_i\) for the homogeneous component of
+degree \(i\). Multilinearization groups together monomials with the
+same support. The coefficient on support \(S\) is
+\[
+            \sum_{U\subseteq S}(-1)^{|S|-|U|} f(\ind_U).
+\]
+Thus equality of components through degree \(a\) is equivalent to
+agreement on inputs of weight at most \(a\). This follows in either
+direction by triangular inversion, including in positive characteristic.
+
+\begin{proposition}[First layers]\label{prop:hclayers}
+For \(m\ge2\) the representatives of \(J_m,H_m^\to\) vanish below
+degree \(m\) and both have degree-\(m\) component \(F_m\). Over any
+nonzero commutative ring they differ in degree \(m+1\). For a fixed
+integer \(d\ge0\) every price of unit gate budget whose singleton
+value depends only on components through degree \(m+d\) satisfies
+\[
+ p(\{H_m^\to\})\le
+       2+(m^2+1)^d(4m^3+5m^2+6m+6).
+\]
+At \(d=0\) the sharper bound \(4m^3+5m^2+6m+5\) holds.
+\end{proposition}
+\begin{proof}
+Both predicates agree on weight at most \(m\), and at weight \(m\)
+the only positive rows are the cycles. Add one unused arc to a cycle.
+The difference on this row is one and vanishes on all its proper
+subsets.
+
+To handle the extra layers, take the disjunction of \(J_m\) after
+clearing at most \(d\) coordinates, allowing repetitions and an empty
+choice in each slot. A positive row still contains a cycle. Conversely
+a row of weight at most \(m+d\) containing one can be cleared to that
+cycle. Hence the price gives the same value to this disjunction and
+to \(H_m^\to\). The circuit for \(J_m\) checks the permutation
+conditions and the orbit of a fixed vertex. Its gate bound is
+\(4m^3+5m^2+6m+5\). Share a constant zero between the at most
+\((m^2+1)^d\) copies, then disjoin the results. Apply
+\cref{prop:duality}. When \(d=0\) use \(J_m\) directly.
+\end{proof}
+
+There is a second reason to specify the representative. If \(q\)
+has multilinearization of degree at most \(D>0\), any homogeneous
+terms of degrees \(1,\ldots,D-1\) can be prescribed in a representative
+of degree at most \(D\) modulo the Boolean ideal
+\((X_i^2-X_i)_i\). Keep the old constant and subtract the proposed
+lower terms and the constant from the multilinearized target, reducing
+again. Each remaining monomial has nonempty support of size at most
+\(D\). Raise the exponent of one present variable to make its total
+degree \(D\). These corrections preserve evaluation on the cube.
+Thus taking the degree-\(m\) component of an arbitrary circuit
+polynomial and taking it after reduction have different meanings.
+The cost of the latter operation is exactly where an arithmetic
+argument would need an additional estimate.
+
+\qedref{In \path{QGCT.BooleanSemantics}, see
+\path{directedHamiltonian_iff}, \path{agreement_iff_components},
+\path{homogeneousComponent_directedHamiltonian},
+\path{directedHamiltonian_component_succ_ne},
+\path{LayerPrice.directedHamiltonian_slack_le},
+\path{polynomiallyBounded_layerPrice} and \path{exists_rep_with_jet_iff}.}
+
+\subsection{An unrestricted Boolean lower bound}
+
+\begin{theorem}[Directed spanning cycles]\label{th:peak}
+For every real \(r<99/26\), for all sufficiently large \(m\), every
+circuit computing \(H_m^\to\) has at least \(r m^2\) gates. More
+precisely, for \(k\ge1\) and \(m\) at least the finite threshold
+\(M(k)\) below, the gate count \(G\) satisfies
+\begin{equation}\label{eq:peakhc}
+ 99 k m^2 \le (26 k+970\,000\,000\,000)G+
+                        1\,132\,000\,000\,099\,m^2.
+\end{equation}
+The gates are binary AND and OR, unary NOT, and constants. Each
+costs one and every output may be used arbitrarily often.
+\end{theorem}
+
+The conclusion is linear in the input length. Its proof uses the
+behavior of the Boolean predicate under simultaneous changes to many
+arcs. We give the counting argument and a guide to the formal
+proof of the local reductions. Large finite cutoffs keep the
+reductions disjoint. In particular, the theorem gives no practical
+estimate for small \(m\).
+
+\paragraph{Why projection tests are useful.}
+Consider a nonloop arc on a small set of vertices \(X\). Values
+outside \(X\times X\) can make the output equal that one bit for
+\emph{every} filling of the square. For a single test, arrange the
+vertices of \(X\) in a tour with the desired arc consecutive and
+separate all other steps between vertices of \(X\) by private
+outside vertices. Keep only the prescribed arcs outside the square.
+Each private vertex forces its incoming and outgoing arc. The single
+missing step is now forced as well. In particular, a wire that hides
+all paths from the chosen bit under some filling of the other
+entries is incompatible with this test.
+
+Iteration uses a strengthened version. A current promise has a set
+\(B\) of exceptional vertices, a stock of free loop bits and a
+radius. Given a small set \(E\) outside \(B\), a vertex \(p\in E\)
+and a prescribed row on \(E\), a single exterior assignment makes
+the output the local spanning-cycle test on \(E\) with that row
+replaced. Every filling of the square on \(E\cup B\) and of the
+reserved loops must satisfy the promise. The prescribed row is
+implemented by routing through an extra vertex. The formal
+construction uses a family of common paths with alternative ways
+of reconnecting their ends. This strengthened statement lets one
+pass to a new promise and repeat the projection test after other
+signals have been fixed.
+
+\paragraph{Restriction accounting.}
+At a given round let \(a\) be the number of active arc labels and
+\(u\) the number of charged equations. An equation describes the
+value of one live gate in terms of its surviving operands, on the
+current promise and under a bounded set of pins to inactive labels.
+Constants and positive copies are uncharged. A removed site also
+carries a bound on which remaining labels can affect it. This
+information is needed when a later projection modifies the input.
+Initially \(a=m(m-1)\) and \(u\le G\).
+
+Collect compatible local simplifications with disjoint changed
+labels and disjoint footprints of gates. Each assigned label must
+save four charged sites, possibly by making other sites unused.
+Compare a maximal collection with the removal of redundant uncharged
+sites. The formal stopping argument at precision \(k\) produces
+counts \(b,v\) with
+\[
+             v\le u,\qquad v+4a\le u+4b.
+\]
+It leaves an exceptional set of size measured by \(p\) with
+\(kp\le14G+k\). Outside this set no further disjoint positive
+simplification of the permitted form is available. In particular,
+when we charge a saving at a successor, it matters that a competing
+simplification cannot charge that same successor again.
+
+\paragraph{Counting direct readers.}
+After excluding more exceptional sites, classify selected labels
+by whether they have one or two direct readers. Denote the counts
+by \(S,D\), respectively. The \(2D\) direct readers of double labels
+are distinct. Each has a unique successor outside these readers.
+The two readers of a given label have opposite controlling values.
+The proof uses projection to exclude a blocked signal and a local
+simplification whenever exposing a control deletes enough equations.
+
+Partition the direct readers of double labels into \(U\) trapped
+and \(2D-U\) leaving. Partition the remaining live gates into
+\(V\) internal and \(E\) exterior. Here the same letters stand for
+cardinalities. The partition is made at a depth chosen to have a
+small boundary. Write \(e\) for the sum of the numbers of heavy
+sites, sites at that boundary, and one. Counting occupied exterior
+slots gives
+\[
+          2D-U+S\le E+e.
+\]
+A trapped reader determines its label injectively, so \(U\le D\).
+Let \(I\) count labels of trapped readers whose two readers have
+a common eligible predecessor. Let \(O\) count double labels with
+such a predecessor in the internal set. The count of their union
+gives \(U+O\le D+I\). The local estimate proved below is
+\begin{equation}\label{eq:peakcomponent}
+                       21U+I\le26V+O.
+\end{equation}
+Consequently \(22U\le26V+D\). With \(L=2D+V+E\) we obtain
+\[
+ 26L\ \ge\ 103D-4U+26S-26e\ \ge\ 99D+26S-26e.
+\]
+In particular \(99(S+D)\le26L+73S+26e\). This is the source of
+the coefficient in \cref{th:peak}. The singular term \(73S\)
+explains why a one-round argument would lose information.
+
+\paragraph{The component estimate.}
+Here are the local cases underlying \cref{eq:peakcomponent}. Split
+the internal gates into connected regions, attaching to each its
+trapped readers. Use \(U,V,I,O\) locally. Each of the \(V\) internal
+gates has at most two input slots, and at least \(V-1\) internal
+contacts are needed for connectivity. Hence \(U\le V+1\). For
+\(V\ge6\) the elementary bound \(I\le U\) gives
+\(21U+I\le22(V+1)\le26V\). For \(U\le V\) the same argument is
+immediate at every size. This leaves full binary trees with at
+most six leaves, where a leaf is a trapped direct reader.
+
+The formal small-tree argument has three parts. Its hypotheses
+include the exhaustion of admissible local simplifications and
+the reservation of disjoint configurations for a later round.
+\begin{enumerate}
+\item In trees with up to four leaves, fixing controlling values
+forward and deleting unused predecessors backward either supplies
+a simplification or leaves a reserved configuration. The five-leaf
+classification forces a terminal pair of readers of a common
+control. In the absence of a further projection test this forces
+\(I=0\), \(O\ge1\), giving \(21\cdot5=26\cdot4+1\).
+\item A six-leaf failure would have \(V=5\) and
+\((6-I)+O\le1\). At most one incoming label can lack a common
+predecessor or have it in the region. The reverse count takes a
+set of direct exits with distinct controls and deletes sites whose
+only remaining users are among those exits. If \(f\) exits would
+delete \(w\) sites, a repeated control is forced when
+\(4f+3\le3w+2\), or when \(4f\le3w+2\) if no overlap is possible.
+The forward count colors a leaf by the value that forces its
+reader and propagates forcing along the tree. For a nonempty
+proper color with \(s\) leaves, \(j\) internal sites and \(f\)
+direct exits, the count gives \(f+j+2\le2s\). Combining the
+two counts, including the case of a single color, leaves at most
+three direct exits. The two-user case at the final gate leads
+either to a reserved projection test or to Boolean absorption.
+In the latter case one gate merges \(q\) with another operand,
+and the next merges that result with \(q\) again. After fixing
+one control the result is a copy of one of those two wires.
+This gives the missing saving.
+\item With three users, two read the same new label \(j\). Set the
+control of the third to its forcing value. That reader, its twin
+and one successor give three immediate savings. Choose a leaf
+label \(i\) with a common predecessor for its two readers.
+The only exits of the internal region are now the two readers of
+\(j\). The projection test varies \(i\) while using \(j\) to
+hide changes at those exits. If the other reader of \(i\) were
+blocked, the output could not change. Its common predecessor must
+therefore give the neutral value on the test. This permits a
+fourth saving on the refined promise. During the intervening
+edits the proof protects two labels and four gate forms. Across
+tests the label and gate disjointness conditions are checked
+before adding any savings.
+\end{enumerate}
+This accounts for the exclusions used in the component estimate.
+A configuration put aside in this argument incurs a charge in the
+next inequality. Dropping it for free would invalidate the estimate.
+
+\paragraph{Summing the rounds.}
+Let \(Q\) be the sum of the supply defect, the number of retained
+markers, the number of ordinary two-label tests and the number of
+three-user tests. The stopping lemma, including the conversion from
+live to charged gates and the exceptional-site counts, gives
+\[
+ 99kb\le26kv+5\cdot10^9kQ+5\cdot10^9G+5\cdot10^8km .
+\]
+For the next frame with counts \(c,w\), the formal renewal lemma gives
+\begin{align*}
+ w&\le v,\\
+ w+4b&\le v+4c+12tm+8N,\\
+ 193w+Q&\le193v+33tm+193N.
+\end{align*}
+Here \(t\) bounds the vertices used by the refinement and \(N\)
+bounds the size of the late reserve needed in its construction.
+If the number of three-user tests times 192 is at most the total
+of the other three terms of \(Q\), use the earlier renewal bound.
+Otherwise install the three-user tests, using their immediate savings
+for the last line and the additional projection saving for the
+second line.
+
+For clarity we spell out the accumulation of losses. With \(j\)
+rounds remaining the induction assertion is
+\begin{equation}\label{eq:peakind}
+ 99kj a\le26kj u+965\cdot10^9 k u+
+                     j(5\cdot10^9G+1132\cdot10^9m^2).
+\end{equation}
+For the step \(j+1\) use
+\(99a+26v\le26u+99b\) and
+\(99b+26w\le26v+99c+312tm+208N\).
+Multiply these inequalities by \(k(j+1)\) and \(kj\), respectively.
+Add the stopping bound, the last renewal bound multiplied by
+\(5\cdot10^9k\), and the induction assertion at \(c,w\).
+The \(Q\)-terms cancel and \(193\cdot5=965\).
+Use \(v\le u\), \(km\le m^2\),
+\(k(j+1)tm\le m^2\) and \(k(j+1)N\le m^2\) to obtain
+\cref{eq:peakind} for \(j+1\). The finite radius in the proof
+is defined backwards to ensure these inequalities and the supply
+of fresh vertices at each step. In the notation of the library set
+\[
+ J=\text{\code{Crest.radius}}(k,2k,k,2),\qquad
+ M(k)=2(J+12)+k(k+1)(J+1)+2k+8 .
+\]
+Starting at \(j=k\), use \(a=m(m-1)\), \(u\le G\) and cancel
+\(k\). Replacing \(m(m-1)\) by \(m^2\) costs at most another
+\(99m^2\), since \(k\le m\). This proves \cref{eq:peakhc}.
+For a fixed \(r<99/26\) choose \(k\) large enough that
+\[
+       k(99-26r)>970\,000\,000\,000\,r+1\,132\,000\,000\,099.
+\]
+Only then take \(m\ge M(k)\). This proves the eventual assertion.
+
+\qedref{The formal local proofs are in \path{QGCT.Quantum}.
+For projections and accounting see the files \path{BridgeMenu},
+\path{TowerLift}, \path{ResidualFrame}, \path{BranchStage} and
+\path{OutletOuter}. For the component estimate see
+\path{RidgeClassification}, \path{RidgeReveal}, \path{CliffReverse},
+\path{CliffAbsorb}, \path{CliffSurvive}, \path{CliffExclusion} and
+\path{PeakWeighted}. The summation uses \path{PeakShape},
+\path{PeakCharge}, \path{PeakSettle} and \path{PeakIterate}.
+The final statements are \path{Residual.Peak.all_circuits},
+\path{Residual.Peak.minimum}, \path{hamiltonian_peak_eventually} and
+\path{hamiltonian_peak_circuits_eventually}.}

@@ -1,0 +1,91 @@
+\section{Price of the entire wire pool}\label{sec:cuts}
+
+How much can the same observations certify when every truth table is requested at once? At small widths the answer admits a bound independent of the number of input coordinates. A second feature is the polynomial correction to the size \(4^k\) of the space of pairs of binary patterns.
+
+\begin{theorem}[Full pool]\label{thm:full}
+For the local measurements of \cref{sec:locality} put \(K=\min(k,2^n)\ge1\). Then
+\[
+  p(\F_n)-p(E_n)\le 2\,163\,601\cdot 3001^3\,\frac{4^K}{K^2}.
+\]
+\end{theorem}
+
+The large constant is included for reproducibility. Our proof gives slack at several steps. The following argument explains why two powers of \(K\) occur. A projection which separates two inputs can be used at no cost, but its identity can vary from row to row. Sampling the two operands of a gate makes it possible to count a quadratic number of tests under a single global budget.
+
+\subsection{A finite cut estimate}
+
+Identify a binary function with its support in \(\Omega=\B^n\). Pad the rows with extra points so that each has size \(K\). Write
+\[
+ S_H=E_n\cup 2^H\qquad(H\subseteq\Omega).
+\]
+Locality implies equality of values whenever two pools induce the same set of restrictions. Indeed one may adjoin functions with already represented restrictions one at a time. On a fixed row \(R\) write \(A=R\cap H\), \(U=R\setminus H\), \(t=|U|\), and
+\[
+                    v(B)=p_j(S_H\cup\{B\}),\qquad B\subseteq U.
+\]
+There is no assumption of monotonicity in \(B\). Fix a point \(x\in U\). Let \(\mathcal D\) consist of the distinct sets \(\{y\in U:y_\ell=x_\ell\}\) as \(\ell\) runs through the coordinates. Say \(D\) cuts \(M\) if \(M\not\subseteq D\), and set \(J(B,D)=[v(B\cap D)-v(B)]_+\).
+
+Call the row rich if \(t\ge10\) and every \(M\subseteq U\) containing \(x\) with \(7|M|>3t\) is cut by at least \(t/5\) members of \(\mathcal D\). A pair \((B,D)\) is typical when
+\[
+ 3t<7|B|<4t,\quad 7|D|<4t,\quad 7|B\cap D|<2t.
+\]
+
+\begin{lemma}\label{lem:twolevels}
+With \(G=v(\{x\})-v(U)\), at least one of the following holds.
+\begin{enumerate}
+\item \(t^2G\le100\sum_{B\subseteq U,D\in\mathcal D}J(B,D)\).
+\item Some pair with \(t^2G\le8t^3 J(B,D)\) is atypical or lies on a row that is not rich.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Assume \(G>0\) and that the second alternative fails. Put \(\delta=G/(8t)\). Color \(B\) green when \(v(B)+|B|\delta\le v(U)+4t\delta\). The set \(U\) is green, and \(\{x\}\) is not. Each \(D\in\mathcal D\) has \(v(D)\le v(U)+\delta\) since \((U,D)\) is atypical. In particular \(D\) is green.
+
+If \(M\) is minimal among green subsets containing \(x\), every cutting \(D\) satisfies \(J(M,D)>\delta\). This follows by comparing the two defining inequalities and using \(|M\cap D|<|M|\). Some cut exists since the coordinates separate \(x\) from any second point of \(M\). The row must therefore be rich, all such pairs are typical, and \(7|M|>3t\). It follows that every green set containing \(x\) has size greater than \(3t/7\).
+
+Take one minimal \(M_0\). There are at least \(t/5\) distinct cutting sets \(D\) of size below \(4t/7\). Inside each \(D\) take a minimal green \(M\) containing \(x\). At least \(t/5\) sets \(E\) cut \(M\), and
+\[
+       |D\cap E|\le |M\cap E|+|D|-|M|<3t/7.
+\]
+Thus \(D\cap E\) is not green. Using \(v(D)\le v(U)+\delta\) gives \(J(D,E)\ge G/4\). Counting these ordered pairs proves the first alternative.
+\end{proof}
+
+\subsection{From cuts to gates}
+
+For fixed \(H\), start from \(S_H\cup\{b,h\}\) with \(b\) zero on \(H\). Compute \(b\land h,\neg h,b\land\neg h\), retaining all three. Let \(\Delta_j\) be the change of component \(j\). Then \(\sum_j\Delta_j\le3\), for every choice of the two seeds. For each \(D\) choose one original projection \(q_D\) defining it. On the event \(b|_R=B,\ h|_R=q_D|_R\), the second seed is already represented locally, and the new wires include a representative of \(B\cap D\). Thus \(\Delta_j\ge J(B,D)\). These events are disjoint over distinct pairs on a fixed row.
+
+Use the sum of six expectations of \(\Delta_j\), denoted by \(e_j(H)\).
+\begin{enumerate}
+\item With fair independent bits for \(b\) outside \(H\) and for \(h\) everywhere, each event has probability \(2^{-K-t}\).
+\item For each of the four joint bit values, favor that value on \(\Omega\setminus H\) with probability \(2/7\), giving each other value probability \(5/21\). Use independent samples at distinct points and fair bits for \(h\) on \(H\). An atypical pair has some joint value appearing \(s\ge2t/7\) times on \(U\). Indeed if every cell has size below \(2t/7\), each marginal and its complement have size below \(4t/7\). Orienting the projection only permutes cells. Relative to the fair law, the gain for this event is
+\[
+       (8/7)^s(20/21)^{t-s}\ge (1001/1000)^t,
+\]
+by taking seventh powers.
+\item Keep \(b\) fair outside \(H\), and independently sample \(h\) uniformly from the space of affine binary functions. Each represented restriction on \(R\) is equally likely by translation. If the row is not rich and \(t\ge10\), take \(M\) as in the failed condition and let \(c<t/5\) be its number of cuts. On \(M\) all projection traces up to complements are constant or represented by those cuts. Thus \(K-|M|+c+1\) bits describe every affine restriction on \(R\). This saves at least \(t/10\) bits. In Lean we use directly the linear space of functions admitting these descriptions on every such subset. It contains the projections.
+\end{enumerate}
+
+Put \(C_0=3001^3\). The inequality \(t^3\le C_0(1001/1000)^t\) follows from Bernoulli's inequality and \((1+1/3001)^3\le1001/1000\). For \(t<10\) the fair probability alone suffices after multiplying by \(C_0\). Hence \cref{lem:twolevels} gives
+\begin{equation}\label{eq:cutsingle}
+  t^2\bigl(v(\{x\})-v(U)\bigr)\le 100 C_0\, 2^{K+t} e_j(H),
+  \qquad \sum_j e_j(H)\le18 .
+\end{equation}
+The seeds need not have small circuits. This step applies the price inequality at the starting pool, an essential hypothesis of the theorem.
+
+\subsection{Updating all patterns}
+
+\begin{proof}[Proof of \cref{thm:full}]
+The complement gate on \(H\in S_H\) costs changes \(a_j(H)=v(U)-p_j(S_H)\) summing to at most one. To add every pattern needed on \(A\cup\{x\}\), let \(i=|A|\). Use a fresh experiment starting at \(S_H\cup\{b\}\) with \(b\) fair outside \(H\) and zero on \(H\). Draw \(L_i=(i+1)2^i\) independent uniform subsets \(Z\subseteq H\). Append \(b\lor Z\) for each draw. Let \(w_j(H)\) be the expected price change. Its sum is at most \(L_i\).
+
+The chance of seeing every pattern on \(A\) is at least \(1/2\) by the union bound, since \((1-2^{-i})^{2^i}\le1/2\). Independently \(b|_R=\{x\}\) with probability \(2^{-t}\). When both events occur the final pool represents all restrictions of \(S_{A\cup\{x\}}\). Its price thus covers \(p_j(S_{A\cup\{x\}})-v(\{x\})\), which is nonnegative by locality. Together with \eqref{eq:cutsingle} this gives
+\[
+ t^2[p_j(S_{A\cup\{x\}})-p_j(S_A)]
+ \le t^2(a_j(H)+2^{t+1}w_j(H))+100 C_0\,2^{K+t} e_j(H).
+\]
+
+Let \(V_i\) sum the average prices of \(S_A\) for \(A\) uniform among the \(i\)-subsets of each row. To compare consecutive averages choose \(H\) globally with independent inclusion probability \(i/K\). On each row the probability \(\pi_i\) of \(|A|=i\) is at least \(1/(4i+2)\). Indeed \(i\) is a mode by the ratio of consecutive binomial probabilities, and at least half the mass lies at or below \(2i\) by Markov's inequality. Conditional on that event of exact size, adjoining a uniform missing point sends a uniform \(i\)-subset to a uniform \((i+1)\)-subset. This is the incidence identity obtained by counting the last point of each \((i+1)\)-subset.
+
+Apply the last inequality on the exact-size event and bound its right side by the unconditional expectation using nonnegativity. Summing over rows, with \(t=K-i>0\), yields
+\[
+ t^2(V_{i+1}-V_i)\le(4i+2)\bigl[t^2(1+2^{t+1}L_i)+1800 C_0\,2^{K+t}\bigr].
+\]
+Since \(K\le(i+1)t\) and \(t^2\le C_0\,2^t\), the right side after multiplication by \(K^2/t^2\) is at most \(7212 C_0 4^K (i+1)^4/2^i\). The last factors sum to at most \(300\) by telescoping \(2^{-i}(2i^4+16i^3+72i^2+208i+300)\). Finally \(V_K=p(\F_n)\) and \(V_0\le p(E_n)+1\) since a single constant gate supplies the zero function. This proves the stated bound.
+\end{proof}
+\qedref{In \code{Cuts}, see \code{Probes.dichotomy}, \code{thin\_trace}, \code{tilt\_gain}, \code{singleton}, \code{complete\_rate}, \code{local\_step}, \code{modes}, \code{flux\_layer}, \code{stage}, \code{sum\_term}, \code{any\_width}.}

@@ -1,0 +1,317 @@
+\section{Local certificates from deleting literals}\label{sec:deletion}
+
+Write \(D(x)\) for the formula decoded from a binary word and
+\(s(x)=\ind_{D(x)\in\mathrm{SAT}}\). A \emph{cut} removes a
+single nonempty interval of bits, with no other changes. A split
+of \(x\) has children \(y,z\), each obtained by a cut. At the
+decoded level, for a prefix \(P\), suffix \(Q\), literals \(a,b\)
+and list \(C\) of further literals, the three formulas have the
+form
+\[
+\begin{array}{rl}
+D(x)&=P,\ (a\vee b\vee C),\ Q,\\
+D(y)&=P,\ (b\vee C),\ Q,\\
+D(z)&=P,\ (a\vee C),\ Q.
+\end{array}
+\]
+Each choice of a clause with at least two literals gives such
+a split, including on words with an incomplete last frame.
+To check this assertion, first remove the inner literal frame.
+There is still another literal, so the remaining list of frames
+has a nonempty encoding. The outer encoding replaces a bit \(b\)
+by \(1b\), which takes a contiguous deletion to another such
+deletion. Before a nonempty remaining suffix, a frame must have
+its closing zero. At the end one can leave the original terminal
+fragment untouched. Induction over the complete preceding frames
+lifts the cut to the original word.
+\qedref{\path{QGCT.Deletion.cut_head}, \path{remove_inside},
+\path{erase_literal}, \path{split_at}.}
+
+For each assignment the parent holds exactly when at least one
+child holds. Existential quantification preserves this disjunction.
+At a \emph{leaf} every clause has width at most one. Evaluate it
+by assigning a variable true exactly when it has a positive unit
+request. This detects empty clauses and contradictory units.
+
+\begin{theorem}[Local completeness]\label{th:deletion}
+Let \(f\) be any bit on words. It agrees with \(s\) through
+length \(m\) if and only if, at every word through that length,
+it gives the leaf value or satisfies the split equation
+\[
+                       f(x)= f(y)\vee f(z)
+\]
+for all applicable splits. In the reverse implication a single
+chosen valid split at each nonleaf suffices. For the fixed machine
+enumeration, the following assertions are equivalent.
+\begin{enumerate}
+\item \(\Ptime\ne\NP\).
+\item For every \(i\), the answers of machine \(i\) on at most
+three words violate a leaf or split equation.
+\end{enumerate}
+At cutoff \(m\), the largest number of consecutive machines
+starting at index zero for which these violations exist through
+\(m\) is \(b_m^*-1\).
+\end{theorem}
+
+\begin{proof}
+In a split both children are shorter. If an answer is wrong
+and the equation holds, some child is wrong with the same
+reported answer. Indeed a false positive passes to a positive
+child, while a false negative passes to a satisfiable child.
+Descending gives a wrong leaf or a violated equation. Conversely
+a violation rules out correctness at all three entries.
+Apply this equivalence to each machine in the definition of
+\(b_m^*\) and use \cref{th:grid}. The finite version also shows
+that a strict increase at \(m+1\) produces a violation with
+parent length exactly \(m+1\) for a machine correct through \(m\).
+\end{proof}
+\qedref{\path{QGCT.Deletion.Split.correct}, \path{Thin.correct},
+\path{propagate}, \path{exact_at}, \path{actual}, \path{fresh},
+\path{chosen}, \path{executable}.}
+
+The executable predicate \path{conflict} takes three words
+and three answers. At a leaf it uses the repeated word. For
+a split it checks both raw cuts and the decoded formulas. In
+an accepted finite record, child entries must occur among
+reported parent entries. Empty clauses may be rejected directly.
+Induction on word length proves every reported entry correct,
+independently of the order of the rows. This is a soundness
+claim for a supplied record. It gives no polynomial bound on the
+number of rows needed to cover a particular collection of inputs.
+\qedref{\path{QGCT.Deletion.conflict_iff}, \path{refutes},
+\path{accepts_correct}.}
+
+\subsection{One error at a fixed clause count}\label{sec:bursts}
+
+Fix an arbitrary set \(F\) of binary words and use its indicator
+as the reported answer. Call \(x\) active at \(c\) if \(D(x)\)
+has \(c\) clauses and at least one literal occurrence in total.
+Some clauses may be empty. Let \(A_{F,c}(n)\) count the distinct
+active words of length \(n\) where at least one local equation fails.
+A parent counts once even when it has several failed splits.
+
+\begin{theorem}\label{th:bursts}
+For each \(F,c\), exactly one of the following holds.
+\begin{enumerate}
+\item Every active answer at \(c\) is correct and \(A_{F,c}\) vanishes.
+\item There exist \(c\le p<q\) such that for every integer \(d\ge0\),
+\begin{equation}\label{eq:burst}
+       A_{F,c}(p+4d)+A_{F,c}(q+4d)\ \ge\ 2^d .
+\end{equation}
+\end{enumerate}
+In the second case some constant \(C\) works for every \(m\ge0\) in the sense that at least one \(n\in[m,m+C]\) has
+\(A_{F,c}(n)\ge2^{\lfloor m/4\rfloor}\).
+\end{theorem}
+
+\begin{proof}
+Active words are closed under split children at the same clause
+count. Thus correct answers satisfy every equation. Conversely,
+choose an erroneous active word \(x\) with the fewest literal
+occurrences. It fails a local test. Indeed, at a leaf the direct
+test is exact, and at a nonleaf both children of any split have
+fewer occurrences and hence correct answers.
+
+Choose the first literal \(a\) of a nonempty clause. The sign
+decoder reads one bit. For any \(d\)-bit string \(z\), encode \(a\)
+with \(z\) after its sign bit. Two enclosing frames replace each
+new bit by four raw bits. In one word \(y_z\) replace the old
+literal by this encoding. In a longer word \(u_z\) insert this
+encoding immediately before the old one. Both operations use
+the same prefix and leave the final fragment of the word in
+place. The two families have lengths \(p+4d\) and \(q+4d\)
+respectively. Each is injective in \(z\), since the two delimiter
+layers recover the entire sign field. Each clause costs at least
+one raw bit, so \(c\le p<q\).
+
+The duplicate parent \(u_z\) has two equal leading literals in
+the selected clause. The split relation permits both children to
+be \(x\), by deleting the new copy twice. It also permits both
+children to be \(y_z\), by deleting the old copy twice. Hence
+local validity at \(u_z\) forces the reported values at \(x\)
+and \(y_z\) to agree. They decode to the same formula. In that
+case \(y_z\) is another minimal error, so it fails a local test.
+For each \(z\) count \(y_z\) if a test fails there and \(u_z\)
+otherwise. This proves \eqref{eq:burst}. With
+\(d=\lfloor m/4\rfloor+1\) one of the two summands is at least
+\(2^{\lfloor m/4\rfloor}\) and both lengths lie in
+\([m,m+q+4]\).
+\end{proof}
+
+\begin{corollary}\label{cor:burst}
+Write \(F_i\) for the acceptance set of the \(i\)-th polynomially
+clocked machine. Then \(\Ptime\ne\NP\) holds if and only if for
+every \(i\) and \(N\) some \(c>N\) satisfies the second alternative
+of \cref{th:bursts} with \(F=F_i\).
+\end{corollary}
+\begin{proof}
+Under separation, prefix \(N+1\) tautological clauses to the
+input before running machine \(i\). This preserves satisfiability
+and is polynomial time. The resulting machine errs somewhere,
+so \(F_i\) errs on an active word with more than \(N\) clauses.
+Apply the theorem. Conversely, if \(\Ptime=\NP\), an index for
+the exact language has all these counts zero.
+\end{proof}
+\qedref{\path{QGCT.Consistency.Duplicate.copies}, \path{Earliest.dichotomy},
+\path{burst_iff}, \path{Burst.windows}, \path{eventual_iff},
+\path{uniform_iff} and \path{YonedaAI.deletion_bursts}.}
+
+These are counts of words. Different parents can represent the
+same formula and many splits can use a common child.
+The next statement imposes a disjointness condition.
+
+\subsection{Many disjoint violations and the choice of distribution}
+
+There is a stronger equivalent assertion. For every polynomial-time
+\(f\) and every \(d,N\), there are \(n\ge N\) and \(r,s\le n\)
+with more than \((n+1)^d\) disjoint violations at the same three
+lengths \(n,r,s\). In particular a set of at most \((n+1)^d\)
+arbitrary edits misses a violation.
+
+For the forward direction prepend a tautological clause
+\((z_j\vee\neg z_j)\). Its encoded length is
+\(16\,\operatorname{size}(j)+21\), using binary length with
+\(\operatorname{size}(0)=0\). The first clause stays nonempty and
+keeps the name \(j\) under descent, even if one of its literals
+is deleted. For \(m=|x|\), take a majority over the first
+\(2(m+1)^a+1\) such prefixes. The majority is polynomial-time
+for fixed \(a\) and must err at arbitrarily large \(m\) under
+separation. Each such error gives more than \((m+1)^a\) distinct
+tags of wrong answers. Descend within their disjoint regions.
+The three lengths after descent are bounded by
+\(m+O_a(\log(m+2))\). Grouping first by parent length and then
+by child lengths costs only three polynomial factors. A fixed
+parent length supports finitely many tags. Thus by choosing \(a\)
+large enough one gets the claimed bound at unbounded parent
+lengths. In the reverse direction the correct SAT bit cannot
+exhibit even one violation.
+\qedref{\path{QGCT.Deletion.vote_time}, \path{many_wrong},
+\path{abundant}, \path{large_layer}, \path{parallel_lower},
+\path{fixed_lengths}.}
+
+Uniform sampling of all raw words behaves differently. The pattern
+\(000\) anywhere forces an empty clause. The patterns \(001010\)
+and \(001011\) force a nonleaf. Check disjoint windows of length
+three and six respectively. The density of positive words is at
+most \((7/8)^{\lfloor n/3\rfloor}\), while the constant one
+answer can trigger the original local check on at most
+\((31/32)^{\lfloor n/6\rfloor}\) of the parents. It is wrong
+almost everywhere yet fails this check rarely. Giving an empty
+clause priority makes the detection density differ from the
+error density by at most \((7/8)^{\lfloor n/3\rfloor}\) for
+\emph{every} answer function. Even this check rarely rejects the
+constant zero answer. Hence the sampling law matters.
+\qedref{\path{QGCT.Deletion.blindness}, \path{calibration},
+\path{cheap_pass}, \path{alarm_iff}.}
+
+\subsection{Different variables at the same deletion site}\label{sec:bands}
+
+We can remove two sources of repetition at once. We require
+canonical encodings, and even the variable names in different
+tests must be disjoint. No invariance under renaming is imposed
+on the program.
+
+\begin{theorem}[Synchronized failures]\label{th:bands}
+The separation \(\Ptime\ne\NP\) is equivalent to the following
+assertion. For every polynomial-time answer function \(f\) and
+every \(d,t\in\N\), there is an \(n>t\) with more than
+\((n+1)^d\) triples \((x,y,z)\) of canonical words such that
+\begin{enumerate}
+\item All parents \(x\) have length \(n\) and are answered
+incorrectly. The vector \((f(x),f(y),f(z))\) is common to
+the whole family.
+\item All formulas have the same positive number of clauses,
+with one to three literals and distinct names within each clause.
+Every name has the same binary length \(W\). The unions of the
+variable sets in different triples are disjoint.
+\item Either every triple is a leaf failure with \(x=y=z\), or
+every triple is a failed split with two distinct, correctly
+answered children. In the split case there is one offset \(p\)
+for the whole family. The children result from deleting,
+respectively, the adjacent intervals
+\([p,p+\Delta)\) and \([p+\Delta,p+2\Delta)\)
+of \(x\), where \(\Delta=8W+10\).
+\end{enumerate}
+If \(f\) answers all leaves correctly, only splits occur.
+\end{theorem}
+
+\begin{proof}
+Suppose \(\Ptime\ne\NP\). We use the NP-complete restriction to
+three distinct variables per clause. For a nonempty formula
+\(\phi\) in this restriction put \(m=|\operatorname{encCNF}(\phi)|+K\)
+and \(W=2m+1\). For each \(i<2^m\) replace every name \(v\) by
+\[
+                         2^{2m}+2^m i+v .
+\]
+Since \(v<2^m\), these intervals of names are disjoint and each
+renaming preserves satisfiability. A literal occupies
+\(\Delta=8W+10\) bits, so the length of every renamed word
+is at most \(C=m(3\Delta+1)\).
+
+Set \(q=16(C+1)^{d+2}\). Take a fixed \(K>t\) so large that
+\(2q+1<2^m\) for all \(m\ge K\). A majority of the answers on
+the first \(2q+1\) renamings is computable in polynomial time
+for fixed \(d,K\). It must fail on some nonempty instance.
+Otherwise a syntax test, a direct answer on the empty formula
+and this majority would decide the complete restriction.
+More than \(q\) renamed words therefore have wrong answers.
+
+Within each such interval of names, descend from the wrong word
+to a wrong child whenever there is one. At a nonleaf use the
+first two literals of a nonsingleton clause. Width, distinctness
+within each clause and absence of empty clauses are preserved.
+At termination we have either a leaf failure or a wrong parent
+with two correct children. The children are distinct because the
+deleted names differ. In the latter case the equal widths make the
+two literal frames adjacent intervals of length \(\Delta\).
+All words retain at least one name, so the terminal parent has
+length \(n\ge W>t\).
+
+Group the triples by parent length, offset, choice of leaf or
+split and the three reported bits, using offset zero at a leaf.
+There are at most \(16(C+1)^2\) classes. Some class has more
+than \((C+1)^d\) members. Its members meet all the requirements.
+Conversely, if \(\Ptime=\NP\), the correct polynomial-time
+answer function has no wrong parent.
+\end{proof}
+
+An arbitrary change of answers on all words mentioning any of
+\(k\) designated names can disturb at most \(k\) triples. The
+same estimate holds for edits to \(k\) decoded formulas. This
+uses the disjointness of the variable sets. It permits formulas
+that are isomorphic under renaming.
+
+\qedref{\path{QGCT.Consistency.Bands.source}, \path{Source.synchronize},
+\path{packed}, \path{indexed_iff}, \path{Group.location},
+\path{Group.names_disjoint}, \path{Group.robust_names} and
+\path{Group.robust_formulas} in \path{Bands.lean} and
+\path{BandSync.lean}.}
+
+\subsection{A single prescribed ternary split}
+
+Call a bit calibrated when it agrees with SAT on every word
+decoding to clauses of width at most two. Such a correction on
+these inputs preserves polynomial time by the CSLib result for
+2-SAT. In canonical words with a prefix of binary clauses followed
+by ternary clauses, take the first ternary clause and delete one
+or the other of its first two literals. Require distinct variable
+names within every clause and a common name width \(w\). The
+two intervals are then adjacent, distinct strings, each of length
+\(8w+10\), and the children are different.
+
+\begin{proposition}\label{prop:ordered}
+Separation is equivalent to the assertion that every calibrated
+polynomial-time bit violates this prescribed equation at
+arbitrarily large name widths.
+\end{proposition}
+\begin{proof}
+Assume separation. Exact three-literal SAT with distinct variables
+is NP-complete. An injective relabeling adds a high bit at a
+position larger than all name lengths and any given lower cutoff.
+The relabeling has polynomial cost for each fixed cutoff. Thus
+some relabeled instance has the wrong answer. At each descent
+the selected ternary clause becomes binary and joins the prefix.
+Calibration rules out reaching an entirely binary wrong instance.
+The converse follows by using the SAT bit itself.
+\end{proof}
+\qedref{\path{QGCT.Consistency.Width.calibrated_iff},
+\path{exact_iff}, \path{Step.adjacent}, \path{QGCT.Anchors.ordered_prefix}.}

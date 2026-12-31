@@ -1,0 +1,83 @@
+\section{What the observer knows about the instance}\label{sec:access}
+
+Consider the verifier on \(x=(b,z)\in\B\times\B^m\) given by
+\[
+     V_0(b,z;w)= b\,[w=z],\qquad w\in\B^m .
+\]
+Its successful outcome has probability \(b/2^m\). The decision circuit outputs \(b\) directly, and \(z\) supplies the witness on every positive instance. With the instance hidden this same verifier presents all the oracles in the unique search problem. It gives a way to compare three resource counts without changing the verifier.
+
+\begin{theorem}[One verifier, three costs]\label{th:three-costs}
+Let \(N=2^m\). Allow error at most \(1/3\) on each instance.
+\begin{enumerate}
+\item With \(x\) as input, the exact decision has gate complexity zero.
+\item With only coherent XOR access to \(w\mapsto V_0(x;w)\), any procedure using \(T\) queries, a fixed initial unit vector, fixed intervening unitaries and a final effect satisfies \(N\le36T^2\). The finite workspace has arbitrary size.
+\item With only \(k\) copies of the flagged state \(\psi_{V_0(x;\cdot)}\), allow one joint binary measurement. The least sufficient \(k\), denoted \(k_m\), satisfies
+\[
+                  \lim_{m\to\infty} k_m/2^m=(\log 2)/2 ,
+\]
+where the logarithm is natural.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The first assertion follows from the input convention. For the second use the hybrid argument for quantum search \cite{bbBV,grover,zalka}. Write \(u_t\) for the state just before query \(t\) on the all-zero oracle and \(P_z\) for the orthogonal address projection, including every workspace and target label. A query on the oracle marked at \(z\) differs from the zero query by at most \(2\|P_z u_t\|\) on this state. A telescoping sum and Cauchy--Schwarz give, for the distances \(d_z\) of the two final vectors,
+\[
+      \sum_z d_z^2 \le 4T \sum_{t=1}^T\sum_z\|P_z u_t\|^2 =4T^2 .
+\]
+For a positive contraction \(E\), the difference in probabilities on two unit vectors is bounded by their distance. Indeed \(2E-I\) is a contraction, and expanding the difference of its quadratic forms gives the claim. Hence \(d_z\ge1/3\) for every \(z\). The resulting constant suffices here.
+
+For the third assertion let \(a\) be the unmarked tensor power, \(b_z\) the alternatives and \(\bar b=N^{-1}\sum_z b_z\). Define
+\[
+ c=\langle a,\bar b\rangle=(1-1/N)^k,\quad
+ h=\|\bar b\|^2=\frac{1+(N-1)(1-2/N)^k}{N},\quad
+ s=\sqrt{h-c^2}.
+\]
+These follow by counting agreements between two tables, with the convention \(0^0=1\). The minimum possible worst conditional error is
+\begin{equation}\label{eq:copy-risk}
+             \frac{c^2}{(1+s)^2+c^2}.
+\end{equation}
+To see this, take the outcome for the zero table to be the effect \(E\). Put \(p=\langle a,Ea\rangle\). Error at most \(\eta<1\) requires \(p\ge1-\eta\) and \(\|E^{1/2}\bar b\|\le\sqrt\eta\) by the triangle inequality. Since \(\|Ea-pa\|^2\le p-p^2\),
+\[
+ cp\le |\langle a,E\bar b\rangle|+
+       |\langle Ea-pa,\bar b-ca\rangle|
+      \le\sqrt{p\eta}+s\sqrt{p(1-p)} .
+\]
+Divide by \(\sqrt p\) and square to obtain \eqref{eq:copy-risk} as a lower bound. If \(s>0\), put \(u=(\bar b-ca)/s\). Each \(b_z\) has inner products \(c,s\) with \(a,u\), by symmetry. Projection onto \((1+s)a-cu\) attains the bound on all states at once. When \(s=0\), multiply the projection onto \(a\) by \(1/(1+c^2)\).
+
+For \(N\ge2\), one has \(0\le s^2\le 1/N\), since \(1-2/N\le(1-1/N)^2\). The condition for error \(1/3\) is \(2c^2\le(1+s)^2\). At \(k=\lfloor\lambda N\rfloor\) the left side tends to \(2e^{-2\lambda}\) and the right side to one. Ignoring surplus copies cannot increase the optimum error. Taking \(\lambda\) on either side of \((\log2)/2\) proves the limit.
+\end{proof}
+
+\qedref{\path{QGCT.Access.born}, \path{answer}, \path{free}, \path{direct}, \path{hidden}, \path{copies_iff}, \path{separation}, and \path{QGCT.Quantum.hidden_singleton_minimax_iff}.}
+
+\subsection{The cost of moving between experiments}
+
+Fix \emph{any} Boolean function \(f\) of \(m\) bits. Write
+\[
+   a_f(b,z)=b\oplus f(z),\qquad
+   S_f(b,z)=(a_f(b,z),z),\qquad
+   V_f(x;w)=V_0(S_fx;w).
+\]
+For general \(f\) the experiment \(V_f\) need not be an efficient verifier. It is useful precisely because it holds the observations fixed while varying the cost of computing their instance labels.
+
+\begin{theorem}[Exact transport]\label{th:label-cost}
+For uniform \((b,z)\) the joint law of \(z\) and the entire table \(V_f(b,z;\cdot)\) is independent of \(f\). This remains true for every statistic of those two objects. Among all functions \(H\) on the public instance space satisfying
+\[
+ (\exists w\ V_f(x;w)=1)\ \Longleftrightarrow\
+ (\exists w\ V_0(Hx;w)=1) \qquad\text{for every }x,
+\]
+the minimum shared circuit cost is exactly \(\Gate(a_f)\). The involution \(S_f\) attains the minimum and even preserves the entire table in the displayed comparison. For \(m\ge8\), at least
+\[
+            2^{2^m}-2^{3\cdot2^{m-2}}
+\]
+different \(f\)'s force this minimum to be at least \(\lfloor 2^m/(4m)\rfloor\). For each sufficiently large \(m\) there is an \(f\) for which it exceeds \(2^m/m-1\).
+\end{theorem}
+
+\begin{proof}
+The map \(S_f\) is its own inverse and fixes the last \(m\) input bits. Changing variables by \(S_f\) proves the assertion about joint laws. The same change of variables preserves any universal requirement on the pair consisting of the tail and the table. An admissible map \(H\) must have first coordinate \(a_f\). Projecting an output costs no gates. Conversely one circuit computing this coordinate can route the remaining inputs to the outputs unchanged.
+
+For the quantitative assertion, pinning \(b=0\) gives \(\Gate(f)\le \Gate(a_f)+1\), since a single charged constant can be shared. At \(s=\lfloor 2^m/(4m)\rfloor\), at most \(2^{3\cdot 2^{m-2}}\) functions admit \(s\) gates by the finite circuit count. In particular all \(f\) outside that exceptional set have \(\Gate(a_f)\ge s\). The eventual assertion follows from the sharper Shannon count applied before adjoining the selector. Different \(f\)'s give different decisions by restriction to \(b=0\).
+\end{proof}
+
+Thus equality of all unlabeled observations can coexist with an exponential cost to match the observations \emph{at the specified input}. In the opposite direction, a large observation cost alone cannot exclude a free decision wire, as \cref{th:three-costs} demonstrates. A proof using a new physical constraint must bound computations allowed to depend on \(x\), including changes of labels.
+
+\qedref{\path{QGCT.Access.same_law}, \path{common}, \path{joint_law}, \path{optimal}, \path{exact_cost}, \path{many}, \path{large}, and \path{QGCT.BooleanSemantics.hardBases_card}.}

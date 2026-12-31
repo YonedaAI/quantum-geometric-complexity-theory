@@ -1,0 +1,137 @@
+\section{One classical bit and a quantum witness register}\label{sec:relay}
+
+What remains of a query lower bound when an ordinary program can
+first read the entire formula? In this section its message to the
+quantum apparatus is one bit. The program may inspect the input in
+any order and reuse its computations. Only the program is required
+to be uniform and polynomial time.
+
+Write \(W_n=\B^n\). For the verifier of \cref{sec:prefix}, put
+\[
+      A_x=\{w\in W_n:V(x,w)=1\},\qquad x\in W_n .
+\]
+The program computes \(f:\B^*\to\B\). After seeing \(n\) and
+\(b=f(x)\), the apparatus has access to the unitary
+\[
+ O_x\lvert w,z,a\rangle
+       =\lvert w,z,a\mathbin{\oplus}\ind_{A_x}(w)\rangle .
+\]
+For each \((n,b)\) it can choose an arbitrary finite workspace for
+\(z\), unit initial vector, sequence of unitaries and final effect
+\(0\le E\le1\). These choices are common to that entire class of
+words. The effect reports rejection. It must have expectation at least
+\(2/3\) on negative words and at most \(1/3\) on positive ones.
+
+\begin{definition}\label{def:packing}
+A packing of size \(s\) at length \(n\) for \(f\) consists of
+\(y,x_1,\ldots,x_s\in W_n\) of one color under \(f\), with
+\(A_y=\varnothing\) and \(A_{x_i}\) nonempty and pairwise disjoint.
+\end{definition}
+
+\begin{lemma}\label{lem:packing-energy}
+The apparatus for a class with a packing of size \(s\) requires
+\(T\) queries with \(s\le36T^2\).
+\end{lemma}
+\begin{proof}
+Use the hybrid argument of \cite{bbBV}. Just before query \(t\)
+in the computation on \(y\), let \(p_{it}\) be the squared norm
+on addresses in \(A_{x_i}\). The oracle change at that step has
+norm at most \(2\sqrt{p_{it}}\) on this vector. Subsequent
+unitaries preserve norms. The distance between the two final
+vectors is at most \(2\sum_t\sqrt{p_{it}}\). On unit vectors an
+effect's expectation gap is at most their distance, by applying
+Cauchy--Schwarz to the contraction \(2E-1\). Hence
+\(1/9\le4T\sum_t p_{it}\) for each \(i\).
+Disjointness gives \(\sum_i p_{it}\le1\) at each step.
+\end{proof}
+
+\subsection{Why the classical bit matters}
+
+Let \(z\in\B^{m+1}\). Take unit clauses prescribing the values
+\(z_0,\ldots,z_m\) of variables \(0,\ldots,m\), in that order,
+then prescribe the value \(b\) of variable zero once more.
+The actual encoded length \(n\) satisfies
+\[
+  m+1\le n\le(m+1)(8\,\mathrm{size}(m)+11)+11,
+\]
+where \(\mathrm{size}\) counts binary digits, with
+\(\mathrm{size}(0)=0\). For each fixed \(m\) all these lengths agree.
+The verifier accepts exactly when \(b=z_0\) and the first \(m+1\)
+witness bits are \(z\). The Born probability of an accepting flag
+from a uniform witness is \(2^{-m-1}\) or zero. Taking every \(z\)
+on the positive side yields \(2^{m+1}\) disjoint supports and the
+query bound of \cref{lem:packing-energy} for a constant color.
+Yet comparison of two literal signs gives the decision on this
+promise. The library gives a single polynomial-time sublanguage of
+\(A_*\) which agrees with \(A_*\) on every one of these words.
+This example locates the information lost by granting only oracle access.
+\qedref{\code{Sight.publicTest}, \code{observed}, \code{born},
+\code{dark}, \code{hidden} and \code{Relay.Cloud.energy}.}
+
+\subsection{Fresh coordinates on arbitrary binary inputs}
+
+\begin{lemma}\label{lem:fresh-tags}
+For a word \(x\) of length \(m\) there are \(2^m\) words \(x[j]\)
+of common length \(L(m)=m(8m+19)+m\), each with the same decision as
+\(x\). Their witness supports are pairwise disjoint. The map
+\((x,j)\mapsto x[j]\) is polynomial time with \(j\) in unary.
+\end{lemma}
+\begin{proof}
+Each name in the total decoding of \(x\) is below \(2^m\).
+Indeed its binary string lies inside nested frames, and unframing
+and removing redundant digits can only decrease length. Prefix \(x\)
+with \(m\) encoded unit clauses fixing variable \(2^m+i\) to bit
+\(i\) of \(j\), \(0\le i<m\). Each new clause takes exactly \(8m+19\)
+bits. All prefix frames are complete, so parsing the suffix gives the
+original formula even if its last frame is incomplete. Any satisfying
+assignment extends over the fresh names. The decoded list of variable
+occurrences is independent of \(j\). A common witness would therefore
+prescribe the same value for every fresh variable, forcing all \(m\)
+tag bits to agree. To emit the name, concatenate the low \(m\) bits
+of \(i\) with a high one, then apply the literal and clause framing.
+\end{proof}
+
+\begin{theorem}[Classical preprocessing and query access]\label{th:relay}
+The following statements are equivalent.
+\begin{enumerate}
+\item \(\Ptime\ne\NP\).
+\item For every polynomial-time bit \(f\) and \(a,d,N\in\N\)
+there is a packing of size \(s>a(n+1)^d\) at some \(n\ge N\).
+\item No polynomial-time bit \(f\) admits accurate apparatuses as
+above using at most \((n+1)^d\) queries for any fixed \(d\) on all
+lengths and both colors.
+\end{enumerate}
+If \(\Ptime=\NP\), a single bit suffices with zero queries.
+\end{theorem}
+\begin{proof}
+Suppose \(\Ptime\ne\NP\) and fix \(f,a,d,N\). Set \(q=a(L(m)+1)^d\).
+For all sufficiently large \(m\), \(2q+1<2^m\). Use \(y=0^m[0]\),
+meaning the tag-zero copy of the all-zero word. It is negative for
+\(m\ge1\) because the first original clause is empty.
+Consider the predicate which holds if more than \(q\) of the first
+\(2q+1\) tags of \(x\) differ in color from \(y\). This is a
+polynomial-time predicate by \cref{lem:fresh-tags}. It must err at
+arbitrarily large lengths, since finitely many errors can be corrected
+by a fixed table. Choose an error with \(m\ge\max(2,N)\) where
+the tag inequality holds.
+
+If \(x\) is positive, at least \(q+1\) of its copies have the color of
+\(y\). If \(x\) is negative, one of its copies has the other color.
+Now negative words of both colors are available at length \(L(m)\).
+Take any positive word of length \(m\), for instance the raw word
+\(10\,1^{m-2}\), and take a majority color of its first \(2q+1\)
+copies. In both cases \cref{lem:fresh-tags} gives the required packing.
+The second assertion implies the third by
+\cref{lem:packing-energy} with coefficient \(36\) and exponent \(2d\).
+Finally if \(\Ptime=\NP\), a polynomial-time bit decides \(A_*\).
+The apparatus can use the constant effect selected by the bit.
+\end{proof}
+\qedref{\code{Relay.fresh}, \code{tag\_sat}, \code{tag\_disjoint},
+\code{tag\_time}, \code{many}, \code{abundant}, \code{clouds},
+\code{separation\_iff} and \code{equality\_iff}.
+The independent statement \code{YonedaAI.witness\_packing}
+expands the packing condition in the upstream vocabulary.}
+
+The quantifier over \(f\) accounts for the full classical input.
+The zero-query bit on the equality side already has the entire
+decision. The query lower bound by itself cannot exclude such a bit.

@@ -1,0 +1,99 @@
+\section{Growth of a single pair of operators}\label{sec:blocks}
+
+We now require a single word to act at all levels simultaneously.
+For any sequence \(x=(x_j)_{j\ge0}\) with \(|x_j|<1\), form
+\(T=(T)_j\) and \(B=(B_{x_j})_j\) in the product of matrix
+algebras \(\prod_{j\ge0}M_2(\C)\), using the generators of
+\cref{th:six}. Let \(W_L(x)\) be the span of the words of length
+at most \(L\) in \(T,B\), including the identity. Coefficients
+in the span are complex numbers common to all components. One
+could equivalently use block diagonal operators on a Hilbert sum.
+
+\begin{theorem}[Exact growth]\label{th:blocks}
+Let \(r\) be the cardinality of the range of \(x\). Then
+\[
+                         \dim W_L(x)=\min(2L+1,4r),
+\]
+where the minimum is \(2L+1\) when the range is infinite.
+\end{theorem}
+
+\begin{proof}
+Write \(J=T^3=\diag(1,-1)\) in each block. Since both \(T\)
+and \(J\) have two distinct eigenvalues on the same two coordinate
+lines, either is an affine function of the other. Replacing \(T\)
+by \(J\) therefore preserves the entire filtration. Set
+\[
+ Z=(JB+BJ)/2,\qquad Z_j=x_j I .
+\]
+In particular \(Z\) is central. The following list is ordered in
+groups of four starting with \(a=0\).
+\[
+                  Z^a,\quad JZ^a,\quad BZ^a,\quad JBZ^a .
+\]
+Their word budgets in this order are \(2a,2a+1,2a+1,2a+2\).
+The first \(2L+1\) elements span \(W_L(x)\). Inclusion in
+\(W_L(x)\) follows by expanding \(Z\). Conversely multiply the
+list on the left by the two generators. The identities
+\(J^2=B^2=I\), \(BJ=2Z-JB\) reduce each product to entries with
+budget at most one larger. For instance \(BJB=2BZ-J\).
+
+In each block the matrices \(I,J,B,JB\) are independent, since
+the off-diagonal entries first force the last two coefficients to
+vanish and the diagonal entries then force the first two. Given
+\(r_0\) distinct values of \(x_j\), a dependence among the first
+\(4r_0\) entries therefore gives four polynomials of degree less
+than \(r_0\) vanishing at \(r_0\) distinct points. All coefficients
+vanish. For finite \(r\), restricting to one component per value
+is injective on the span, giving the other upper bound \(4r\).
+\end{proof}
+\qedref{\code{Blocks.affordable}, \code{act}, \code{clock\_reduction},
+\code{four}, \code{independent}, \code{limited}, \code{dimension},
+\code{maximal}.}
+
+\subsection{The first missing dimension}
+
+Take \(x_d=t_d\) as in \eqref{eq:torsion}. The sequence decreases
+strictly for each step out of a present level, then stays at zero
+from the first absent level on. In fact every surviving summand
+acquires a factor \(\lambda_{k(j)}-\lambda_d<1\), and already
+vanishing summands stay zero. Consequently, if \(d_0\) is the
+first absent level then the number of distinct values is
+\(d_0+1\), including zero. In all cases
+\begin{equation}\label{eq:dimensiontest}
+ \lambda_d\in\mathcal L_s(D)
+ \quad\Longleftrightarrow\quad
+             \dim W_{2(d+1)}(t)=4(d+1)+1 .
+\end{equation}
+At the first absent level the dimension is short by exactly one.
+Thereafter it stays at \(4(d_0+1)\).
+
+For an arbitrary finite list \(z\) define
+\(h(z)=\max(\{0\}\cup\{z_j+1:j<M\})\).
+The same argument for \(r(z)=(r_d(z))_d\) gives
+\[
+                    \dim W_L(r(z))=\min(2L+1,4(h(z)+1)).
+\]
+This does not require the indices in \(z\) to form an initial
+segment. A single entry \(z_j\ge d\) suffices for strict decrease
+at step \(d\). For actual prefixes \(z(M)\) the dimensions
+increase to their final values and stabilize at each fixed \(L\).
+Indeed, take witnesses for the finitely many levels necessary to
+certify the minimum. Although the finite coefficients tend to
+\(t_d/6\), the factor six does not affect the cardinality of the
+range.
+
+\qedref{\code{Blocks.drop}, \code{saturates}, \code{exact\_test},
+\code{growth\_iff}, \code{finite\_dimension}, \code{report\_exact},
+\code{maximum}, \code{eventually\_exact}, \code{local\_transfer},
+\code{binary\_growth}.}
+
+As a check, the finite list \((0,1,0,2,3,1)\) gives, for
+\(d=0,\ldots,4\),
+\[
+ \left(\frac{21}{256},\frac{515}{55296},\frac{7229}{7962624},
+             \frac{85}{1572864},0\right).
+\]
+The dimensions are \(1,3,5,\ldots,19,20,20,\ldots\).
+The all-zero list of length four gives \(1,3,5,7,8,8,\ldots\).
+These are test lists for the exact rational implementation, with
+no claim that either is a prefix of the Hamiltonicity program.

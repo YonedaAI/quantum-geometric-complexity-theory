@@ -1,0 +1,32 @@
+{
+  "name": "quantum-geometric-complexity-theory",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node prepare.mjs && next build --webpack",
+    "preview": "python3 -B -m http.server 8776 --bind 127.0.0.1 -d out",
+    "test": "node verify.mjs"
+  },
+  "engines": {
+    "node": ">=22.14"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "6.0.2",
+    "@fontsource-variable/newsreader": "6.0.3",
+    "katex": "0.19.6",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/katex": "0.16.8",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "dompurify": "3.5.2",
+    "jsdom": "31.3.0",
+    "playwright": "1.66.1",
+    "sharp": "0.35.6",
+    "typescript": "5.9.3"
+  }
+}

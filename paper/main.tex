@@ -1,0 +1,183 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\linespread{1.0}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{1.5em}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{booktabs,tabularx,array,longtable}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,frame=single,framesep=4pt,showstringspaces=false,captionpos=b}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathcal F}
+\newcommand{\B}{\{0,1\}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Ptime}{\mathsf P}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\PP}{\mathsf{P/poly}}
+\newcommand{\Gate}{\mathsf C}
+\newcommand{\HC}{\mathsf{HC}}
+\newcommand{\Proj}{\mathcal P}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\defeq}{\mathrel{:=}}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\Post}{Post}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\GHZ}{GHZ}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\qedref}[1]{\par\smallskip\noindent{\raggedright\footnotesize\emph{Lean.} #1\par}}
+\hypersetup{pdftitle={Quantum Geometric Complexity of Shared Circuits},pdfauthor={Matthew Long (YonedaAI)}}
+\title{Quantum Geometric Complexity of Shared Circuits}
+\author{Matthew Long (YonedaAI)}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We study what a circuit can reuse and what a quantum register
+must retain. On a fixed binary SAT encoding we prove a superlinear
+gate lower bound and count the mistakes of smaller circuits.
+For some \(a,c>0\) and all sufficiently large \(L\), every
+single-output Boolean circuit with fan-in at most two and at most
+\(cL(\log_2 L)^a\) gates errs on at least \(2^{\lfloor L/9\rfloor}\)
+exact unit-clause formulas of length \(L\) with pairwise
+incomparable variable sets. Gates may compute arbitrary truth
+tables and wires may be reused. The proof transfers a tensor
+network volume bound to the bit encoding. The unit-clause
+promise itself admits a polynomial-time decision procedure.
+
+With at most \(L-426\) gates, the number of distinct variable
+sets among the errors has base-two logarithm
+\(L/8+\kappa_{11}\sqrt L+O(\log L)\), where
+\(\kappa_c=2^{-c/16}/(2\ln 2)\). We prove exponential
+concentration of the length distribution of their variable
+names. The same two terms give the logarithm of the minimum
+dimension for reading a uniformly random parity of a typical
+error support at fixed positive bias, counting both classical
+labels and quantum states.
+
+For the uniform question we construct a table comparing finite
+lists of polynomially clocked programs with a fixed SAT verifier.
+Each entry has three realizations through local switches, a
+Frobenius intertwining condition and a quantum return probability.
+Over every field the rank tends to infinity exactly when
+\(\Ptime\ne\NP\). We prove an eventual lower bound of four
+and give equivalent criteria using tensor prices and witness
+patterns. We formalize the results in Lean~4.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+
+\input{introduction}
+\input{prices}
+\input{resampling}
+\input{entropy}
+\input{projectors}
+\input{intersection}
+\input{finite}
+\input{linear}
+\input{boundary}
+\input{locality}
+\input{cuts}
+\input{restrictions}
+\input{spans}
+\input{batch}
+\input{direct}
+\input{transfer}
+\input{access}
+\input{arithmetic}
+\input{alignment}
+\input{pairing}
+\input{geometry}
+\input{moments}
+\input{agreement}
+\input{masking}
+\input{transport}
+\input{centered}
+\input{programs}
+\input{routing}
+\input{return}
+\input{factors}
+\input{prefix}
+\input{relay}
+\input{holography}
+\input{resilience}
+\input{accuracy}
+\input{volume}
+\input{growth}
+\input{profile}
+\input{first}
+\input{fourth}
+\input{triples}
+\input{deletion}
+\input{anchors}
+\input{swap}
+\input{walsh}
+\input{frames}
+\input{interference}
+\input{hilbert}
+\input{uniform}
+\input{signals}
+\input{sectors}
+\input{cost}
+\input{comparison}
+\input{shift}
+\input{hankel}
+\input{jets}
+\input{recurrence}
+\input{rates}
+\input{precision}
+\input{frobenius}
+\input{marked}
+\input{circle}
+\input{invariants}
+\input{torsion}
+\input{blocks}
+\input{control}
+\input{ensemble}
+\input{continuum}
+\input{lacunary}
+\input{rotation}
+\input{tomography}
+\input{resolution}
+\input{response}
+\input{boolean}
+\input{quantum}
+\input{changes}
+\input{conclusion}
+\appendix
+\input{verification}
+\input{references}
+\end{document}

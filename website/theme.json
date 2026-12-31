@@ -1,0 +1,18 @@
+{
+  "name": "Thresholds",
+  "domain": "Quantum geometric complexity",
+  "colors": {
+    "bg": "#071319",
+    "surface": "#0d1e26",
+    "accent": "#92f5d9",
+    "accentSecondary": "#a1bdfe",
+    "text": "#f2f5ee",
+    "textMuted": "#afc3c9",
+    "border": "#2b4048",
+    "codeBg": "#0b1c24"
+  },
+  "font": "Newsreader, DM Sans",
+  "heroGradient": "radial-gradient(ellipse at 75% 45%,#0b2831,transparent 55%)",
+  "cardEffect": "lift",
+  "bgPattern": "Four filaments traced on a deformed coordinate grid"
+}

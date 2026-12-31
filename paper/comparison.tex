@@ -1,0 +1,116 @@
+\section{A polynomial-time comparison on a larger address space}\label{sec:comparison}
+
+There is another way to pay for a universal test. Instead of choosing
+two exceptional words of each length, retain every proposed pair,
+together with enough space to check a finite list of comparisons.
+Only one bit changes during the evolution. The two words inside the
+address may have different lengths.
+
+Use the clocked list \(L_i\) of \cref{th:cost}. Fix a parameter
+\(s\in\{0,1\}\) and set
+\[
+             \mathcal E_0=\Ptime,\qquad
+             \mathcal E_1=\Ptime/O(1).
+\]
+Call \(x,y\) compatible at level \(k\) if their lengths are at
+least \(k\), they agree on \(L_i\) for all \(i<k\), and, when
+\(s=1\), they have the same length. We have
+\begin{equation}\label{eq:compat}
+ A\in\mathcal E_s\quad\Longleftrightarrow\quad
+ \exists k\ \forall x,y\ \bigl(x,y\text{ compatible at }k
+   \ \Longrightarrow\ \ind_A(x)=\ind_A(y)\bigr).
+\end{equation}
+For the forward direction include each menu member, or \(A\) itself,
+in the initial segment. In the reverse direction take the union of the
+atoms meeting \(A\) after discarding the finitely many short words.
+For \(s=1\) form this union separately at each length, using the
+finite menu of possible unions. Finite exceptions pose no problem.
+
+\subsection{The operator}
+
+Each nonempty word has the form \(bw\) with \(b\in\B\).
+Read \(w\) as a record \((x,y,k,t)\), using three delimited fields
+and a remainder. Take the lengths of the last two fields for \(k,t\).
+The parser is total and the canonical encoding represents every tuple.
+A record is legal when \(x,y\) are compatible at \(k\) and all
+\(2k\) clocks for these comparisons are at most \(t\). Its score
+\(h_s(w)\) is \(k\) if legal, zero otherwise. To test a clock
+compute the power with saturation at \(t+1\). Bounded universal
+simulation and the unary clock then give a polynomial-time procedure
+in \(|w|\) for the score in unary.
+
+Write \(u_k=k/(k+1)\), \(\lambda_k=u_k^2\). Define
+\[
+ T_s e_{bw}=u_{h_s(w)} e_{(1-b)w}, \qquad T_s e_\varnothing=0 .
+\]
+This is a self-adjoint contraction. Its destination and the integer
+specifying its rational weight are polynomial-time computable. Both
+modes preserve the length of the complete address.
+
+Call a reading \(f\) \emph{reliable} for \(A\) if the following hold.
+On each record, either the two readings agree or they report the
+two membership answers, with value zero on rejection and at least
+\(u_{|x|}\) on acceptance of \(x\), and likewise for \(y\). For
+each fixed \(x,y,k\), the canonical records report both answers
+for all sufficiently large \(t\). In particular the calibrated
+readings of \cref{prop:calibration} can simply be evaluated at the
+indicated source. For a decider \(i\) of \(A\) there is also a
+polynomial-time projection \(D_i\) on addresses. Simulate the decider
+on both sources for \(t\) steps. If both have halted, return the
+indicated answer. Otherwise return zero at both ports. The use of
+a common stopping condition is essential.
+
+\begin{theorem}[Comparison threshold]\label{th:comparison}
+For every reliable reading \(f\), write \(K=[T_s,D_f]\). Then
+\[
+ A\in\mathcal E_s \ \Longleftrightarrow\ \|K\|<1,\qquad
+ A\notin\mathcal E_s \ \Longleftrightarrow\
+              \|K\|_{\rm ess}=1\ \Longleftrightarrow\ \|K\|=1 .
+\]
+In particular for the complete language in \cref{th:conserved} use
+the unextended verifier with \(s=0\), or the prefix extension with
+\(s=1\). In each case the first condition is equivalent to
+\(\Ptime=\NP\).
+\end{theorem}
+
+\begin{proof}
+On a two-dimensional block the norm is
+\(u_{h_s(w)}|f(0w)-f(1w)|\). If \(k\) witnesses \eqref{eq:compat},
+scores at most \(k\) contribute at most \(u_k\). Higher scores
+compare words with the same answer and positive lengths. Their
+readings differ by at most \(1/2\). This bounds the operator norm
+by \(\max\{u_k,1/2\}<1\).
+
+Otherwise for every \(k\) choose a compatible pair with opposite
+answers. For all sufficiently large \(t\) its records have score
+\(k\) and reading difference at least \(u_k\). These infinitely many
+orthogonal blocks force the essential norm to be at least
+\(u_k^2\), since a compact perturbation sends their first basis
+vectors to a sequence converging to zero. Let \(k\to\infty\).
+\end{proof}
+
+\qedref{\code{Comparison.easy\_iff}, \code{score\_poly}, \code{flip\_poly},
+\code{contractive}, \code{symmetric}, \code{Reliable.strict},
+\code{Reliable.essential}, \code{polynomial\_reading}, \code{joint}.}
+
+\subsection{A sharp limitation on uniform access}
+
+The two alternatives can be undecidable even with a unit promise gap.
+For either fixed \(T_s\) there is a jointly polynomial-time bit
+\(b(d,w)\) such that the commutator with its diagonal projection
+at each \(d\) is zero or has essential norm one, and no algorithm
+decides which. To see this, use the address projection for
+\(A_0\in\mathsf E\setminus\Ptime/O(1)\) from \cref{th:sector}.
+Enable it only if the machine described by \(d\) halts on empty
+input within the record's time budget. Otherwise return zero on
+both ports. Nonhalting gives the zero operator, while halting
+leaves a reliable reading for \(A_0\). The distinction would decide
+the halting problem.
+
+\qedref{\code{Comparison.promise}.}
+
+All polynomial-time assertions here concern complete addresses.
+Already a legal positive score \(k\) imposes
+\(t\ge(2k+2)^{k-1}\). A decider simulation can impose a still
+larger length before a disagreement is visible. The norm takes a
+supremum over every address length.

@@ -1,0 +1,46 @@
+\section{What submodular prices measure}\label{sec:batch}
+
+Suppose two preparations have produced pools \(S,T\). Allow the free redistribution
+\[
+                        (S,T)\longmapsto(S\cup T,S\cap T).
+\]
+It preserves the number of copies of each wire. Its direction matters. A gate on one pool still needs all its operands in that pool. Let \(B_N(T)\) be the minimum number of gates needed to turn \(N\) empty pools into \(N\) copies of \(T\), using this rule, ordinary gates, free deletion of wires and free replacement of an empty pool by \(E_n\). A one-pool run admits no redistribution, hence \(B_1(T)=C(T)\). For two or more copies, redistribution can make a strict difference even when \(T\) contains just one wire.
+
+\begin{theorem}[Amortization]\label{th:amortized}
+The greatest unit-budget submodular price \(P(T)\) of \(T\) is attained with rational entries, even if arbitrary real entries are allowed. There is an integer \(K_T\) such that
+\[
+ P(T)=\inf_{N>0}\frac{B_N(T)}N=\lim_{N\to\infty}\frac{B_N(T)}N,
+ \qquad
+ 0\le B_N(T)-NP(T)\le K_T.
+\]
+With a finite reserve of auxiliary pools, returned unchanged as a multiset, one positive batch size attains this rate exactly.
+\end{theorem}
+
+\begin{proof}
+Treat each pool as a state. A move \(a\to b\) replaces a multiset of states \(a\) by another \(b\) at cost \(c\). For a function \(v\) on states, extend it additively to multisets. Impose \(v(b)-v(a)\le c\) for every move. Subtracting \(v(\varnothing)\) from every state preserves all these inequalities. After normalization the four kinds of moves impose exactly nonnegativity and monotonicity, zero cost for the inputs, the gate inequalities and submodularity. Summing through a run gives \(N v(T)\le B_N(T)\). The same argument cancels any reserve.
+
+For the converse add the inequality \(r+v(\varnothing)-v(T)\le0\) and eliminate the state variables over \(\mathbb Q\). When eliminating a coordinate, retain the rows with coefficient zero, and combine every positive row with every negative row using the absolute values of the opposite coefficients. This is exact. The inequalities say that every lower bound on the coordinate is at most every upper bound, with one-sided intervals allowed. Every derived row has nonnegative integer multiplicities of the original rows. At the end only inequalities \(kr\le c\) remain. A one-copy program bounds \(r\), so at least one \(k\) is positive. The minimum ratio with \(k>0\) lifts to a feasible rational price.
+
+In a minimizing row the move multiplicities have total change \(k[T]-k[\varnothing]\) in the free abelian group on states. Execute these moves in any order, providing enough reserve states to cover every deficit. For example one may reserve the sum of all input multisets. Together with \(k\) empty pools this produces \(k\) target pools and restores the reserve. The cost is exactly \(c\). Summing any real feasible price along this execution proves the same upper bound \(c/k\).
+
+Finally, a fixed number \(z\) of extra empty pools can be converted to the reserve by preparing each of its states independently. For \(N\ge z\), divide \(N-z\) by \(k\), apply the certificate once per quotient unit, and serve the remainder independently. Turn the returned reserve into targets by discarding its contents and running ordinary programs. This gives bounded overhead, with a larger constant covering \(N<z\). Clearing denominators gives the integer price convention of \cref{sec:prices}.
+\end{proof}
+
+\qedref{\path{QGCT.Batch.optimal_exists}, \path{finite_rate}, \path{price_eq_infimum}, \path{average_tendsto_price}, \path{bounded_overhead}, \path{exact_certificate}, \path{greatest_real_score}.}
+
+\subsection{Why a saving needs incompatible computations}
+
+A producer of \(x\) is a paid move which actually adds \(x\) to a pool. Call the pool just before this addition its context. One might expect the main obstacle to a one-copy simulation to be the many ways to make the final wire. In fact a saving needs incompatible ways to make an \emph{internal} wire.
+
+\begin{proposition}\label{prop:conflict}
+Let \(d\ge1\) be an integer. If a run producing \(N\) copies of \(t\) has cost \(c\) with \(dc<N\Gate(t)\), then some internal noninput wire \(x\ne t\) costs more than \(d\) gates given the projections and the intersection of all its producer contexts in the run. Two of these contexts are incomparable by inclusion.
+\end{proposition}
+\begin{proof}
+Assume otherwise. For each internal wire choose a recipe of at most \(d\) gates from the common context, and keep its set of gate outputs. Use empty histories for projections. For each wire collect all such output sets reachable by following common-context dependencies, including its own set. The dependencies can have cycles. If the collected outputs do not suffice to derive the wire from the inputs, replace the collection by all functions. Give the final wire all functions as its history. A wire never produced can be assigned all functions as well.
+
+Charge a pool the cardinality of the union of its histories, capped at \(\Gate(t)\). This is monotone and submodular. For a producer of an internal wire, either one dependency already has the full history, or the histories of the dependencies together with the chosen recipe suffice. In the latter case all the dependency histories before replacement were sufficient, so the wire's own collection passes the sufficiency test. The increase is at most \(d\). For a producer of \(t\), the histories of the operands and one more gate suffice to derive \(t\). Each distinct gate output in a derivation need be paid for only once, by forward closure. Thus the increase is at most one. Summing the price over the run contradicts the hypothesized saving. If all contexts of the resulting \(x\) were comparable, the least would be the intersection and would produce \(x\) in one gate.
+\end{proof}
+
+The argument also applies after restricting to a minimal set of moves witnessing a strict saving over all batch sizes. It does not bound the number of such conflicts or the cost of resolving them. A polynomial upper bound on \(\Gate(t)/P(\{t\})\) for nonfree targets would have to hold uniformly over widths and targets.
+
+\qedref{\path{QGCT.Batch.Resolvable.simulate}, \path{expensive_internal}, \path{Core.internal}, \path{not_polynomial_iff_conflicts}, \path{polynomial_iff_simulation}.}

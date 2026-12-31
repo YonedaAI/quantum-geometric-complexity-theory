@@ -1,0 +1,314 @@
+\section{From one quantum state to finite Frobenius characters}\label{sec:frob}
+
+How much arithmetic data is needed to read the spectrum seen by one
+state? For finitely many readings we can remove the marked vector
+entirely. The cost of this change is large even when the original state
+sees only one nonzero mode.
+
+\subsection{The finite representation}
+
+Keep the decider, mode, vector and scores of \cref{sec:hankel}. Fix a
+cutoff \(M\) and a horizon \(L\). Define
+\[
+ C=\mathop{\rm lcm}_{0\le j<M}(1+k(j))^2,\qquad
+ x_j=C\lambda_{k(j)},\qquad b_j=2^{M-j-1}.
+\]
+The empty least common multiple is one. Each \(x_j\) is a nonnegative
+integer. Form a list \((x_a)_{a\in I}\) with \(b_j\) separately labelled
+copies of \(x_j\). For \(n>0\) the target character is
+\begin{equation}\label{eq:characterscale}
+ t_n=\sum_{a\in I}x_a^n=2^M C^n m_n^{(M)}.
+\end{equation}
+At fixed label \(a\), take all one-sided infinite words on \(x_a\)
+letters that have a period in \(\{1,\ldots,L\}\). Keep each word once,
+even if it has many such periods. Let \(X\) be their disjoint union
+over \(a\). Write \(U\) for the permutation matrix of a one-place
+shift and put \(\Lambda_L=\operatorname{lcm}(1,\ldots,L)\).
+Then \(U^{\Lambda_L}=1\). The fixed words of the \(n\)-place shift,
+for \(1\le n\le L\), correspond bijectively to all words of length
+\(n\), by infinite repetition. Thus \(\tr U^n=t_n\).
+
+Over any finite field \(K\) of cardinality \(Q\), take the extension
+of constants of degree \(\Lambda_L\) and send arithmetic Frobenius
+\(F_K\) to \(U\). This gives a genuine finite Galois representation
+\(\rho\). A closed point \(P\) of degree \(n\le L\) on the affine line
+has \(\tr\rho(F_P)=t_n\). In the topology of coefficientwise convergence
+the full, untruncated local factors satisfy
+\[
+ \prod_{P\in|\mathbb A^1_K|}
+  \det(1-\rho(F_P)z^{\deg P})=\det(1-QzU).
+\]
+Here the factors are inverse local \(L\)-factors. The identity uses
+the finite-field calculation of \cref{sec:arithmetic}. All the Galois
+parameters in this construction factor through the field of constants.
+No unproved identification of an automorphic representation with a
+computational class enters the construction.
+
+\qedref{\code{Periodic.closed}, \code{power\_trace}, \code{affine},
+\code{place\_eq}, \code{agreement}, \code{accuracy}.}
+
+\subsection{A structural transfer theorem}
+
+For a test at level \(d\), use \(L=2d\). Form the complex matrix
+\(B_{M,d}=(v_{a+b})_{0\le a,b\le d}\), with
+\[
+ v_0=1-2^{-M},\qquad
+ v_j=\frac{\Re\tr\rho(F_K^j)}{2^M C^j}\quad(1\le j\le 2d).
+\]
+The convention at zero matters. The mass of the truncated state is
+known in advance. The trace of the identity on the character space
+counts periodic words and in general gives a different number.
+
+Let \(\mathcal B_d\) consist of all complex \((d+1)\)-square matrices
+factoring through a space of dimension \(d\). Use the two independent
+general linear groups acting on the rows and columns. Say that a matrix
+\emph{detects level \(d\)} when the following statements hold together.
+\begin{enumerate}
+\item The least dimension of a bond carrying the matrix is \(d+1\).
+At any two positions \(x,y\), its least two-site price in bits is
+\(\dist(x,y)\log_2(d+1)\).
+\item The matrix lies outside the Zariski closure of the orbits of
+\(\mathcal B_d\). The least total degree of a polynomial vanishing on
+those orbits and nonzero on the matrix is \(d+1\).
+\end{enumerate}
+
+\begin{theorem}[Structural transfer]\label{th:structural}
+Let \(D\) be a polynomial verifier for \(A\) and let \(i\) decide \(A\).
+For either comparison mode, over every finite base field,
+\[
+\begin{aligned}
+ \lambda_d\in\mathcal L_s(D)
+ &\ \Longleftrightarrow\ \det H_d>0\\
+ &\ \Longleftrightarrow\ B_{M,d}\text{ detects level }d
+       \text{ for some }M\\
+ &\ \Longleftrightarrow\ B_{M,d}\text{ detects level }d
+       \text{ for every sufficiently large }M.
+\end{aligned}
+\]
+More precisely, let \(r\) be the smaller of \(d+1\) and the number
+of distinct scores among the first \(M\) addresses. Then \(B_{M,d}\)
+has rank \(r\), and all leading minors of sizes \(1,\ldots,r\)
+are nonzero. If \(M>0\) its least transmission price is
+\(\dist(x,y)\log_2 r\).
+\end{theorem}
+
+\begin{proof}
+By \eqref{eq:characterscale} the matrix is exactly the
+complexification of \(H_d^{(M)}\). It is a positive weighted sum of
+the outer products of the evaluation vectors
+\((1,z,\ldots,z^d)\) at the visible frequencies. The first \(j\) rows
+of any \(j\) distinct such vectors form a Vandermonde matrix.
+This proves the rank and minor statements. Rank is the least dimension
+of a matrix factorization, giving the price.
+
+At rank \(d+1\) the determinant separates. To see why no polynomial of
+lower degree can do so, restrict any separating polynomial to
+\(\diag(y_0,\ldots,y_d) B_{M,d}\). It vanishes whenever any variable
+is zero. Hence each variable divides the restriction, which is nonzero
+at the all-ones point. At smaller rank the matrix itself belongs to
+\(\mathcal B_d\). Thus detection is equivalent to a nonzero determinant,
+and \cref{th:hankel} proves all the equivalences.
+\end{proof}
+
+\begin{corollary}[One base field]\label{cor:binary}
+There are a binary NP verifier extending directed Hamiltonian cycle on
+valid graph encodings and a fixed decider for its language for which,
+in mode zero over \(\mathbb F_2\),
+\[
+  \Ptime\ne\NP\quad\Longleftrightarrow\quad
+  \forall d\ \exists M\quad B_{M,d}\text{ detects level }d.
+\]
+This last condition is equivalent to the affine-sample independence of
+\cref{th:rates}.
+\end{corollary}
+
+\begin{proof}
+Take an NP extension along the graph encoding and a decider supplied
+by \(\NP\subseteq\mathsf{EXP}\). If the extension lies in \(\Ptime\),
+composing with the encoding puts the NP-complete graph problem
+in \(\Ptime\). The converse follows from membership in \(\NP\)
+under equality of the two classes. Now use \cref{eq:compat},
+\cref{th:structural} and \cref{th:rates}.
+\end{proof}
+
+There is no assertion of a polynomial bound on \(M\), the time used
+in a record, or the dimension of \(\rho\). The arithmetic presentation
+does not remove the quantifier over all \(d\). In particular, a
+successful observation at finitely many chosen levels cannot settle the
+corollary.
+
+\qedref{\code{Spectral.Data.sharp}, \code{Frobenius.board\_eq},
+\code{price}, \code{structural}, \code{cycle}, \code{binary}.}
+
+\subsection{The cost of removing the marked state}\label{sec:periodic}
+
+For this analysis allow any finite list of nonnegative integers \(x_a\)
+and keep the target \(t_j=\sum_a x_a^j\) for \(1\le j\le L\).
+Assume some \(x_a\ge2\). The traces are then strictly increasing.
+Compare all finite-order complex matrices with the prescribed traces,
+including those having irrational traces outside this interval.
+Write \(N_0=|X|\) for the short-word dimension.
+
+\begin{theorem}[Return time and dimension]\label{th:classification}
+For positive \(L\) the least order is \(\Lambda_L\).
+In fact \(V^n=1\), with \(n>0\), is feasible exactly for multiples
+of \(\Lambda_L\). Its logarithm at the minimum is the Chebyshev
+function \(\psi(L)\), and \(\Lambda_L\ge2^L\) when \(L\ge7\).
+Every realization has dimension at least \(t_L\). The least
+permutation dimension is \(N_0\), with \(N_0\le\sum_{j=1}^L t_j\).
+
+Among all finite-order complex matrices, \(N_0\) is minimal exactly
+when
+\begin{equation}\label{eq:windows}
+ L\in\{1,2,3,4,\ 6,7,8,9,\ 12,13,14,\ 18,19\}.
+\end{equation}
+At every remaining length one can lower the dimension while retaining
+order \(\Lambda_L\).
+\end{theorem}
+
+\begin{proof}
+Let \(V^n=1\). Its eigenvalues are roots of unity. If \(\tr V^d\) is
+rational and \(g=\gcd(n,d)\), then
+\[
+                      \tr V^g=\tr V^d .
+\]
+Indeed, on \((n/g)\)-th roots the map raising to \(d/g\) is a
+cyclotomic automorphism and carries the first trace to the second.
+Its inverse fixes the second trace. Strict growth implies \(g=d\)
+for \(d\le L\). The word model attains the resulting common multiple.
+For the numerical bound we use the Chebyshev estimates in Mathlib.
+The trace norm inequality here is simply \(|\tr V^j|\le\dim V\).
+The upper bound on \(N_0\) counts each word at least once by its
+possible periods.
+
+For a permutation let \(p_k\) count points of least period \(k\).
+The equations \(t_j=\sum_{k\mid j}p_k\) determine \(p_1,\ldots,p_L\)
+uniquely. The word model has no other points, hence is minimal among
+permutations. Write \(M_k=p_k/k\). This is an integer by the orbit
+decomposition, and \(M_k\ge1\) for every \(1\le k\le L\), by taking
+a word with just one distinguished letter per period.
+
+Let \(C_k\) denote one \(k\)-cycle and \(P_q\) the diagonal spectrum
+containing every primitive \(q\)-th root once. Denote the Möbius and
+totient functions by \(\mu,\varphi\). Partitioning the \(q\)-th roots
+by order and inverting gives the following identity of characters,
+including at degree zero,
+\[
+             P_q=\sum_{k\mid q}\mu(q/k)\,C_k .
+\]
+Put
+\[
+ E_L(q)=\sum_{\substack{k\mid q\\ k\le L}} k\mu(q/k),\qquad
+ T_L(q)=\varphi(q)-E_L(q).
+\]
+For any realization of dimension \(N\), list the orders of the
+individual eigenvalues with multiplicities as \(q_1,\ldots,q_N\).
+Then
+\begin{equation}\label{eq:dimensiondefect}
+              N-N_0=\sum_{\ell=1}^N
+                       \frac{T_L(q_\ell)}{\varphi(q_\ell)} .
+\end{equation}
+To prove this, average the traces over the automorphisms of the
+\(n\)-th cyclotomic field. Each specified trace stays fixed. The orbit
+of an eigenvalue of order \(q\mid n\) is uniform on all primitive
+\(q\)-th roots, by surjectivity of reduction of units modulo \(n\)
+to units modulo \(q\). Thus each eigenvalue contributes the normalized
+character \(P_q/\varphi(q)\) to the measured coordinates. Applying the
+linear inversion that recovers \(p_1,\ldots,p_L\) and summing yields
+\(N_0=\sum_\ell E_L(q_\ell)/\varphi(q_\ell)\).
+There is no need to assume an integral decomposition after averaging.
+
+In the other direction, if \(T_L(q)<0\), put one \(P_q\) in the
+spectrum and replace \(M_k\) by
+\(M_k-\ind_{k\mid q}\mu(q/k)\) for \(k\le L\).
+These multiplicities are nonnegative. This operation preserves every
+specified trace and changes the dimension by \(T_L(q)\).
+When \(q\mid\Lambda_L\) it preserves the minimum order as well.
+
+For \(5j\le L<6j\), \(j\ge1\), choose \(q=30j\).
+Then \(q\mid\Lambda_L\) since \(2j,3j,5j\le L\). Directly,
+\[
+ T_L(30j)=
+    \sum_{\substack{h\mid30j\\Lh<30j}}\mu(h)\frac{30j}{h}
+       =30j\left(1-\frac12-\frac13-\frac15\right)=-j .
+\]
+The possible term at four vanishes. These intervals cover the
+complement of \eqref{eq:windows} among positive lengths except for
+\(L=24\), where \(q=210\) gives \(T_{24}(210)=-2\).
+
+For completeness, the positive cases reduce to a small finite check.
+If \(L\le19\) then \(E_L(q)\le190\). If \(\varphi(q)<1000\), at
+most two distinct primes above seven divide \(q\), since each
+contributes at least ten to the totient. Hence
+\[
+ \frac{q}{\varphi(q)}
+ \le \frac{2\cdot3\cdot5\cdot7}{1\cdot2\cdot4\cdot6}
+         \left(\frac{11}{10}\right)^2 < 6 .
+\]
+It suffices to consider \(q\le1140\). For every such \(q\), Lean
+checks by kernel reduction that either
+\(6\sum_{k\mid q,\ k\le19}k\le q\) or
+\(E_L(q)\le\varphi(q)\) for every length in \eqref{eq:windows}.
+In the first case the same inequality follows from the ratio bound
+when \(\varphi(q)<190\). Equation~\eqref{eq:dimensiondefect} finishes
+the proof.
+\end{proof}
+
+\qedref{\code{Periodic.gcd\_trace}, \code{achievable}, \code{exponential},
+\code{permutation\_bound}, \code{decompose}, \code{Fits.extents},
+\code{finite\_check}, \code{exchanged}, \code{cheaper}, \code{classification}.}
+
+\subsection{A sharp witness at the first exceptional length}
+
+\begin{theorem}\label{th:five}
+At \(L=5\) the minimum dimension among finite-order complex matrices is
+\[
+      N_*=\frac{-5t_1+2t_3+3t_4+3t_5}{3}
+          =N_0-\frac{t_3-t_1}{3}.
+\]
+The formula holds also when every alphabet has size zero or one.
+\end{theorem}
+
+\begin{proof}
+Write \(c_q(d)=\tr P_q^d\). Every \(q>0\) satisfies
+\[
+ -5c_q(1)+2c_q(3)+3c_q(4)+3c_q(5)\le3\varphi(q).
+\]
+In the cycle expansion the left side is
+\(3\mu(q)+6\mu(q/2)+6\mu(q/3)+12\mu(q/4)+15\mu(q/5)\),
+with nonintegral arguments interpreted as zero. It is at most 42.
+If \(\varphi(q)<14\), the ratio estimate gives \(q\le78\),
+and kernel reduction checks the inequality in this range.
+Average over the conjugates of each eigenvalue as before. This
+proves the first expression is a lower bound.
+
+To attain it, work one alphabet \(x\) at a time. Put
+\[
+ b=(x^2-x)/2,\quad c=(x^3-x)/3,\quad
+ e=(x^4-x^2)/4,\quad f=(x^5-x)/5 .
+\]
+Use the direct sum
+\[
+ (x+c)C_1\ \oplus\ (c-b)P_4\ \oplus\
+ (e+b-c)C_4\ \oplus\ (f-c)C_5\ \oplus\ cP_{30}.
+\]
+The four quotients are integers by reduction modulo their respective
+denominators. For \(x=0,1\) they vanish. For \(x\ge2\), expanding in
+\(x-2\) gives \(b\le c\le\min(e,f)\). The traces of \(P_4\) and
+\(P_{30}\) at degrees \(0,\ldots,5\) are respectively
+\((2,0,-2,0,2,0)\) and \((8,-1,1,2,1,4)\). Substitution gives
+\(x^j\) at degrees one through five and the claimed dimension at
+degree zero. Finally \(N_0=t_3+t_4+t_5-2t_1\) by the fixed-point
+equations.
+\end{proof}
+
+For \(x=2\), the observed traces \(2,4,8,16,32\) have minimum return
+time 60. A permutation requires 52 points. A linear realization needs
+exactly 50 dimensions. Both have the same information in this
+window. The dimensional gain is invisible to every statistic of the
+five traces alone unless one also specifies the class of admissible
+realizations.
+
+\qedref{\code{Periodic.five\_bound}, \code{reduced\_exists},
+\code{formula}, \code{optimal}, \code{saving}, \code{binary\_minimum},
+\code{binary\_permutation\_size}.}

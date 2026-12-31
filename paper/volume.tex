@@ -1,0 +1,530 @@
+\section{Superlinear cost on unit clauses}\label{sec:volume}
+
+A circuit can reuse a wire at any number of later gates. A trivalent
+network must represent this fan-out locally. The compiler of CSLib
+Frontier \cite{frontiervolume} pays a linear cost for doing so.
+We exploit the converse direction of the comparison. After compiling
+the circuit, we change its boundary conditions while keeping its
+internal graph. The new boundary computes a test with a known
+superlinear volume bound.
+
+Write \(L\) for the number of bits in the input to the fixed decoder
+of \cref{sec:prefix}. The full SAT slice is
+\(x\mapsto\ind\{D(x)\in\mathrm{SAT}\}\) on \(\B^L\). We use
+\(D(\operatorname{encCNF}(F))=F\). Encoding a concatenation
+of clause lists concatenates the two words, with no outer
+terminator. A \emph{unit word} is an exact encoding
+\(\operatorname{encCNF}(F)\) in which every clause of \(F\) has
+length one. Names and clauses may repeat. For example, the two units
+\(x_i,\neg x_i\) already give a negative instance. A unit word
+is satisfiable exactly when no variable occurs with both signs. A
+polynomial-time procedure can check all pairs of occurrences.
+The following estimates therefore measure an obstruction to
+\emph{small size} even on a tractable part of the SAT table.
+
+\begin{theorem}[Cost on the unit promise]\label{th:superlinear-unit}
+There are \(a,c>0\) such that, for every sufficiently large \(L\),
+each of the following costs is strictly greater than
+\(cL(\log_2 L)^a\).
+\begin{enumerate}
+\item The number of operation gates of a Boolean circuit correct
+on every unit word of length \(L\), with fan-in at most two,
+arbitrary truth tables of arity zero, one or two, unrestricted
+depth and unrestricted reuse.
+\item The number of vertices plus exterior bits of a trivalent
+bit tensor network over \(\mathbb F_2\) whose contraction on
+each such word equals its SAT indicator.
+\end{enumerate}
+In particular the first bound holds in the full basis of arity
+at most two for a circuit computing the entire SAT slice at length \(L\).
+\end{theorem}
+
+Zhou \cite{zhou}, Theorem 7.22, gives the fixed-width unit-clause
+lower bound and the signed selector argument. See also Pei
+\cite{pei} for the relation with two-list disjointness. We implement
+the reduction for the nested delimiters of the fixed CSLib decoder.
+A digit of a record occurs just once. Exact padding covers every
+sufficiently large bit length. Keeping the internal multigraph intact
+also lets us count errors on many disjoint parts of a single slice.
+
+\subsection{The source bound and the boundary operation}
+
+Set \(n=2^h\). Each of \(n\) source positions supplies an \(h\)-bit
+tag \(j_i\) and an \(h\)-bit payload \(x_i\). Each destination \(j\)
+supplies an \(h\)-bit word \(y_j\). Write \(T_h\) for the indicator
+that the tags form a permutation and \(x_i=y_{j_i}\) for all \(i\).
+The exterior width is \(3nh\). For a bit tensor network let
+\(V\) and \(E\) be the sets of vertices and internal edges and
+\(I\) the set of exterior bits. Each internal edge has two endpoints
+in \(V\), possibly equal. Each exterior bit is incident at exactly
+one vertex. The volume and size are
+\[
+  v=|V|+|E|+|I|,\qquad s=|V|+|I|.
+\]
+Each local tensor takes at most three bit arguments, counting a loop
+twice. Hence \(2|E|+|I|\le3|V|\) and \(s\le v\le3s\).
+
+We use the tagged-permutation bound from the formal development
+of OpenAI \cite{oaimatrix} in the form proved in CSLib Frontier
+\cite{frontiervolume}. Over \(\mathbb F_2\) there is an \(a>0\)
+such that, for all sufficiently large \(h\), every trivalent
+network contracting exactly to \(T_h\) has
+\[
+                        v\ge nh\cdot h^a.
+\]
+The exponent in the lower bounds comes from this result.
+The formal statements have separate existential constants.
+For simultaneous bounds one may take the smallest positive
+exponent and coefficient and the largest threshold, increasing
+the latter until \(\log_2 L\ge1\). The separate
+compilation in \cref{sec:verification} supplies its proof term.
+
+Pinning exterior bits substitutes constants in local tensors.
+For an exterior bit \(b\), we can also sum against a weight \(w\)
+by replacing the local tensor \(A\) at its incident vertex with
+\(\sum_b w(b)A(\cdot,b)\). These operations preserve trivalence,
+vertices and internal edges. Removing \(q\) exterior bits lowers
+the volume by exactly \(q\).
+
+\subsection{One occurrence per digit}
+
+For a \(b\)-bit record \(u\), name a variable by the integer with
+low bits \(u\) followed, in little-endian order, by the four
+digits of \(8\). This gives an injective naming rule with exactly
+\(b+4\) digits. A unit of either sign on a name of length \(k\) uses
+\(8k+11\) bits, where name zero has length zero. Thus the
+singleton clause costs
+\(8(b+4)+11=8b+43\) bits, with the factor eight coming from
+the three list encodings. All other positions are fixed once
+the sign and width have been chosen. In particular every record
+bit occupies one position, independently of its value.
+
+Use positive units for the first list and negative units for the
+second. For two lists of \(n\) records of width \(b\), the resulting
+word has length \(n(16b+86)\). It is satisfiable precisely when
+the lists are disjoint. To fill a residual length \(r\ge190\),
+take \(m\) to be the least nonnegative residue of \(7r\) modulo
+\(11\). Add \(m\) positive units on name \(1\) and
+\((r-19m)/11\) positive units on name \(0\). The counts are
+nonnegative integers because \(m\le10\) and \(19\cdot7\equiv1
+\bmod 11\). These names avoid the records. The two unit lengths
+are \(19\) and \(11\), respectively.
+
+\begin{lemma}[Boundary restriction]\label{lem:restrict-tagged}
+For \(L\ge n(32h+102)+190\), a trivalent network of volume \(v\)
+for the unit promise at length \(L\) gives one for \(T_h\) on the
+same internal multigraph of volume \(v-L+3nh\).
+\end{lemma}
+
+\begin{proof}
+Use \(b=2h+1\) and choose the two lists
+\[
+                 (0,j_i,x_i)_i,\qquad (s_j,j,y_j)_j .
+\]
+The \(s_j\) are new single bits. Keep \(y_j\) in its slot for
+\emph{both} choices of the selector. Thus each live coordinate
+still has one occurrence. Say that \(j\) is hit when some source
+has tag \(j\) and payload \(y_j\). The disjointness indicator
+\(D(s)\) is one exactly when every hit forces \(s_j=1\).
+With \(w(0)=-1\) and \(w(1)=1\), factor the sum as
+\[
+ \sum_{s\in\B^n}D(s)\prod_j w(s_j)
+     =\prod_j\sum_{t\in\B} w(t)
+              \ind\{j\text{ is hit}\ \Rightarrow\ t=1\}.
+\]
+A missing hit contributes zero, and a hit contributes one. This
+cancellation remains valid in characteristic two. All \(n\)
+destinations can be hit by the \(n\) sources only bijectively,
+with every payload correct. The right side is \(T_h\). The
+boundary operation implements the sum and retains exactly
+the \(3nh\) tag and payload bits.
+\end{proof}
+
+\begin{proof}[Proof of \cref{th:superlinear-unit}]
+A circuit with \(G\) gates gives an indicator network with
+volume at most \(2L+8G+5\) by the Frontier compiler. Pick the
+largest \(h\) for which \cref{lem:restrict-tagged} applies.
+As \(L\) tends to infinity so does \(h\), eventually exceeding
+the threshold of the source theorem. For all sufficiently large
+\(L\) we have \(h\ge8\) and
+\[
+ L\le128nh,\qquad \log_2 L\le3h,\qquad h^a>512 .
+\]
+Indeed the threshold at \(h+1\) is at most \(128nh\) for
+\(h\ge8\), and \(128h\le 2^{2h}\) in this range. The source
+bound now gives
+\[
+          nh\cdot h^a\le L+3nh+8G+5 .
+\]
+The terms other than \(8G\) sum to less than half the left side.
+Thus \(G>nh\cdot h^a/16\), which suffices with
+\(c=1/(2048\cdot3^a)\). Starting directly from a network of size
+\(s\), we instead have
+\[
+          nh\cdot h^a\le v-L+3nh\le3s-L+3nh\le L+3nh+8s+5 .
+\]
+The same conversion applies. Correctness on the full slice gives
+the unit promise by left-invertibility of the encoding.
+\end{proof}
+
+\subsection{Many errors with different variable sets}
+
+A lower bound on the cost of exact computation implies at least
+one error below the bound. The next result gives many mistakes
+at the \emph{same} length. It distinguishes even the sets of
+variable names occurring in the decoded formulas.
+
+\begin{theorem}[An antichain of errors]\label{th:unit-antichain}
+There exists \(a>0\) such that for each fixed
+\(1/16\le\delta<1/8\) there is a \(c_\delta>0\) with the
+following property. For every sufficiently large \(L\), any
+Boolean circuit on \(L\) inputs in the model of
+\cref{th:superlinear-unit} with at most \(c_\delta L(\log_2 L)^a\)
+operation gates gives a wrong answer on at least
+\(2^{\lfloor\delta L\rfloor}\) unit words of length \(L\). The sets of
+occurring variables of the selected words are pairwise
+incomparable under inclusion.
+\end{theorem}
+
+\begin{proof}
+Take \(d=\lfloor\delta L\rfloor\). For each \(u\in\B^d\) put
+a positive unit using the name of \(u\) at the front of the word.
+This prefix has length \(p=8d+43\). Put \(M=L-p\) and
+\(\beta=(1-8\delta)/2\). For all large \(L\) we have
+\[
+                0<\beta L\le M<p,\qquad
+                \log_2 L\le 2\log_2 M .
+\]
+The lower bound on \(\delta\) gives \(2p>L\), including at
+the endpoint. No unit in any suffix of length \(M\) can mention
+\emph{any} prefix name, since such a unit alone would require
+\(p\) bits. Prepending the label therefore preserves satisfiability
+of every unit word in the suffix. Call the set of all these
+concatenations for a fixed \(u\) its block.
+
+If the circuit of \(G\) gates is correct throughout even one
+block, compile it and pin the prefix bits. The resulting network
+on \(M\) bits has size at most its volume, which is at most
+\(2L+8G+5\). As \(M\to\infty\), \cref{th:superlinear-unit}
+therefore gives
+\[
+ c\beta L\bigl((\log_2 L)/2\bigr)^a
+ \le cM(\log_2 M)^a < 2L+8G+5.
+\]
+Choosing \(c_\delta=c\beta/(16\cdot2^a)\) contradicts
+\(G\le c_\delta L(\log_2 L)^a\) once \(L\) is sufficiently large.
+Select one error from each block. Its prefix name occurs in none
+of the other selected words. This gives the asserted antichain.
+\end{proof}
+
+For instance \(\delta=1/9\) gives \(2^{\lfloor L/9\rfloor}\)
+different decoded formulas. This is an absolute count. The proof
+gives no positive lower bound on the fraction of all length-\(L\)
+words answered incorrectly. The gain over linear cost is a power
+of a logarithm. Both the tractability of unit clauses and the
+unrestricted use of intermediate wires are essential to interpreting
+the result.
+
+\qedref{The restriction, scaling and error count are proved in
+\path{QGCT.Quantum.SatRouteNetwork}, \path{SatRouteTop},
+\path{SatRobustScale} and \path{SatRobustTop} under the tagged
+volume premise. The separate file \path{verification/SatVolume.lean}
+supplies the premise and proves the closed statements
+\path{YonedaAI.superlinear_unit}, \path{superlinear_sat},
+\path{superlinear_network} and \path{unit_error_antichain}.}
+
+\subsection{A sharp exponent from the coding of names}\label{sec:support-count}
+
+For a raw word \(x\), let \(S(x)\) be the set of variable names
+in its decoding. Put \(U_L=|\{S(x):x\in\B^L\}|\).
+Let \(A_L\) be the maximum size of a family of satisfiable unit
+words of length \(L\) whose supports are pairwise incomparable.
+We count sets, ignoring both signs and multiplicities. Even
+malformed words contribute to \(U_L\).
+
+\begin{theorem}\label{th:support-count}
+For every \(L\ge2116\),
+\[
+ \frac L8+\frac9{184}\sqrt L-\frac{63}2
+ \le\log_2 A_L\le\log_2 U_L
+ \le\frac L8+\frac{1+2\sqrt{L/8}}{\log 2},
+\]
+where \(\log\) denotes the natural logarithm. In both logarithms
+the correction to \(L/8\) has order \(\sqrt L\).
+\end{theorem}
+
+\begin{proof}
+Write \(b(i)\) for the binary length of \(i\), with \(b(0)=0\).
+A decoder can read at most half of a list frame as data. Applying
+this to the three nested levels and charging each distinct name
+only once gives \(8\sum_{i\in S(x)} b(i)\le L\). An incomplete
+last frame satisfies the same inequality.
+
+For \(\beta>0\) give name \(i\) weight
+\(w_i=\exp(-(\log 2+\beta)b(i))\). Take the finite union \(J\)
+of the possible sets. At most \(2^j\) names have length \(j\),
+so \(\sum_{i\in J}w_i\le1/(1-e^{-\beta})\le1+1/\beta\).
+Summing products of these weights over sets gives
+\[
+  U_L e^{-(\log 2+\beta)L/8}
+  \le\sum_{S\subseteq J}\prod_{i\in S} w_i
+  =\prod_{i\in J}(1+w_i)\le e^{1+1/\beta}.
+\]
+Take \(\beta=1/\sqrt{L/8}\).
+
+For the lower bound a name \(2^p+u\), \(0\le u<2^p\), has
+\(p\) free bits and costs \(8p+19\) bits as a positive unit.
+Put \(k=\lfloor\sqrt L/46\rfloor-1\). For \(0\le i<k\)
+choose \(0\le t_i<128\) independently and take two such names
+with payload lengths
+\[
+               256i+1+t_i,\qquad 256i+256-t_i .
+\]
+All payloads are free. The lengths fall in disjoint intervals,
+so inclusion of two supports forces the same splits and then the
+same names. The \(k\) pairs cost \(2048k^2+46k\) bits. They
+supply \(256k^2+8k\) independent bits, including seven split
+bits per pair.
+
+Append a positive unit with payload length
+\(d=\lfloor(L-2048k^2-46k-209)/8\rfloor\). Since
+\(L\ge46^2(k+1)^2\), we have \(d>256k\). The remaining
+\(190\) to \(197\) bits take the fixed positive padding used
+above. All these words are satisfiable, and their supports
+remain incomparable. Hence
+\[
+  \log_2 A_L\ge256k^2+8k+d
+  \ge \frac{L+18\lfloor\sqrt L/46\rfloor-234}{8}.
+\]
+Using \(\lfloor\sqrt L/46\rfloor\ge\sqrt L/46-1\)
+gives the stated estimate.
+\end{proof}
+
+\begin{corollary}[The rate of the erroneous supports]\label{cor:error-rate}
+There is an \(a>0\) such that for every family of Boolean
+circuits with fan-in at most two and size \(o(L(\log_2 L)^a)\),
+the following holds. Let \(D_L\) count the distinct supports of
+its mistakes on unit words, and \(W_L\) the maximum size of an
+antichain of such supports. Then
+\[
+ \lim_{L\to\infty}\frac{\log_2 W_L}{L}
+ =\lim_{L\to\infty}\frac{\log_2 D_L}{L}=\frac18 .
+\]
+In particular these limits hold for every family with \(O(L)\)
+gates.
+\end{corollary}
+\begin{proof}
+Fix \(\delta\) in the interval of \cref{th:unit-antichain}.
+The little-oh condition eventually puts the circuits below the
+threshold for this \(\delta\). Hence for all sufficiently large
+\(L\),
+\[
+           2^{\lfloor\delta L\rfloor}\le W_L\le D_L\le U_L.
+\]
+Apply \cref{th:support-count} and let \(\delta\) increase to \(1/8\).
+\end{proof}
+
+The exponent compares the number of distinct supports in the
+error set to what the decoder permits. It depends on the
+representation of variable names. The two limits by themselves
+give no estimate of the second-order term for the errors.
+\qedref{\path{QGCT.Quantum.SatEntropy.decoder_bound},
+\path{sets_bound}, \path{correction}, \path{count_correction},
+\path{maximum_correction}, \path{error_rates}, \path{linear_errors},
+\path{YonedaAI.support_count} and \path{YonedaAI.unit_error_rate}.}
+
+\subsection{A second term from a single unread sign}\label{sec:unread-sign}
+
+An interior input which cannot affect the output gives more
+control. In this regime the lower bound needs no external
+tensor-volume theorem.
+
+\begin{theorem}\label{th:unread-sign}
+Let \(L\ge4096\). For a single-output Boolean circuit of fan-in
+at most two with \(s+64\lfloor\sqrt L\rfloor\le L\), where \(s\)
+is the gate count, one has
+\[
+ \frac L8+\frac9{256}\sqrt L-63
+ \le \log_2 W_L\le\log_2 D_L
+ \le\frac L8+\frac{1+2\sqrt{L/8}}{\log 2}.
+\]
+In particular, for any family with \(s\le cL\) eventually for
+a fixed \(c<1\), the corrections to \(L/8\) in both logarithms
+have order \(\sqrt L\).
+\end{theorem}
+
+\begin{proof}
+First take any nonnegative integer \(k\) satisfying
+\[
+    4096k^2+4188k+456\le L,\qquad s+4096k+474\le L.
+\]
+Write \(N=2048k+225\). The output depends on at most \(s+1\)
+input positions. Indeed, in the part of the circuit leading to
+the output, \(g\) operation gates and \(u\) inputs form a
+connected graph with at most \(2g\) edges. Thus \(g+u-1\le2g\).
+The interval \([N+7,L-N-15]\) contains at least \(s+2\)
+positions, so there is a position \(j\) outside the input
+support. Positions here start at zero.
+
+Starting at \(j-7\), insert the two units
+\((\ell_b),(x_0)\), where \(\ell_1=x_0\) and
+\(\ell_0=\neg x_0\). The encoding occupies 22 bits and changes
+only at \(j\). Fill the two sides with positive units. Whatever
+these fillings, the circuit gives the same answer for both
+values of \(b\), whereas satisfiability equals \(b\).
+The two choices have identical variable sets.
+
+Call the longer side \(P\) bits and the shorter \(Q\) bits,
+so \(P+Q+22=L\) and \(Q\ge N\).
+Use the \(k\) pairs of \cref{th:support-count} on the longer
+side, at cost \(R=2048k^2+46k\). On each side add a single name,
+with respective free payload lengths
+\[
+ d=\left\lfloor\frac{P-R-209}8\right\rfloor,\qquad
+ p_0=\left\lfloor\frac{Q-209}8\right\rfloor,\qquad
+ p=p_0-\ind\{p_0=d\}.
+\]
+Since \(P\ge2048k^2+2094k+217\), we have \(d>256k\).
+Also \(p_0\ge256k+2\). Hence the two new lengths \(d,p\)
+are distinct and both exceed every length in the pairs.
+The unused space on either side is between 190 and 205 bits,
+so positive units on names 0 and 1 fill it exactly.
+
+Inclusion of supports again identifies every name carrying
+data. Selecting one error for each filling therefore gives
+\(W_L\ge 2^q\), where
+\[
+    q=256k^2+8k+d+p,\qquad 8q\ge L+18k-462.
+\]
+For the last inequality, the two floors lose at most seven bits
+of space each, and the adjustment costs at most eight more.
+Take \(k=\lfloor\sqrt L/64\rfloor-1\). Both initial inequalities
+hold, and \(k\ge\sqrt L/64-2\). This proves the lower bound.
+The upper bound follows from \(D_L\le U_L\) and
+\cref{th:support-count}. Finally \(64\sqrt L\le(1-c)L\) for
+all sufficiently large \(L\).
+\end{proof}
+
+\qedref{In \path{QGCT.Quantum.SatEntropy}, see
+\path{missing_sign}, \path{oriented_error}, \path{error_budget},
+\path{error_correction}, \path{error_order} and \path{small_errors}.}
+
+\subsection{How many sets must appear among the mistakes?}\label{sec:density}
+
+The preceding estimates still allow a gap exponential in \(\sqrt L\)
+between the numbers of sets in two families. We can compare the families
+directly, without first estimating either logarithm.
+
+Let \(H_L\) count the supports attainable on \emph{all} unit words of
+length \(L\), of either truth value. Unlike \(U_L\), it excludes sets
+that occur only on other inputs. Retain \(W_L,D_L\) from
+\cref{cor:error-rate}.
+
+\begin{theorem}[A polynomial proportion of the attainable supports]\label{th:unit-density}
+Let \(L\ge431\). If a single-output Boolean circuit of fan-in at most
+two has \(s\) operation gates and \(s+426\le L\), then
+\[
+ W_L\le D_L\le H_L\le
+                 2^{118}(L+19)^3(L+1)^4 W_L .
+\]
+The conclusion also holds without a size or fan-in restriction if
+some position \(j\in[208,L-216]\), numbered from zero, is outside
+the input support.
+\end{theorem}
+
+Thus \(\log_2 H_L-\log_2 W_L=O(\log L)\) in this regime.
+This controls the proportion of variable sets, with each distinct
+set counted once. The number of formulas representing one set can
+vary widely.
+
+\begin{proof}
+Charge each distinct name once. For finite sets \(S\) put
+\[
+ w(S)=\sum_{v\in S}(8b(v)+11),\qquad
+ \mathcal B(n)=\{S:w(S)\le n\},\qquad B(n)=|\mathcal B(n)|.
+\]
+Every unit word of length \(L\) gives a set in \(\mathcal B(L)\).
+Conversely, given \(S\) with \(w(S)+190\le m\), write one positive
+unit for each name and fill the remaining space with positive units
+on names 0 and 1. This realizes a support \(T\) at length \(m\)
+with \(S\subseteq T\subseteq S\cup\{0,1\}\).
+
+We first quantify the ambiguity introduced by cutting one name.
+Say that \(T\) represents \(S\) at budget \(n\) if some
+\(k\in[0,n]\) and \(a,d\in T\cup\{0\}\) satisfy
+\[
+ S\subseteq T\cup\{a+2^k d\},\qquad
+ T\subseteq S\cup\{0,1,a,d\}.
+\]
+For \(|T|\le n\), there are at most \(32(n+1)^3\) possible
+sets \(S\). The three parameters have at most \((n+1)^3\)
+choices. Once fixed, membership can differ from \(T\) only on
+the five displayed names. The description allows collisions
+between the pieces of a name and other names already present.
+
+Given \(p,q\ge11\) and \(w(S)+18\le p+q\), we claim that
+\(S\) is represented at budget \(p+q\) by \(U\cup V\) for some
+\(U\in\mathcal B(p)\), \(V\in\mathcal B(q)\).
+Remove names that fit on the left while leaving at least 11 bits
+free there, decrementing \(p\) by their cost. Adding a removed
+name back on the left preserves the representation. If the set
+becomes empty we are done. For the next name \(v\), if it fits
+but would leave less than 11 bits, put it on the left and all
+remaining names on the right. Otherwise take
+\[
+ k=\left\lfloor\frac{p-11}{8}\right\rfloor,\qquad
+ a=v\bmod 2^k,\qquad d=\lfloor v/2^k\rfloor.
+\]
+Now \(8b(v)+11>p\ge8k+11\), so \(b(v)\ge k+1\).
+We have \(b(a)\le k\) and \(b(d)=b(v)-k\). Put \(a\) on the
+left and \(d\) with the remaining names on the right. The left
+cost is at most \(8k+11\le p\). The right cost is at most
+\(w(S)-8k\le q\) since \(p\le8k+18\).
+In this step \(p,S\) denote the remaining budget and names.
+The slack 18 is optimal for this representation. With
+\(p=q=18\) and \(S=\{1\}\), the slack is 17, and neither side
+can carry any name except 0.
+
+For a union \(T\) of sets fitting these budgets,
+\(11|T|\le w(T)\le p+q\), so the ambiguity bound applies.
+Apply the claim first to \(p=L-420,\ q=438\). Counting unions
+by the number of ordered pairs gives
+\[
+ B(L)\le B(L-420)\,B(438)\,32(L+19)^3.
+\]
+For the constant factor, list the names of \(S\) in increasing
+order. For each \(v\) write its \(b(v)\) bits, each preceded by a
+one, and terminate that name with a zero. This code omits signs
+and clause frames. Its total length \(\ell=\sum_{v\in S}(2b(v)+1)\)
+satisfies \(4\ell+7|S|=w(S)\). If \(w(S)\le438\) and
+\(S\ne\varnothing\), then \(1\le\ell\le107\). Unique decoding
+gives \(B(438)\le 1+\sum_{\ell=1}^{107}2^\ell<2^{108}\).
+
+By the input count in \cref{th:unread-sign}, at most \(s+1\)
+positions are used under the gate hypothesis. There are \(L-423\)
+positions in the stated interval, so we can take an unused \(j\)
+there. From here on only this omission matters. Place the same two units
+around \(j\), with left and right lengths \(P=j-7\) and
+\(Q=L-j-15\). Both are at least 201. Apply the claim a second
+time, to \(p=P-190,\ q=Q-190\) and \(S\in\mathcal B(L-420)\).
+The two sets fit with room for padding. After filling both sides,
+one of the two choices of the sign is an error. Its support is
+the union of the two sets with at most 0 and 1 added. Hence it
+still represents \(S\), now at budget \(L\), and has at most \(L\)
+names because it comes from a unit word. Counting preimages
+gives
+\[
+                B(L-420)\le D_L\,32(L+1)^3 .
+\]
+Finally, group the erroneous supports by cardinality. There are
+at most \(L+1\) groups, each an antichain of size at most \(W_L\).
+Thus \(D_L\le (L+1)W_L\).
+Combining the bounds gives the result.
+\end{proof}
+
+\qedref{The definitions \path{weightOf}, \path{budgetSets} and
+\path{Repair} are in \path{QGCT.Quantum.SatDensityBase}.
+The namespace \path{QGCT.Quantum.SatEntropy} contains
+\path{repair_count}, \path{split_budget_iff}, \path{budgetSets_quarter},
+\path{support_layer}, \path{interior_cut} and \path{unread_density}.
+The closed statement is \path{YonedaAI.unit_support_density}.}

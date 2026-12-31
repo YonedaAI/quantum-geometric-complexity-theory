@@ -1,0 +1,86 @@
+\section{From a single raw bit to disjoint failed equations}\label{sec:anchors}
+
+A large packing in \cref{def:packing} need not give many
+independent places to check the answers of a classical program.
+For example, two descent paths can merge after removing the
+clauses on which their roots differ. We give a family on which
+the index of a path can be recovered from every one of its words.
+
+On a fixed length \(n\), call \(f\) a threshold of degree at most
+\(k\) if it takes the value one precisely where a finite sum of
+real functions is positive, each summand depending on at most
+\(k\) fixed input positions. A summand may use a different set of
+positions from every other one. On a Boolean cube this agrees
+with polynomial threshold degree, by multilinear interpolation
+of the individual summands. Subtracting a small positive constant
+makes the signs strict, since the cube is finite.
+
+Let \(d\ge1\), \(w=1+\operatorname{bits}(2d+3)\), with
+\(\operatorname{bits}\) the binary length. Use names of width \(w\)
+for \(P_0,\ldots,P_d,D_0,\ldots,D_{d-1}\).
+For \(v\in\B^d\) begin with the \(d\) binary clauses
+\((D_i^{v_i}\vee P_0)\), where \(D^1=D,\ D^0=\neg D\).
+Adjoin the three binary clauses
+\[
+  (\neg P_0\vee P_d),\quad(\neg P_0\vee\neg P_d),\quad
+  (P_0\vee P_d).
+\]
+These force \(P_0=0,\ P_d=1\) and hence \(D_i=v_i\).
+Finish with the four ternary clauses for each equation
+\(P_{i+1}=P_i\oplus D_i\). Write \(U(v)\) for the encoded word.
+Its length and truth value are
+\[
+ n=(d+3)(16w+21)+d(96w+124),\qquad
+ \ind_{U(v)\in\mathrm{SAT}}=\bigoplus_i v_i .
+\]
+Each \(v_i\) occupies one sign bit in the raw word. Different
+indices give disjoint accepting witness sets, since the verifier
+reads the same variables at the same locations in the witness.
+
+\begin{theorem}\label{th:anchors}
+Suppose \(f\) has threshold degree at most \(k\) at length \(n\)
+and \(k+2\le d\). There are \(2^{d-k-2}\) disjoint pairs
+\(U(v^+),U(v^-)\) of opposite truth, all of one color under \(f\).
+The two words in every pair differ in just one bit.
+
+Let \(E\) be a finite set of words, with no length restriction.
+Suppose \(g=\beta\circ f\) outside \(E\) at length \(n\), for
+any map \(\beta:\B\to\B\). Whenever \(2^h+|E|\le2^{d-k-2}\),
+one can retain \(2^h\) pairs of one color under \(g\) forming
+a packing by taking all their positive words and any one negative.
+If \(g\) is calibrated on binary clauses, there are also
+\(2^h\) pairwise disjoint violations of the prescribed deletion
+equation of \cref{prop:ordered} for \(g\), avoiding \(E\) entirely.
+\end{theorem}
+
+\begin{proof}
+Fix the last \(d-k-1\) entries of \(v\). If the color changed
+on every edge of the remaining cube, it would equal parity or its
+complement there. In either case, multiply a strict threshold
+score by the corresponding parity sign. The sum over the cube
+is positive. Yet every summand misses at least one free coordinate,
+so its signed sum vanishes by pairing along that coordinate.
+This contradiction gives one monochromatic edge per suffix.
+At least half of these edges have a common color.
+
+Associate to each endpoint the words beginning with its encoded
+binary clauses, including the three guards. The fixed length and
+the sign bits of this prefix separate the regions of all endpoints.
+Discard any pair whose regions meet \(E\), losing at most
+\(|E|\) pairs. On each remaining pair at least one answer of \(g\)
+is wrong. Descend from that endpoint as in \cref{prop:ordered}.
+Every new binary clause is inserted after the protected prefix.
+Thus each failed equation stays in its own region, even if \(g\)
+is chosen independently at every shorter length.
+\end{proof}
+\qedref{\path{QGCT.Anchors.truth}, \path{source_size},
+\path{orthogonal}, \path{collision}, \path{bundle},
+\path{Bundle.failure}, \path{stable}.}
+
+The same witnesses pay for two different resources. The query
+bound is \(2^h\le36T^2\) by \cref{lem:packing-energy}. At any
+odd-degree place the joint measurements have at least \(2^h\)
+sectors and the network price at normalized loss \(\eta\) is at
+least \(\delta(h-a)\) for \((1-\eta)2^a\ge1\), \(a\in\N\).
+Neither conclusion requires calibration. Calibration is used to
+locate an actual ternary split rather than an incorrect leaf.

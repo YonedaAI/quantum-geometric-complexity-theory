@@ -1,0 +1,105 @@
+\section{Rank and noise on the table of comparisons}\label{sec:accuracy}
+
+The integer in a single residual rank measures the failure of a
+particular list. A second rank counts how many different lists
+are needed as the prefix grows. This rank is taken on a table of
+\emph{measurement results}. Its rows are machine budgets, and its
+columns are length cutoffs.
+
+For the language \(A\) and readings \(H\) of \cref{sec:prefix} put
+\[
+   b_j=\min\{c:H(c,j)=1\},\qquad
+   T_{c,m}=(H(i,j))_{0\le i\le c,\ 0\le j\le m},\qquad
+   S_{c,m}=\{b_j:j\le m,\ b_j\le c\}.
+\]
+These minima are finite by \cref{lem:compact}. We use \(T_n=T_{n,n}\)
+and a superscript \(*\) for the fixed language \(A_*\).
+
+\begin{theorem}[Rank of a rectangle]\label{th:grid}
+Over every field,
+\[
+                \rank T_{c,m}=|S_{c,m}|.
+\]
+Moreover \(\rank T_n\to\infty\) exactly when \(A\notin\Ptime\).
+\end{theorem}
+\begin{proof}
+Each column is a threshold, with entry \(\ind_{b_j\le i}\).
+All nonzero columns are drawn from \(|S_{c,m}|\) possibilities.
+Take one column for each distinct such \(b_j\), and use those same
+values as row indices. In increasing threshold order the resulting
+square submatrix has ones on and below the diagonal and zeros
+above it. Its determinant is one, including the empty case.
+
+By \cref{lem:compact} the range of \(j\mapsto b_j\) is bounded
+precisely for \(A\in\Ptime\). Any finite subset of the range is
+contained in \(S_{n,n}\) for all sufficiently large \(n\). Indeed
+one can bound both its elements and the indices of a first
+occurrence for each. This proves the divergence assertion.
+\end{proof}
+
+\begin{lemma}[Approximate readings]\label{lem:pack}
+Suppose a real matrix \(B\) of rank \(r\) approximates \(T_{c,m}\)
+with entrywise absolute errors at most \(\eps<1/2\). Then
+\[
+             |S_{c,m}|\ \le\
+               \left(\frac{3}{1-2\eps}\right)^r .
+\]
+\end{lemma}
+\begin{proof}
+Select the same columns as in \cref{th:grid}. In the column space of
+\(B\), with the inherited supremum norm, the selected columns have
+norm at most \(1+\eps\) and pairwise distances at least \(1-2\eps\).
+Set \(\eta=1/2-\eps\). Open balls of radius \(\eta\) around them
+are disjoint and lie in the ball about zero of radius \(3/2\).
+Take a translation-invariant volume on this \(r\)-dimensional
+space. Comparing volumes gives the bound, since the volume of an
+open ball of radius \(t>0\) is \(t^r\) times that of the unit ball.
+\end{proof}
+
+\begin{theorem}[Robust transfer at a single place]\label{th:robust-sat}
+Fix a finite field, an odd-degree closed point \(P\) of its affine
+line, two sites at distance \(\ell>0\), and \(\eps\ge0\).
+Form \(T_n^*\) by the report comparison with the reference permutation
+at \(P\), as in \cref{cor:comparison}, separately for each pair
+\(0\le i,j\le n\) of budgets and length cutoffs. The following are
+equivalent.
+\begin{enumerate}
+\item For every real \(a\), for all sufficiently large \(n\), every
+real tensor network between the two sites whose output \(B\)
+satisfies
+\[
+                \max_{i,j}|B_{ij}-(T_n^*)_{ij}|\le\eps
+\]
+has price at least \(a\). The graph, internal dimensions, tensors
+and auxiliary locations may vary with \(n\).
+\item \(\Ptime\ne\NP\) and \(\eps<1/2\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By \cref{cor:comparison} the resulting matrix is exactly the table
+of optimal Born readings. If \(\Ptime\ne\NP\), the ranks of
+\(T_n^*\) diverge. For \(\eps<1/2\), \cref{lem:pack} forces the
+ranks of all permitted approximants to diverge uniformly. For
+positive rank \(r\), the minimum price of an output of rank \(r\)
+is \(\ell\log_2 r\) by \cref{prop:two-terminal}.
+
+If \(\Ptime=\NP\), the exact matrices have bounded rank and one
+bond suffices at bounded cost. If \(\eps\ge1/2\), the constant
+matrix with every entry \(1/2\) has rank one, is accurate for
+every \(n\), and has price zero.
+\end{proof}
+
+\qedref{See \path{QGCT.Prefix.grid_rank}, \path{rank_limit},
+\path{sat_rank}, \path{packing}, \path{approximate_rank},
+\path{sharp_sat}, \path{grid_price}, \path{networks},
+\path{panel_eq}, \path{euler_rank} and \path{euler_cost}.}
+
+\paragraph{Where the difficulty lies.}
+The volume argument amplifies a supply of distinct thresholds.
+It does not establish that supply. For example, an arbitrarily
+long finite list of changes in \(b_j\) is compatible with one
+machine eventually passing every test. The construction also
+makes no efficiency claim for deciding feasibility of a local
+report. The fixed degree of \(P\) leaves the matrix dimensions
+unrestricted.

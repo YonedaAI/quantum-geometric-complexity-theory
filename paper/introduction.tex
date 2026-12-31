@@ -1,0 +1,232 @@
+\section{The cost of reuse}\label{sec:intro}
+
+A proof of a circuit lower bound must survive a simple operation. A gate may use a wire that has already been read a thousand times. Keeping the wire in a set of available functions makes this operation free. The difficulty is to assign a large cost to the output while charging little for every legal extension of the set.
+
+There is a physical reason to ask which costs meet this requirement. A bond shared by two sites in Euclidean space can be priced by the distance between its endpoints times the logarithm of its dimension \cite{euclidean}. A tensor network pays for the bond once. Copying its label to a third site changes the tensor. In a Boolean circuit one can feed the same wire into two later gates without paying for a copy. We study the effect of this distinction on attempts to carry geometric lower bounds into the Boolean model.
+
+\subsection{How many formulas defeat a small circuit?}
+
+Write \(L\) for the number of input bits. Use the same encoding
+as in the uniform comparison but restrict every clause to a
+single literal. Even a circuit designed separately for each
+length, with unrestricted reuse and arbitrary binary gates, must
+have more than \(cL(\log_2 L)^a\) gates for some \(a,c>0\) and
+all sufficiently large \(L\). Below a suitable bound of that
+form it errs on at least \(2^{\lfloor L/9\rfloor}\) formulas
+whose sets of variables are pairwise incomparable
+(\cref{th:superlinear-unit,th:unit-antichain}).
+
+The construction has two steps. A signed sum removes auxiliary
+bits without changing the network's internal edges. We can then
+apply a known volume bound to the surviving test. Next, a unit
+clause with a long variable name indexes a complete copy of a
+shorter table. No such name fits in the remaining space. An error
+in one copy and an error in another must involve different
+variables. This use of the bit budget counts distinct mistakes.
+The fraction of incorrectly answered words may still be small.
+For a circuit leaving a single interior bit unused we get a stronger
+comparison. The number of attainable variable sets on unit words
+is within a polynomial factor of the width of the erroneous supports
+(\cref{th:unit-density}). Cutting an individual name into two pieces
+is enough to fit it around the unused bit, at a cost of at most
+18 bits and a polynomial ambiguity in reversing the cut.
+
+We can also measure what changes when the decoder accepts a
+missing terminator. If the cost of a name of binary length \(b\)
+is \(8b+c\), the logarithm to base two of the number of sets
+that fit in \(L\) bits is
+\[
+ \frac L8+\frac{2^{-c/16}}{2\log 2}\sqrt L+O_c(\log L).
+\]
+Exact unit formulas give \(c=11\) at this precision. The decoder
+on arbitrary inputs gives \(c=1\). We prove the exact condition
+for a set to occur, including the special role of the variable
+named zero (\cref{lem:raw-cost}). Thus an encoding detail can change
+a support count by more than any polynomial factor even when the
+leading exponents agree (\cref{th:growth}).
+
+\subsection{What an encoder must remember}
+
+There is more information in the distribution of the lengths than
+in the total bit budget. Choose a variable set uniformly from the
+distinct sets on which a circuit with at most \(L-426\) gates makes
+a unit error. For any fixed \(x\ge0\) the number of names longer than
+\(x\sqrt L\) bits, divided by \(\sqrt L\), concentrates around
+\(a e^{-8ax}\), where \(a=2^{-11/16}/4\). This holds even after
+restricting to a largest antichain of these sets
+(\cref{th:concentration}).
+
+Suppose that we retain only sets that pass a fixed finite list of
+these length tests. What would it cost to store enough information
+to read a parity chosen later? At constant bias the required total
+dimension is within a constant factor of the number of retained
+sets, even for mixed quantum states with a separate classical label
+(\cref{th:thermal}). This extra readout requirement distinguishes
+the experiment from ordinary decision.
+
+\subsection{A fixed experiment for the uniform question}
+
+Fix the binary SAT verifier specified in \cref{sec:prefix}, and
+enumerate polynomially clocked machines. Put a one at position
+\((i,j)\) if one of the first \(i\) machines agrees with the
+verifier's existential language on \emph{all} words of length at most
+\(j\). Put a zero otherwise. Denote the square through row and
+column \(n\), starting from zero, by \(T_n^*\).
+
+\begin{theorem}[Principal transfer]\label{th:principal}
+Each entry of \(T_n^*\) is the maximum return probability of a
+specified basis state over unitaries satisfying explicit local
+constraints. Equivalently it is the feasibility bit of a comparison
+with the Euler denominator of a fixed permutation at one odd-degree
+closed point. The same point works at every size.
+For \(0\le\eps<1/2\), \(\Ptime\ne\NP\) holds if and only if
+every real tensor network approximating \(T_n^*\) within \(\eps\)
+in each entry has cost tending uniformly to infinity as \(n\)
+grows, at fixed positive distance between its terminals.
+\end{theorem}
+
+The construction begins with \cref{lem:pathrank}. A cyclic grading
+removes an additive rank term by taking a power of the operator
+(\cref{th:common-optimum}). The grading also restricts its character,
+giving the exact set of closed points that distinguish two possible
+ranks (\cref{th:rigidity,th:mass}). The finite experiments then
+combine into the criterion in \cref{th:robust-sat}. These are
+identities of mathematical observables. Finding the best operator
+in a large family is itself a global problem.
+
+To see how the finite theorem enters the criterion, mark the first one in
+each column. There is always a mark somewhere, since finite
+languages belong to \(\Ptime\). The column thresholds are
+nondecreasing. We prove that columns \(0,2,4,5862\) have four distinct
+marks (\cref{th:first,th:fourth}). Unboundedly many distinct
+marks would give the separation by \cref{th:principal}.
+
+\subsection{What a gate price must measure}
+
+Let \(\F_n\) be the set of functions from \(\B^n\) to \(\B\). A pool is a subset of \(\F_n\). A price assigns nonnegative cost to each pool, is monotone under inclusion, vanishes on the input projections, and increases by at most the gate budget \(b>0\) upon adjoining the result of one gate. The price in gate units is the cost divided by \(b\). We use the De Morgan basis with constants. Submodularity means that a larger background can only reduce the price of acquiring the same additional wires.
+
+\begin{theorem}[Separation of prices]\label{th:main}
+For \(n\ge10\) put \(L=n+10\), \(M=\lfloor\sqrt{2^n/(2L)}\rfloor\), and \(b=L(2M+1)\). There is one integer-valued submodular price \(p\) of budget \(b\) such that
+\[
+   \frac{p(\{f\})}{b}\ge\frac M4
+   \qquad\text{for all but at most } n+2^{2^{n-1}} \text{ functions } f\in\F_n.
+\]
+For every family of orthogonal projections \(P_A\), \(A\subseteq\F_n\), in a common finite-dimensional real or complex Hilbert space with
+\[
+   \|P_A P_B-P_{A\cap B}\|_{\op}\le\delta<1/2,
+\]
+put \(q(S)=\rank P_{\F_n}-\rank P_{\F_n\setminus S}\). Suppose \(q\) vanishes on the inputs and adjoining a gate to the pool of its operands costs at most the positive integer \(c\). Then
+\[
+    \frac{q(\{f\})}{c}\le 2304+7\,499\,012\,903\,433\,216\,n.
+\]
+For \(n\ge144\), every \(f\) outside the same exceptional set satisfies \(q(\{f\})/c<p(\{f\})/b\) for \emph{every} such family and calibration.
+\end{theorem}
+
+The quantifier over all measurements comes after the choice of the target. Even choosing the entire Hilbert space with the truth table in hand cannot avoid the bound. The coefficient is large because the proof uses incidence between \(2^{24}\) parities and as many translation symmetries. The order in \(n\) is sharp.
+
+\begin{theorem}[Entropy transfer]\label{th:transfer}
+Fix a finite family \(X_i\), \(i\in I\), of finite-valued random variables on a common finite probability space, and \(\eps>0\). There is a constant \(K\) with the following property. For every integer submodular price \(p\) with gate budget \(b\), every \(D\in\N\) and every \(f\in\F_n\) satisfying
+\[
+        p(\{f\})> K(n+1)(b+D),
+\]
+there exist a pool \(T\), pools \(A_i\) and an integer \(q>D\) such that, simultaneously for every \(J\subseteq I\),
+\[
+  \left|\frac{p(T\cup\bigcup_{i\in J} A_i)-p(T)}{q}
+                    -H((X_i)_{i\in J})\right|<\eps.
+\]
+Here \(H\) denotes Shannon entropy in bits.
+\end{theorem}
+
+In particular, any homogeneous linear inequality which fails on a Shannon entropy vector forces a linear upper bound if imposed on all such conditioned unions. The converse direction would require understanding constraints on prices which are invisible to every fixed entropy test. We give a direct quantitative bound for Ingleton's inequality and a separate dimension-free argument for the projector model.
+
+The verifier interpretation of our results requires a second use of sets. For a verifier and a fixed input, consider the subset of witnesses accepted by the verifier. Its size determines a Born probability, a character, a rank, a two-terminal transmission cost and Euler factors for a constant-field extension. Positive size detects acceptance. For a lower bound we must instead price the Boolean function of the \emph{input} obtained by thresholding that size. The witness set and the set of available truth tables have different underlying spaces.
+
+\subsection{Where the decision enters}
+
+The distinction between witnesses and instances admits a precise test.
+Write \(A\) for the accepted set at one input. Add an inactive label
+\(o\), list the witnesses in order and put
+\(R_i=A\cap(-\infty,i]\) at each accepted label \(i\). Put the empty
+set at \(o\) and leave every other label as its singleton. Now use
+strict prefixes instead and put \(A\) at \(o\). The two lists contain
+the same rows. Their unique matching moves \(o\) exactly when a
+witness exists. We compute the rank of the matching minus the
+identity, and identify one output bit of the matching with the
+decision bit of the original verifier (\cref{th:alignment,th:wire}).
+
+The same construction turns existence into a multiplicity
+(\cref{th:multiplicity}). Distinct orderings can have sharply different
+costs when one rule must recover the multiplicity from traces.
+Two different first labels force the uniform linear formula. With
+only one order, half the probes and a constant suffice. An explicit
+verifier on pairs of binary arrays gives exponential affine
+reconstruction cost together with linear Boolean cost
+(\cref{th:two-orders,th:trace-control}). This result checks the
+direction of the proposed transfer. A measurement may determine the
+answer exactly and still be far more expensive than a circuit
+computing that answer.
+
+Our second construction works at an entire input length. For every
+gate budget \(r\), one rank separates the case of an affordable
+decision function from failure of all programs of size at most \(r\).
+The baseline depends only on the lengths and the budget. A path
+through a sequence of labeled stages encodes a circuit together with
+all its obligations to the verifier. A cut forces the extra rank
+even against unrestricted invertible matrices. The exact size
+bounds and the limit of this reduction are in \cref{th:localrank}.
+
+For a reader interested in the complexity question, the shortest
+route is through \cref{prop:duality,sec:verifier,sec:access,sec:alignment,sec:pairing,th:window,th:localrank}.
+The joint comparison in \cref{th:window} expresses a superpolynomial
+lower bound in four languages with the same order of quantifiers.
+Its remaining existential claim is stated separately in
+\cref{sec:remaining}. The later sections examine how much of the
+information survives changes of scale, state, sampling and dynamics.
+
+\subsection{Relation to earlier work}
+
+The method of approximations and its dual formulations study certificates for separating small circuits from target functions \cite{razborov,pich}. In particular, submodularity on sets of input assignments and submodularity on sets of wires are different hypotheses. Our lattice has \(2^{2^{2^n}}\) elements. We impose the gate inequalities on this lattice without a computability hypothesis on the price. The entropy approximation uses the permutation construction behind the group characterization of entropy inequalities \cite{chanyeung}. Our additional step embeds the resulting experiment in an arbitrary sufficiently large circuit price.
+
+Two recent arithmetic lower-bound projects \cite{openaihc,anthropic} motivate the question of how much information survives passage to the Boolean cube. We analyze the difference between a coefficient of the Hamiltonian cycle polynomial and a value of the Boolean existence predicate. We also examine what survives a change of basis in the phase representation. For the arithmetic part we use the cyclic tensor-induction calculation in the \(\GL_n\) formalization project \cite{gln} as a model. We give direct finite-dimensional proofs for constant-field parameters. The paired trace calculation also draws on the way that project tests multiplicities. Our proofs use finite sums and elementary Euler products. The general automorphy assertions play no role as hypotheses. The distinction between restricted and unrestricted gate models also appears in a formalized example of a polynomial-time language with large depth-three circuits \cite{openaidepth}.
+
+Several comparisons sharpen the distinction between a transfer
+and its premise. Williams \cite{willacc} derives a lower bound
+against bounded-depth modular circuits for nondeterministic
+exponential time. The magnification results of Chen et al.\
+\cite{localitymagnification} single out problems for which a small
+improvement in a lower bound has a much stronger consequence.
+They also identify an obstruction when a technique survives the
+addition of small oracle gates. In geometric complexity theory,
+B\"urgisser, Ikenmeyer and Panova \cite{noocc} exclude the proposed
+occurrence obstruction for the padded permanent versus determinant.
+Their result distinguishes the presence of an irreducible
+representation from its multiplicity. In our finite comparison
+the character values themselves, including multiplicity, enter
+the observation.
+
+For ordinary Boolean circuits the input encoding matters.
+Yianni and Allahyar \cite{yianni} embed tests in identifiers of a
+specified \(3\)-SAT encoding and obtain a leading constant of
+\(17/7\) with an error \(o(n)\) on their sequence of input sizes.
+They allow every binary gate. Our framed decoder uses a different
+language of words, and our linear estimate counts De Morgan gates
+and constants at each length. A comparison of the two leading
+constants would have to account for both changes.
+
+Zhou's fixed-width construction \cite{zhou} and the two-list
+result of Pei \cite{pei} are closest to our unit-clause estimate.
+The contributions in \cref{sec:volume} are the transfer at every
+sufficiently large length in the chosen binary language and the
+simultaneous lower bound on errors with incomparable variable sets.
+
+A related route starts with a bound on tensor networks for list
+distinctness. Weis \cite{weis} translates the circuit into a
+network with linear overhead. Ren \cite{ren} transfers a
+superlinear bound to graph three-colourability while keeping
+the number of possible edges linear in the input length. The
+formal graph transfer takes the source inequality as a hypothesis.
+The distinction is particularly clear here because element
+distinctness itself belongs to \(\Ptime\). A superlinear lower
+bound can coexist with an efficient decision procedure.
+
+The uniform problem is whether \(\Ptime=\NP\) for binary languages. A superpolynomial gate-price lower bound on the slices of one language in \(\NP\) would prove the stronger assertion \(\NP\not\subseteq\PP\). The exceptional set in \cref{th:main} could contain every slice used by any fixed candidate verifier. The theorem provides no way to exclude that possibility.

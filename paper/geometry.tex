@@ -1,0 +1,51 @@
+\section{Information retained by changes of basis}\label{sec:geometry}
+
+There are two natural group actions in the verifier transfer. On the two legs of a matrix one can change bases independently. On a collection of tests of the same register there is a single simultaneous change of basis. These actions retain different information.
+
+\subsection{Left and right multiplication}
+
+For \(S\) a set of complex matrices of a common square size, write \(\mathcal H(S)\) for the common zero locus of the polynomials \(p\) satisfying \(p(UAV)=0\) for all \(A\in S\) and all invertible \(U,V\). This is the Zariski closure of the union of the left-right orbits. A separator for \(M\) vanishes on that union and is nonzero at \(M\).
+
+\begin{proposition}[Exact degree]\label{prop:minor-degree}
+The pointed matrix \(M_f\) lies outside \(\mathcal H(S)\) exactly when every \(A\in S\) has rank below \(1+r\). If \(S\ne\varnothing\) and this separation holds, the least total degree of a separator is
+\[
+                     1+\max_{A\in S}\rank A .
+\]
+\end{proposition}
+\begin{proof}
+Vanishing on invertible left and right translates implies vanishing for arbitrary left and right factors by continuity, perturbing one factor at a time by a scalar matrix. If \(A\) has rank \(q\), every matrix of rank at most \(q\) is of the form \(UAV\) for suitable, possibly singular, factors. This follows by reducing \(A\) to a matrix with one identity block and using rank factorization. Conversely a matrix of rank \(q+1\) or greater has a nonvanishing minor of size \(q+1\). For \(M_f\) such a minor is a principal minor with determinant one whenever \(q<1+r\).
+
+To see minimality choose a comparison matrix of maximum rank \(q\). Every matrix supported on at most \(q\) entries has rank at most \(q\). Restriction to any such coordinate space therefore gives the zero polynomial over the infinite field \(\C\). A monomial of degree at most \(q\) uses at most \(q\) distinct coordinates, so its coefficient must vanish. This rules out every nonzero separator of degree at most \(q\).
+\end{proof}
+
+Thus the two-leg orbit alone sees only rank. For example, an all-accepting verifier has the largest possible pointed rank and can have a constant decision function. A separator in this orbit problem certifies nothing about the gate count until the comparison set has been related to a circuit budget.
+
+\subsection{Fanout and simultaneous transport}
+
+Write \(\Delta e_x=e_x\otimes e_x\) for the linear map that copies basis labels. It acts linearly on superpositions. It does not clone arbitrary quantum states. An invertible map \(g\) preserves this tensor if
+\[
+                         (g\otimes g)\Delta=\Delta g.
+\]
+In a column of \(g\), distinct entries then have product zero and every entry is idempotent. Over a field the column has a single one and otherwise zeros. Invertibility forces a permutation, and every permutation works.
+
+Let \(X\) have \(N\) labels, and let \(f:X\to\B^L\) be a finite list of binary tests on each label. Write \(D_\ell^f e_x=f(x)_\ell e_x\). For a word \(w=\ell_1\cdots\ell_j\), let
+\[
+ C_w(f)=\tr(D_{\ell_1}^f\cdots D_{\ell_j}^f)
+       =|\{x:\text{every label in } w \text{ is true on } x\}|.
+\]
+In particular \(C_\varnothing=N\). Repetitions and order in a word do not affect this count.
+
+\begin{theorem}[Joint traces]\label{th:joint-traces}
+Over \(\C\), two such families are simultaneously conjugate exactly when there is a permutation of the rows taking one table to the other. A conjugacy can therefore be chosen to preserve \(\Delta\). If \(N<2^k\), it suffices to compare \(C_w\) for words of length at most \(k\). For tables with \(k+1\) columns the strict bound on \(N\) is necessary for this universal assertion.
+\end{theorem}
+\begin{proof}
+Simultaneous conjugacy preserves every product trace. Equality of all the intersection counts implies equality of each row multiplicity by inclusion-exclusion, and bijections of the corresponding fibres give the desired permutation.
+
+For the finite cutoff suppose there is a differing intersection count. Choose a smallest differing set of columns \(J\) and put \(t=|J|\). In the restricted \(t\)-column tables let \(b\) be the nonzero difference of all-ones counts. Every proper subcollection has equal intersection counts. Inclusion-exclusion therefore makes the difference in the number of rows with ones exactly on \(R\subseteq J\) equal to \((-1)^{t-|R|}b\). Each table must have at least \(2^{t-1}|b|\) rows. Agreement through length \(k\) would force \(t\ge k+1\), contrary to \(N<2^k\).
+
+For the converse, use the even and odd parity classes on \(k+1\) bits. They have \(2^k\) rows each. Flipping a forgotten coordinate pairs the rows over every proper restriction. Full multiplicities differ. Adding identical extra rows to both tables gives any larger size.
+\end{proof}
+
+A standalone isomorphism can thus preserve every labelled measurement and the copy map while requiring a permutation of the witness set. Its existence contains no bound on the circuit complexity of that permutation. This distinction will also appear in comparing arithmetic parameters with a computationally constrained transport.
+
+\qedref{In \path{QGCT.GeometricComplexity}, see \path{Orbit.pointed_outside}, \path{Orbit.least_degree}, \path{mem_copyStabilizer_iff}, \path{short_traces_iff_copyConjugate}, \path{simultaneous_iff_copyConjugate} and \path{universal_short_trace_recognition_iff}.}

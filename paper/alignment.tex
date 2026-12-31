@@ -1,0 +1,109 @@
+\section{A unique change of basis for every verifier}\label{sec:alignment}
+
+The shear in \cref{th:label-cost} uses the answer \(f(z)\) to construct the oracle. For an arbitrary language in \(\NP\), evaluating this answer may be the entire problem. We now give a different pair of tables. Each entry needs at most two calls to the original verifier and an order comparison. The row labels carry the decision.
+
+\subsection{Moving strict prefixes to closed prefixes}
+
+Let \(I\) be a nonempty finite linearly ordered set, \(o\in I\) a distinguished label, and \(g:I\to\B\) a predicate with \(g(o)=0\). Write \(A=g^{-1}(1)\), \(k=|A|\), and identify a subset of \(I\) with its indicator table. For each public label \(i\) define two predicates on proposed witnesses \(j\) by the following table of accepted sets.
+\[
+\begin{array}{c|cc}
+\text{label }i& R_i\ \text{(reference)} & S_i\ \text{(source)}\\ \hline
+o &\varnothing&A\\
+i\in A&\{j\in A:j\le i\}&\{j\in A:j<i\}\\
+i\notin A\cup\{o\}&\{i\}&\{i\}
+\end{array}
+\]
+The reference decision at \(i\) is \(i\ne o\). The source decision at \(o\) is whether \(A\ne\varnothing\). No ordering of the whole set \(A\) is required to evaluate an entry.
+
+\begin{theorem}[Unique alignment]\label{th:alignment}
+There is exactly one map \(\sigma:I\to I\) with \(S_i=R_{\sigma(i)}\) for all \(i\). It is a permutation. If \(k>0\), then \(\sigma(o)=\max A\) and \(\sigma^{-1}(o)=\min A\). If \(k=0\), it is the identity. For every function \(F\) on the set of predicates with values in an additive commutative monoid,
+\[
+                \sum_{i\in I}F(S_i)=\sum_{i\in I}F(R_i).
+\]
+Let \(K\) be any field. Form matrices \(B_R,B_S\) over \(K\) with \emph{columns} the indicators of \(R_i,S_i\). The only \(U\in\GL(K^I)\) satisfying
+\[
+        (U\otimes U)\Delta=\Delta U,\qquad B_R U=B_S ,
+        \qquad \Delta e_i=e_i\otimes e_i
+\]
+is the permutation matrix of \(\sigma\). It satisfies
+\begin{equation}\label{eq:alignment-rank}
+       \rank(I_{\!K^I}-U)=\rank(B_R-B_S)=k.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Order the active labels \(a_1<\dots<a_k\). Each nonempty reference set has maximum its own label. The empty one occurs just once. For \(k>0\) the required map sends \(o\) to \(a_k\), sends \(a_1\) to \(o\), and sends \(a_j\) to \(a_{j-1}\) for \(j>1\). All other labels are fixed. These rules verify the table identity, the two extremal statements and the equality of sums, including the empty case with all labels fixed.
+
+The copying equation forces every column of \(U\) to have entries \(u\) satisfying \(u^2=u\), with products of distinct entries zero. Invertibility gives exactly one unit entry per column, in different positions. The matrix equation now reduces to the already unique matching of labels.
+
+For the rank statement put \(D=\diag(g)\) and let \(C e_i=e_i-e_o\). Directly from the columns,
+\[
+  D=B_R(I-U)D=(B_R-B_S)D,\qquad I-U=CD(I-U).
+\]
+The first equation uses \(R_i\setminus S_i=\{i\}\) on active columns. The second holds because the range of \(I-U\) has coordinate sum zero and is supported on \(A\cup\{o\}\). Thus
+\[
+  k=\rank D \le \rank(B_R-B_S) \le \rank(I-U) \le \rank D .
+\]
+This proof also works when the field characteristic divides the cycle length.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.95cm,y=1cm,>=stealth]
+  \node[anchor=east] at (-0.33,1.5) {Source};
+  \node[anchor=east] at (-0.33,0) {Reference};
+  \foreach \i/\lab in {0/o,1/a_1,2/a_2,3/a_3,4/i} {
+    \node[draw,rounded corners,fill=black!3,minimum width=11mm] (s\i) at (\i,1.5) {\(\lab\)};
+    \node[draw,rounded corners,fill=black!3,minimum width=11mm] (r\i) at (\i,0) {\(\lab\)};
+  }
+  \foreach \i/\j in {0/3,1/0,2/1,3/2,4/4} \draw[->,thick] (s\i) -- (r\j);
+  \foreach \i/\lab in {0/0,1/1,2/2,3/3,4/1} \node[font=\small] at (\i,-.56) {\(\lab\)};
+  \node[anchor=east,font=\small] at (-.33,-.56) {Size};
+\end{tikzpicture}
+\caption{Matching when there are three witnesses and one other inactive label \(i\). Each arrow preserves the whole set. The two reference sets of size one are distinguished by their elements.}
+\label{fig:shuffle}
+\end{figure}
+
+\qedref{\path{QGCT.Alignment.match_row}, \path{forced}, \path{equal_law}, \path{maximum}, \path{minimum}, \path{align_iff}, \path{recover}, \path{compress}, \path{defect}, \path{table_rank}.}
+
+\subsection{A common integer and a visible output wire}
+
+Use \(N=|I|\) and the constant-field notation in \cref{sec:arithmetic}. Choose an even-order subgroup, any section, and a place \(P\) for which \(d/\gcd(a,d)\) is odd. For sites at distance \(\ell\), the unique \(U\) of \cref{th:alignment} satisfies, with \(r=\rank(I_{\!K^I}-U)\),
+\begin{align}
+ N\|\Pi\psi_g\|^2 &= r,&
+ \operatorname{price}(M_g)&=\ell\log_2(1+r), \nonumber\\
+ [z] L_{B_g}&=q(N-2r),&
+ D_{B_g,P}=D_{B_0,P}&\ \Longleftrightarrow\ r=0 .
+ \label{eq:joint-alignment}
+\end{align}
+Indeed \cref{th:verifier,th:alignment} identify \(r\), and the exceptional complementary count in \cref{th:place} is impossible against zero since \(g(o)=0\). Here \(B_g\) denotes the induced Frobenius, whereas \(B_R,B_S\) denote the two incidence matrices. The rank statement holds over any field, even though the phase and Frobenius representations in this formula are complex.
+
+Let \(\mathcal D=(p,V)\) be a polynomial-time verifier as in \cref{sec:verifier}. At input \(x\) of length \(n\), put \(m=p(n)\) and take
+\[
+ I=\B^{m+1}\text{ in lexicographic order},\quad o=0^{m+1},\qquad
+ g_x(t,w)=t\land V(x,w).
+\]
+The extra bit reserves an inactive label and preserves the number of witnesses. Consequently, for this choice of \(g_x\), \(r=2^m\|\Pi\psi_{V(x,\cdot)}\|^2\) with the original normalization. The two new verifiers have public inputs \(x,i\) and witness \(j\). Their checks use only \(g_x(i)\), \(g_x(j)\), equality and order on \(m+1\) bits. In particular, for each fixed \(x\) the uniform distributions of the two \emph{whole} witness tables over \(i\) agree. The statement about efficient evaluation here follows by direct inspection of the two checks. Lean takes the efficient original verifier as a parameter and proves the table and gate statements.
+
+\begin{theorem}[Decision wire]\label{th:wire}
+Suppose a Boolean circuit \(H_n\) with \(m+1\) outputs satisfies
+\[
+                 R_{H_n(x)}=S_o\quad\text{at every }x\in\B^n
+\]
+for the tables constructed from \(g_x\). Then its first output wire is the membership bit of \(L_{\mathcal D}\), and
+\[
+ \Gate(L_{\mathcal D,n})\le\Gate(H_n).
+\]
+For the unique matching permutation \(\sigma_x\), the uniform statement is
+\begin{equation}\label{eq:move-criterion}
+ \Ptime\ne\NP
+ \quad\Longleftrightarrow\quad
+ \exists\mathcal D\qquad\{x:\sigma_x(o)\ne o\}\notin\Ptime .
+\end{equation}
+\end{theorem}
+\begin{proof}
+The only possible value of \(H_n(x)\) is \(\sigma_x(o)\). If no witness is accepted, this is \(o\) with first bit zero. Otherwise it is the greatest accepted label, whose first bit is one by construction. Selecting an existing output wire uses no gates. The language in \eqref{eq:move-criterion} is exactly \(L_{\mathcal D}\). Apply the characterization by polynomial-time verifiers.
+\end{proof}
+
+In particular, the full change of basis is unnecessary for extracting the answer. One entry of one column suffices. Conversely, producing the entire column entails identifying the extremal witness on positive inputs. A lower bound on that additional task alone does not lower-bound the first bit. Establishing hardness of the bit for a single efficiently specified family remains the obligation in \eqref{eq:move-criterion}.
+
+\qedref{In \path{QGCT.Alignment} see \path{structural}, \path{label_count}, \path{exact_rank}, \path{decision_wire}, \path{matching_cost}, \path{price_cost}, \path{if_polynomial}, \path{uniform_goal} and \path{nonuniform_goal}.}

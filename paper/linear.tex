@@ -1,0 +1,84 @@
+\section{Exact tests and linear rank}\label{sec:linear}
+
+The projector argument was designed for measurements which need not commute. Two other obstructions admit entirely combinatorial proofs and have much smaller constants. We give the details because they impose different conditions on any attempt to realize a large price.
+
+\subsection{Positive coverage}
+
+For tests \(A_i\subseteq\F_n\) with nonnegative real weights \(w_i\), set
+\[
+              p(S)=\sum_i w_i\ind_{S\not\subseteq A_i}.
+\]
+Assume the family is finite. Suppose \(p(E_n)=0\) and the local gate inequalities hold with budget \(b\). Then
+\begin{equation}\label{eq:coverage}
+                      p(\{f\})\le(40+2816n)b.
+\end{equation}
+In particular this applies to exact intersection representations by arbitrary linear endomorphisms over a field. Those endomorphisms are commuting idempotents. On the image of \(P_{\F_n}\), split into kernels and images of the commuting coatom operators \(P_{\F_n\setminus\{f\}}\), one at a time. On each common summand the map \(P_{\F_n\setminus S}\) is the identity precisely when \(S\) lies in a fixed test. The dimensions of the summands are the weights. The complement of \(\im P_{\F_n}\) contributes nothing to the deficit.
+
+Here is a proof of \eqref{eq:coverage}. Ignore zero weights. Each remaining test contains all projections. Work first with one such \(A\), with all draws uniform and independent unless otherwise specified. Let \(+\) denote exclusive-or and multiplication denote conjunction. Put
+\[
+ \alpha=\Pr[g\in A],\quad d(t)=\Pr[g\in A,\ g+t\notin A],\quad
+ D=\E_{g,h}\ind_{g,h\in A}d(gh).
+\]
+Then \(d\) is subadditive and \(\E_t d(t)=\alpha(1-\alpha)\). Expanding \(tu\) as the sum of the four products in \(\{g,g+t\}\times\{h,h+u\}\) gives
+\begin{equation}\label{eq:product}
+       (\alpha-d(t))(\alpha-d(u))d(tu)\le4D .
+\end{equation}
+Indeed, require both translated pairs to lie in \(A\), apply subadditivity and drop the unused membership conditions on each term.
+
+For a uniform affine function \(a\) write \(\bar d=\E_a d(a)\). Every fixed affine shift has loss at most \(2\bar d\), by writing it as the sum of two marginally uniform affine shifts. If \(1/2\le\alpha\le3/4\), then \(D>1/512\) or \(\bar d>1/32\). Otherwise \eqref{eq:product} sends two shifts of loss at most \(1/8\) to a product of loss at most \(1/18\). Adding the constant one gives loss at most \(1/18+1/16<1/8\). This closes the class of small-loss shifts under NAND. It contains all projections and one, hence every function. But \(\alpha(1-\alpha)\ge3/16\), a contradiction.
+
+Write \(m=\Pr[a\notin A]\) and \(V(A)=\max(\ind_{\alpha\le3/4},32m)\). A failure of a test on an operation means that its operands belong to \(A\) and its result does not. Restrict \(A\) to functions ignoring the first bit, giving \(A'\). Let \(P\) be the failure probability for adding the first bit to a uniform affine function on the other bits, \(J\) the failure probability for multiplexing two uniform functions on the other bits, and \(T\) the failure probability for adding an independent affine shift to a uniform function on all bits. Then
+\[
+          V(A)\le V(A')+16P+16J+512D+32T.
+\]
+For the affine term, \(m\le m'+P/2\) by splitting off the first coefficient. For the indicator it suffices to treat a drop from \(\alpha'>3/4\). Below \(1/2\), \(J\ge(\alpha')^2-\alpha>1/16\). In the middle interval use the preceding alternative with \(\bar d\le m+T\).
+
+The weighted sum of failure probabilities of a fixed gate is at most \(b\). A composite of \(k\) gates costs at most \(kb\) by charging the first failing gate. Thus \(P,J,T\) each have weighted sum at most \(4b\), and \(D\) at most \(5b\). At arity zero the weighted sum of \(V\) is at most \(32b\). Induction gives \((32+2816n)b\). If \(\alpha>3/4\) and \(f\notin A\), both \(g,g+f\) belong to \(A\) with probability at least \(1/2\). Their sum is \(f\), so the final target test adds at most \(8b\), proving \eqref{eq:coverage}.
+
+\subsection{An Ingleton test with two wires}
+
+For a real polymatroid \(p\) use mutual information notation, for example
+\[
+       I_p(A;B\mid C)=p(A\mid C)+p(B\mid C)-p(A\cup B\mid C).
+\]
+Ingleton's inequality \cite{ingleton} bounds
+\[
+ \mathcal I_p(A,B,C,D)=I_p(A;B)-I_p(A;B\mid C)-I_p(A;B\mid D)-I_p(C;D)
+\]
+by zero for linear rank. Indeed, for subspaces \(A,B\) let \(J=A\cap B\). Each conditional term is at least \(\dim J-\dim(J\cap C)\), or its counterpart for \(D\). The dimension formula in \(J\) finishes the proof. Conditioning on any background corresponds to taking a quotient. Sums of finitely many finite-dimensional subspaces work even in an infinite-dimensional ambient space over a division ring.
+
+A simple entropy profile violates the inequality. For independent fair bits \(X,Y\), let \(A=X\wedge Y\), \(B=X\vee Y\), \(C=X\), \(D=Y\). Each conditional term vanishes since one output becomes constant once a specified input is fixed. The pair \(A,B\) is dependent. Thus \cref{cor:obstruction} gives a qualitative ceiling whenever all the conditioned union tests obey Ingleton. A quantitative version needs only the actual truth tables of two Boolean functions and their two gate outputs.
+
+\begin{theorem}\label{th:ingleton}
+Suppose \(p\) is a real nonnegative submodular price of budget \(b\), with free inputs. Suppose for every background \(Z\) the price \(p(\cdot\mid Z)\) has \(\mathcal I\le\tau\) on \((X\wedge Y,X\vee Y,X,Y)\) for every \(X,Y\in\F_n\), using singleton pools. Then
+\[
+         p(\{f\})\le(39\,258\,180 n+6)b+978\,120 n\tau.
+\]
+For \(n\ge142\), one price from \cref{th:main} exceeds \(2^{\lfloor n/4\rfloor}b\) on one such Ingleton expression. The same ten pools occurring in the expanded expression work against every linear rank, even after rescaling.
+\end{theorem}
+
+\begin{proof}[Proof of the quantitative bound]
+Let \(\rho(Z)=\E_f p(f\mid Z)\) for a uniform random truth table, and minimize \(p(Z)+7410\rho(Z)\). Work over this background. At each row of the truth table draw six independent fair bits \(x_1,\ldots,x_6\), independently between rows. Average the conditioned price of all functions of these columns over the draws. Denote the resulting rank on the \(64\)-row space by \(h\). Its value on any tuple depends only on the joint histogram, by simultaneous row permutation. It obeys the gate inequalities and the two-wire Ingleton tests by averaging. Put \(u=\rho(Z)\) and \(e=6u-h(\{x_1,\ldots,x_6\})\). Each next column is independent of the preceding columns, so minimality bounds the expected drop in its conditional gain by the cost of that prefix divided by \(7410\). Summing over prefix lengths one through five gives \(494e\le u\).
+
+Let \(v,w\) be singleton costs at biases \(1/4,1/8\), respectively. The following three bounds form the finite part of the argument:
+\begin{align}
+       4v &\le 3u+7e+39b+2\tau,\label{eq:ing1}\\
+       4w &\ge 2u-v-e-8b,\label{eq:ing2}\\
+      16v &\ge 11u+4w-31e-488b-8\tau.\label{eq:ing3}
+\end{align}
+We detail the experiment giving these bounds. Put \(T=x_5\). For \(Q\) a fair bit \(x_3\), the quarter \(x_1x_2\), or the eighth \(x_1x_2x_3\), set \(J(Q)=h(\{TQ,T(1-Q)\})\). The two parts recover \(T\) by one disjunction. The parts \(TQ,(1-T)Q\) have equal costs over \(T,1-T\), respectively, by symmetry, and together recover \(Q\). Transferring the conditions between \(T\) and \(1-T\) costs one gate. The information between \(Q\) and \(T\) is at most \(e+2b\), since \(Q\) costs at most two gates on the first four columns. Using the chain rule and submodularity gives
+\(2J(Q)\ge2u+h(\{Q\})-e-6b\).
+For fair \(Q\) the two parts of \(T\) are symmetric and the same splitting with the roles interchanged gives \(2J(Q)\le3u+e+11b\).
+
+For independent fair columns \(X,Y\), the information of \(XY\) with \(1-(X\vee Y)\) is at most \(3e+14b+\tau\). The same upper bound holds for the information of the AND and OR of independent quarters \(x_1x_2,x_3x_4\). To see this, take \(X,Y,Z'\) from the three disjoint pairs of columns, with the same bias. In the conditional term given \(X\), replace \(X\vee Y\) by \(X\vee Z'\). The joint histogram is unchanged, because when the AND depends on \(Y\) the OR is constant. The other conditional term follows by symmetry. The two resulting conditional informations cost at most \(e+5b\) each, by deriving the two gates from independent blocks given \(X\). The remaining input information is at most \(e+2b\). Ingleton and allowance for negation give the stated bound. In the fair case the histogram of the output pair equals that in \(J(x_3)\). This proves \eqref{eq:ing1}. For the quarter, splitting into biases \(1/8\) and \(3/8\) gives \(J(Q)\le v+2w+b\) by writing \(3/8\) as a disjoint union of a quarter and an eighth. This proves \eqref{eq:ing2}.
+
+For the last bound let \(L,H\) be the AND and OR of the two quarters. Splitting the eighth gives parts of biases \(1/16,7/16\), matching the two singleton biases of \(L,H\). The information bound gives \(J(x_1x_2x_3)\le h(\{L,H\})+3e+14b+\tau\). On the six of the sixteen four-bit labels where the two quarters differ, replace their ordered values by \(T,1-T\). Elsewhere give both outputs the common value. This fresh pair consists of two quarters, and recovers \(L,H\) in two gates.
+
+For each four-bit label \(a\) consider the mask \(T\ind_{(x_1,\ldots,x_4)=a}\). All sixteen recover \(T\) in fifteen gates. The sixteen translates of the six selected labels cover each label six times. Conditional on the four columns, the sum of the costs of these translated sets of masks is at least six times the cost of all masks, by summing marginal costs in a fixed order. Translation costs at most four negations on the conditioning columns. The six selected masks cost at most \(28b\) given the fresh pair and those columns. Also \(L,H\) cost at most \(4b\) on the four columns. Consequently the fresh pair costs at least \(3(u-e)/8-42b\) over \(L,H\). Thus \(8h(\{L,H\})\le16v-3(u-e)+352b\), yielding \eqref{eq:ing3}.
+
+Eliminating \(v,w\) gives \(u\le247e+2647b+66\tau\), hence \(u\le5294b+132\tau\). On introducing one more input bit the uniform mean is bounded by \(2u+4b\) by multiplexing, so the objective rises by at most \(7410(5298b+132\tau)\). At arity zero one may instead adjoin both constants for \(2b\). Finally write \(f=g+(g+f)\) with \(g\) uniform, for a cost at most \(2u+4b\) over the final background. This gives the asserted coefficients.
+
+For the violation, substitute the large singleton bound into the contrapositive. For \(n\ge142\), \(M\ge19\,000\,000n\,2^{\lfloor n/4\rfloor}\), by squaring and induction. The expanded Ingleton expression has five positive and five negative terms. Thus a violation of size \(V\) forces an error of at least \(V/10\) on one of those ten pools for every nonnegative multiple of an Ingleton rank.
+\end{proof}
+
+\qedref{\path{QGCT.Coverage.Legal.ceiling}, \path{QGCT.MeetLift.deficit_ceiling}, \path{QGCT.LinearRank.Symmetric.obstruction_slack}, \path{QGCT.LinearRank.Rank.LocalIngleton.linear_bound} and \path{QGCT.LinearRank.near_sqrt_distance}.}

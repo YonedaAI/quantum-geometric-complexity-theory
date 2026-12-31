@@ -1,0 +1,144 @@
+\section{Boundary response and normalization}\label{sec:response}
+
+The involution acts on a direct sum of energy sectors. Giving length
+\(m\ge1\) energy \(m^2\) has two effects. The increasing gaps separate
+the frequencies in a short time window. The same exponent, used as a
+repetition count, suppresses the error made in replacing a reading by
+a projection. Both effects are needed for the analytic alternative below.
+
+Write \(x_m,y_m\) for the ordered pair exchanged at length \(m\).
+For \(A\in\mathsf{EXP}\) call \(v\) faithful if it takes values in
+\([0,1]\), vanishes off \(A\), and is at least \(1-1/(|x|+1)\)
+on \(A\). This includes the calibrated readings for \(A=L(D)\).
+Define the probability of no detection, its signed contrast, the
+complex response and the positive intensity by
+\begin{align*}
+ d_v(x)&=(1-v(x))^{|x|^2},&
+ a_m&=d_v(y_m)-d_v(x_m),\\
+ F(z)&=\sum_{m\ge1}a_m z^{m^2},&
+ I(r)&=\sum_{m\ge1}|a_m|^2r^{2m^2}.
+\end{align*}
+Here \(|z|<1\) and \(0\le r<1\). These conventions index the Lean
+coefficient at \(m-1\). The two vectors
+\(
+ X(z)=\sum_{m\ge1}z^{m^2}e_{x_m}
+\)
+and
+\(
+ Y(z)=\sum_{m\ge1}z^{m^2}e_{y_m}
+\)
+in the original word space both have squared norm
+\(Z(|z|)=\sum_{m\ge1}|z|^{2m^2}\).
+For the commutator \(K=SD_{d_v}-D_{d_v}S\) one has
+\begin{equation}\label{eq:wave}
+ \langle X(w),K Y(z)\rangle=F(z\overline w),
+ \qquad \|K Y(z)\|^2=I(|z|).
+\end{equation}
+Indeed \(K e_{y_m}=a_m e_{x_m}\). Every argument of \(F\) in the
+open disk is a product \(z\overline w\) of this form.
+
+\begin{theorem}[Response alternative]\label{th:response}
+For every detector of \cref{th:sector}, every \(A\in\mathsf{EXP}\)
+and every faithful \(v\), precisely one of the following holds.
+\begin{enumerate}
+\item \(A\in\Ptime/O(1)\). The series defining \(F\) is entire and
+\(I(r)\to\sum_m|a_m|^2<\infty\) as \(r\uparrow1\).
+\item \(A\notin\Ptime/O(1)\). Then \(I(r)\to\infty\), and for any
+\(\eps>0\) and any \(B\), all sufficiently large radii \(r<1\)
+have the following property. For every \(|\zeta|=1\) there is a
+\(z\) with \(|z|=r,\ |z-\zeta|<\eps,\ |F(z)|>B\).
+\end{enumerate}
+In particular, for the padded verifier of \cref{th:conserved},
+\(\Ptime=\NP\) is equivalent to the existence of a finite limit of
+\(F\) at even one point of the unit circle relative to the open disk.
+The divergence of \(I\) is equivalent to \(\Ptime\ne\NP\).
+\end{theorem}
+
+\begin{proof}
+An agreeing pair has \(|a_m|\le(m+1)^{-m^2}\). For a disagreeing
+pair \(|a_m|\ge1-(m+1)^{-m^2}\ge1/2\). By \cref{th:sector} the
+first case has only finitely many disagreements. The root estimate
+then gives locally uniform convergence everywhere. In the second
+case infinitely many disagreements force \(\sum|a_m|^2=\infty\).
+The conclusions for \(I\) follow by comparison with finite partial
+sums from below and the full undamped series from above.
+
+For the angular assertion we use a finite estimate of the type
+studied in nonharmonic Fourier analysis~\cite{ingham}. The natural
+boundary alone would also follow from Fabry's gap theorem~\cite{fabry}.
+Let \(J\subset\N_{>0}\) be finite, \(|b_m|\le1\), and \(h>0\).
+Then
+\begin{equation}\label{eq:window}
+ \left|\int_0^h\!\!\int_0^h
+   \left|\sum_{m\in J} b_m e^{i m^2(t+u)}\right|^2 dt\,du
+        - h^2\sum_{m\in J}|b_m|^2\right|\le 8 .
+\end{equation}
+The diagonal cancels. Each off-diagonal term with \(m<j\) is bounded by
+\(4/(j^2-m^2)^2\le 1/(m^2(j-m)^2)\), since the single integral
+of the exponential at nonzero frequency \(\omega\) has modulus
+at most \(2/|\omega|\). Use \(1/m^2\le 2/(m(m+1))\), sum the
+telescoping series twice, then double for the other triangle.
+
+For a fixed radius \(r<1\), the partial sums converge uniformly on its
+circle. If \(|F|\le B\) throughout the arc \(r\zeta e^{it}\) for
+\(0\le t\le2h\), applying \eqref{eq:window} and passing to the limit gives
+\[
+ h^2\sum_{m\in J}|a_m|^2 r^{2m^2}\le B^2 h^2+8
+\]
+for every finite \(J\). Choose \(h>0\) small enough that the whole
+arc lies in the \(\eps\)-ball of \(\zeta\) for \(r\) close to one.
+A single finite \(J\) violates this bound at \(r=1\) and hence
+throughout a left neighborhood of one, independently of \(\zeta\).
+Finally use the advice removal in \cref{th:conserved}.
+\end{proof}
+
+\qedref{\code{Response.power}, \code{arc\_mass}, \code{surges},
+\code{alternative}, \code{matrix\_element}, \code{weighted},
+\code{boundary\_iff}, \code{positive\_transfer}.}
+
+\subsection{What is lost on unit inputs}
+
+Equation~\eqref{eq:wave} uses unnormalized vectors. With
+\(r=e^{-\beta/2}\), the normalized input assigns probability
+\(e^{-\beta m^2}/Z(r)\) to the \(m\)-th sector. There is a sharp
+distinction between the growth of the unnormalized signal and
+what a unit input with these populations can detect.
+
+\begin{theorem}[A detector invisible after normalization]\label{th:fades}
+The detector in \cref{th:sector} can be chosen so that for
+\emph{every} \(A\in\mathsf{EXP}\) and faithful \(v\),
+\[
+ \sum_{m\ge1}|a_m|/m<\infty,\qquad
+ \sup_{|z|=r}\left\|K\frac{Y(z)}{\|Y(z)\|}\right\|^2
+   = \frac{I(r)}{Z(r)} \longrightarrow 0 .
+\]
+In particular the transition amplitude to any unit output tends
+uniformly to zero. This includes the explicit diagonal language in
+\(\mathsf E\) of \cref{th:sector}, for which \(I(r)\to\infty\) and
+the angular peaks of \cref{th:response} occur unconditionally.
+\end{theorem}
+
+\begin{proof}
+For any computable \(g\), postpone serving request \(j\) until stage
+\(n\ge g(j)\) in the proof of \cref{th:sector}. Infinite availability
+survives this change. At idle stages preserve the first \(n\) predicates
+in a presentation of \(\mathsf{EXP}\). The same pigeonhole argument
+applies. Every fixed predicate in \(\Ptime\) is in this presentation
+and is eventually respected at idle stages. On active stages the
+original priority argument applies.
+
+Take \(g(j)=(j+1)^2\). At all but finitely many idle stages
+\(m=n+1\) the two words agree on \(A\), contributing at most
+\(1/(m(m+1))\) to the weighted sum. Every active stage contributes
+at most \(1/(j+1)^2\) and each \(j\) occurs at most once.
+For a family of decreasing probability profiles \(p_m\) with
+\(p_m\to0\) at each fixed \(m\), one has \(p_m\le1/m\). Dominated
+convergence gives \(\sum|a_m|^2p_m\to0\), and even
+\(\sum a_m u_m\to0\) for arbitrary phases with \(|u_m|=p_m\).
+The displayed thermal probabilities have these properties since
+\(Z(r)\to\infty\). Apply \eqref{eq:wave} and Cauchy--Schwarz.
+\end{proof}
+
+\qedref{\code{Uniform.Level.sparse\_detector}, \code{Response.harmonic},
+\code{Harmonic.diffuse}, \code{Harmonic.normalized}, \code{relative\_power},
+\code{fades\_all}, \code{fades\_cycle}.}

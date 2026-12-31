@@ -1,0 +1,307 @@
+\section{Transport of price gaps under changes of output}\label{sec:boolean}
+
+Recall the seven-bit function \(h\) of \cref{sec:direct}. A gap
+on a pool of outputs would be especially useful if it persisted
+on a single bit. There are two issues. A circuit for a disjunction
+can share gates across its disjuncts. Also a restriction that
+recovers an old function up to sign may have to pay for a NOT.
+We first give a version of the direct sum that accounts for those
+inversions, then apply it to simultaneous readout.
+
+Write \(C,P,B_N\) as in \cref{sec:batch}, abbreviating singleton
+arguments. Put \(\Delta=C-P\) and \(\Delta_N=NC-B_N\).
+For a nonconstant function \(g\) let \(\mathcal R(g)\) be the set
+of exact triples of program length, number of binary gates and
+number of NOT gates. Unused lines are allowed. Let
+\[
+       g_m(y,x)=g(y)\vee\bigvee_{i=1}^m h(x_i)
+\]
+with all \(m\) blocks disjoint and independent of \(y\).
+
+\begin{theorem}[Sparse direct sum]\label{th:OR}
+Write \(D_m\) for the rows where at most one of the \(m+1\) terms
+is true. Then
+\[
+ \bigcup_{F|_{D_m}=g_m|_{D_m}}\mathcal R(F)
+       =\mathcal R(g_m)=\mathcal R(g)+(11m,11m,0),\qquad
+ \frac{|D_m|}{|\mathrm{domain}(g_m)|}\le(4m+1)(13/64)^m .
+\]
+In particular, \(C(g_m)=C(g)+11m\), and
+\[
+ \Delta(g_m)\ge\Delta(g)+m/2,\qquad
+ \Delta_N(g_m)\ge\Delta_N(g)+m\lfloor N/2\rfloor.
+\]
+\end{theorem}
+
+\begin{proof}[Proof and formal reduction]
+The upper construction uses ten binary gates for each block and
+one to join it. The lower construction treats the old table as a
+pair of nonempty disjoint prescribed classes. To remove one block,
+take as old negative rows all rows whose whole section is \(h\).
+For each negative block pattern the section has some positive old
+row. The single-block extraction in the formal proof selects one
+such block pattern and recovers a separator. It vanishes on the
+old negative class and accepts every positive row in the selected
+section. In particular all prescribed old positives survive. This
+is why no condition is needed at a double positive.
+
+Here are the two extra points in adapting the restriction argument
+of \cref{sec:direct}. If an old coordinate is fixed on the entire
+negative class, it must have been read. Otherwise flipping it on a
+negative row would preserve that whole section. This accounts for
+input occurrences in the bound on deleted gates. Next record the
+classes modulo sign in which the original program actually uses
+a NOT. Only in those classes can the two signs occupy a common
+vertex in the accounting argument. Each such vertex can spend
+one inversion, and each primary has its original orientation
+available for free. If opposite signals become constant on one
+side of a restriction and share a vertex, the unused inversion
+there pays for the possible final sign. The carrier and separation
+argument then recovers \emph{one} program with length and binary
+count reduced by at least eleven and inversion count no larger.
+The simultaneous inequalities, including the case where both
+signs were produced independently by binary gates, are formalized
+in the extraction lemma cited below. Iterate over the blocks.
+After removing constant lines for a nonconstant target, unused
+lines of the three gate types restore any required slack. This
+gives the equality of the literal spectra.
+
+There are 26 negative rows and 102 positive rows for \(h\). Even
+ignoring the old bit, the allowed fraction is at most
+\((26/128)^m(1+102m/26)\). For the price and batch statements,
+use the two-copy saving of \cref{sec:direct} on each independent
+block, pairing off copies and treating an odd copy separately.
+The extra expense is at most \(11mN-m\lfloor N/2\rfloor\).
+Use \cref{th:amortized} for the price statement.
+\end{proof}
+
+\paragraph{Replacing several outputs at once.}
+Let \(g_1,\ldots,g_\ell\) be nonconstant, possibly repeated or
+sharing old inputs and gates. Put \(U=\{g_i\}\). For each \(i\)
+adjoin a new \(x_i\) and \(m_i\) private blocks and request the
+two signals
+\[
+           x_i\vee g_i,\qquad
+           (x_i\wedge g_i)\vee\bigvee_{j=1}^{m_i}h(x_{ij}).
+\]
+Denote the new pool by \(V\), set \(M=\sum_i m_i\) and
+\(d=2\ell+11M\). All \(2\ell\) new signals are distinct, and no old
+function pulled back along the projection is among them. Nevertheless
+\[
+ C(V)=C(U)+d,\qquad
+ \Delta(V)\ge\Delta(U)+M/2,\qquad
+ \Delta_N(V)\ge\Delta_N(U)+M\lfloor N/2\rfloor .
+\]
+The point of the first signal is to preserve the information
+needed while removing the new blocks. The strengthened separator
+lemma retains auxiliary outputs on the old zero class. After the
+blocks are removed the two comparison gates can be charged on
+restricting their fresh coordinate. Repeating this argument with
+the other columns as auxiliary outputs prevents separate charges
+for a shared old computation. Any extra pool of old signals can
+be kept unchanged on both sides. For \(M=0\) the increment is
+exact also for the price and the corresponding batch and reserve
+costs, in units of \(2\ell\) per copy.
+
+\qedref{Under \path{QGCT.Gap.PairTests.Isolation}, see
+\path{ExactOr.extract}, \path{chain_spectrum}, \path{exact_spectrum_transfer},
+\path{Promise.spectrum}, \path{Promise.sparse_transfer} and, in
+\path{Guard.Pack}, \path{complete}, \path{resources}, \path{shift},
+\path{gap} and \path{savings}.}
+
+\subsection{One bit carrying a simultaneous gap}
+
+\begin{theorem}[Scalar readout]\label{th:read}
+Let \(S\) be any pool on \(n\) inputs and put \(C_0=C(S)\).
+There is a Boolean function \(F\) of at most \(23n+1+43C_0\)
+variables with
+\[
+ C_0\le C(F)\le67C_0+34n,\qquad
+ \Delta(F)\ge\Delta(S),\qquad
+ \Delta_N(F)\ge\Delta_N(S)\quad(N\ge0).
+\]
+Every member of \(S\) is a section, with the same \(n\) positions
+for the old inputs. When \(S\cap E_n=\varnothing\), the upper
+bounds on arity and gates improve to \(n+1+43C_0\) and \(67C_0\).
+\end{theorem}
+\begin{proof}
+Enumerate the nonconstant members as \(g_1,\ldots,g_\ell\). Use
+an extra bit \(y\) and private bits \(z_i\) to form
+\[
+    R=y\vee\bigvee_i(z_i\wedge g_i),\qquad
+    D=C_0+2\ell-C(R).
+\]
+The ordinary construction gives \(D\ge0\), and the \(\ell+1\)
+essential new bits give \(C(R)\ge\ell\). Thus \(D\le C_0+\ell\).
+Set \(F=R_{3D}\) as in \cref{th:OR}. Turning off the new blocks
+and choosing the enable bits gives each old column, including
+either constant. We obtain
+\[
+   C(F)=C_0+2\ell+32D,\qquad
+   P(F)\le P(S)+2\ell+63D/2 .
+\]
+The second inequality follows by computing the enabled columns
+after \(S\) and applying the two-copy saving to the added blocks.
+In particular \(\Delta(F)\ge\Delta(S)+D/2\). At batch \(N\)
+the gain is at least \(D(3\lfloor N/2\rfloor-N)\), nonnegative
+for \(N\ge2\). The other two batch sizes give equality of the
+zero savings. Finally \(\ell\le n+C_0\), since each distinct
+non-input column needs its own gate. Without projections use
+\(\ell\le C_0\). Substitute in \(n+1+\ell+21D\) for the arity
+and in the gate formula.
+\end{proof}
+
+The parameter \(D\) uses the actual cost of \(R\). This is an
+existence theorem for additive gaps. Padding can increase the
+denominator of a ratio. To see where the readout problem arises,
+evaluate each intermediate wire at the all-zero new address and
+at each address with one marked bit. A wire sees label \(i\) if
+its old table changes on marking \(i\). Charge a pool for each
+distinct nonconstant marked table, for each label seen with a
+nonconstant table there, and for each label seen together with a
+smaller label by one wire. Place \(y\) first. Write \(V\) for the
+sum of these counts. If a gate costs the larger of one and the
+increase of \(V\), the exact batch cost of \(R\) becomes
+\(B_N(\{g_1,\ldots,g_\ell\})+2N\ell\). In the ordinary model one
+gate can serve many labels. The formal argument tracks the first
+variation and the first meeting of labels, so it exposes precisely
+which use of the extra price is needed.
+
+\qedref{Under \path{QGCT.Gap.Tuple}, see \path{Indicator.sections},
+\path{Indicator.cost}, \path{Indicator.gap}, \path{Indicator.saves},
+\path{Indicator.arbitrary}, \path{Indicator.paid_only},
+\path{Probe.optimal}, \path{Probe.tradeoff} and
+\path{Bundle.Single.sharp}.}
+
+\subsection{An output changed on a thin set}
+
+A fresh XOR is a useful test of how much the price of a sign matters.
+Let \(x\) be fresh, \(g\) nonconstant and
+\(K=\min(C(g),C(\neg g))\). Then
+\[
+  \min(K+4,b(g)+5)\le C(x\mathbin{\mathrm{XOR}}g)\le K+4,
+\]
+where \(b\) denotes binary cost with free signs. Both output
+orientations cost exactly \(K+4\) if \(K\le b(g)+1\).
+More generally one can keep an arbitrary auxiliary pool \(U\) of
+old signals. With \(K=\min(C(U\cup\{g\}),C(U\cup\{\neg g\}))\),
+the new joint cost is between \(K+3\) and \(K+4\), and is \(K+4\)
+whenever the two old costs differ. The upper bound uses either
+orientation in a four-gate implementation. For the last assertion
+the restriction to each value of \(x\) recovers one of the two
+signs. The signed restriction count shows that either both restrictions
+lose three binary gates or one loses at least four. A cost of \(K+3\)
+therefore forces a tie. The singleton refinement rules out the tie
+saving with at most one inversion above the binary optimum.
+
+For comparison, ordinary parity on \(n>0\) bits costs \(4(n-1)\),
+a classical value due to Redkin \cite{wegener}. For a partition
+of the \(n\) inputs into \(\ell>0\) nonempty blocks, simultaneously
+computing their parities costs \(4(n-\ell)\). With binary cost
+\(\alpha\), NOT cost \(\beta\), constants free and
+\(0\le\beta\le\alpha\), the optimum is
+\((3\alpha+\beta)(n-\ell)\). This gives a useful dichotomy for
+submodular prices. Either \(P(\mathrm{parity}_{k+1})=4k\) for every
+\(k\), or some positive \(k,N\) give
+\[
+       P(\mathrm{parity}_{m+1})\le(4-1/(2kN))m
+                     \qquad(m\ge k).
+\]
+Indeed any failure of exactness gives a finite batch saving by
+\cref{th:amortized}. Use that batch construction on disjoint groups
+of \(k\) new inputs, each group taking the previous partial parity
+as an additional input. The number of groups is
+\(\lfloor m/k\rfloor\ge m/(2k)\). The dichotomy leaves open which
+case occurs.
+
+\begin{proposition}[Local perturbations]\label{prop:localgap}
+Let \(g\) be balanced on each fiber obtained by fixing at most \(d\)
+of its \(n\) coordinates. Extend it trivially to \(E\) by adding
+an \(r\)-bit address, \(r\ge1\), and \(m\) seven-bit blocks. For
+each address \(a\) complement the output precisely when the address
+is \(a\) and all the blocks are negative. Call this \(F_a\). Then
+\begin{align*}
+ |\{E\ne F_a\}|&=2^n26^m,\\
+ r+11m-1&\le C(F_a)-C(E)\le r+11m+4,\\
+ r+7m&\le P(F_a)-P(E)\le r+21m/2+4,\\
+ \Delta(F_a)&\ge\Delta(E)+m/2-5 .
+\end{align*}
+The two tables admit a row permutation matching their outputs while
+fixing all new coordinates and any specified \(d\) old ones. The
+permutation may depend on the specification.
+\end{proposition}
+\begin{proof}[Proof outline]
+The mismatch predicate for the address, disjoined with the seven-bit
+blocks, vanishes exactly on the chosen region. The change is its XOR
+with \(\neg g\). The restriction argument for partial XOR combined
+with the sparse direct sum gives the cost bounds. The price lower
+bound uses the additional essential coordinates in the restriction
+construction, and the upper bound uses the two-copy savings.
+Subtract for the last line. For the permutation, pair the two equal
+output classes within each old fiber. Swap each pair exactly on
+the chosen region. This also proves the cardinality formula since
+each negative block has 26 choices.
+\end{proof}
+
+Suppose an adaptive observer can ask for individual table entries and
+can also use any readout unchanged by such permutations on each
+slice of at most \(d\) named coordinates. On the reference run each
+queried row can meet the altered region of at most one \(a\).
+Induction on the adaptive transcript gives identical answers for
+every unvisited region. Thus fewer than \(2^r\) distinct rows miss
+some perturbation. For a random observer couple the coins on the
+two inputs. If its outputs differ with probability at least \(\delta\)
+for each \(a\), summing these probabilities gives at least
+\(2^r\delta\) expected distinct queries on \(E\).
+
+\qedref{In \path{QGCT.Gap.Slices.Full} see \path{parity_exact},
+\path{direct_sum}, \path{weighted_direct_sum} and \path{dichotomy}.
+In \path{QGCT.Gap.PairTests.Isolation.Guard} see
+\path{Toggle.exact_unequal}, \path{Toggle.both_signs},
+\path{Scatter.near_cost}, \path{Scatter.near_price},
+\path{Scatter.lifted_slice}, \path{Scatter.local_gap} and
+\path{Scatter.local_randomized}.}
+
+\subsection{A lower bound that survives redistribution}
+
+Consider the directed spanning-cycle predicate on \(m\) vertices.
+For every \(r<11/8\), eventually in \(m\) a positive coverage price
+certifies at least \(rm^2\) binary gates even with free inversions
+and constants. One may realize this price as the dimension of a
+sum of coordinate subspaces over any division ring, up to a common
+normalization. Moreover, simultaneously for all batch sizes \(N\)
+and all multisets of auxiliary pools returned unchanged, a run
+producing \(N\) copies requires at least
+\[
+             \bigl(Nr+(N\bmod2)/8\bigr)m^2
+\]
+binary gates. The odd term improves the bound on the certificate.
+It does not assert a difference between optimal circuits of different
+batch sizes.
+
+The restriction argument partitions the vertices into blocks,
+reserves one vertex per block and keeps the internal arcs free.
+Expose successive rows against unprotected vertices in other
+blocks, with a cap on positive answers in each block. A completion
+through the tested arc is arranged by reinserting old rows with
+successors of their own color. The successors may themselves be
+old rows. Without the tested arc, one more head than the number
+of old rows would have to receive its predecessor from an old row.
+This proves essentiality in the restriction. For a block of \(n\)
+tests with \(t\) allowed positives, the additional integral charge
+above \(Nn\) obeys
+\[
+ A_N(n+1,t+1)=
+ \left\lceil\frac{A_N(n,t+1)+A_N(n,t)+N}{2}\right\rceil,
+ \qquad A_N(0,t)=A_N(n,0)=0 .
+\]
+The two-sided branch uses the average of the two child bounds
+and three half gates per copy. A forced branch pays one per copy.
+The identity \(A_{2s+1}=A_{2s}+\min(n,t)\) follows by the integer
+recursion with the even-batch estimates. Summing over rows gives
+the stated asymptotic bound. The next section gives a larger
+coefficient in the ordinary one-output model.
+
+\qedref{\path{QGCT.Gap.Slices.Cut.Rows.eventually_credit},
+\path{Rows.rank}, \path{Rows.ratio}, \path{Rows.parity_restored},
+\path{Rows.fixed_reserve} and \path{QGCT.Gap.Slices.Cut.Cover.boost_odd}.}

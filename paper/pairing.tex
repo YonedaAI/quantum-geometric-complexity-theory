@@ -1,0 +1,231 @@
+\section{Multiplicity of a verifier character}\label{sec:pairing}
+
+A trace can count a chosen constituent when paired with a dual
+character. In the proof of multiplicity one in \cite{gln}, this step
+uses the pole order of a Rankin--Selberg product. In the finite
+case below we compute the multiplicity directly by character
+orthogonality. We then ask how many traces determine it. The answer
+depends on whether the last operation must be linear.
+
+\subsection{Removing the empty row}
+
+Use the ordered labels in \cref{sec:alignment}. Write
+\(W=I\setminus\{o\}\), \(N=|W|\), \(A=\{i:g(i)=1\}\subseteq W\),
+and \(R_i=\{j:\operatorname{reference}(o,g,i,j)=1\}\).
+Let the group of subsets of \(I\) act by characters
+\(\chi_U(S)=(-1)^{|U\cap S|}\), with symmetric difference as the
+group law. Consider the following character of a direct sum twisted
+by the dual of the original verifier character:
+\[
+ T(A,S)=\overline{\chi_A(S)}\sum_{i\in W}\chi_{R_i}(S).
+\]
+The dual equals the original character. The omission of \(o\) matters.
+
+\begin{theorem}[Multiplicity and a single test]\label{th:multiplicity}
+The trivial multiplicity is exactly the decision bit:
+\begin{equation}\label{eq:pair-average}
+ 2^{-N}\sum_{S\subseteq W} T(A,S)=\ind[A\ne\varnothing].
+\end{equation}
+A single test also suffices:
+\[
+             A\ne\varnothing\quad\Longleftrightarrow\quad T(A,W)>-N.
+\]
+Among sets \(S\subseteq W\), only \(W\) gives this threshold test for
+every \(A\).
+\end{theorem}
+
+\begin{proof}
+By orthogonality each summand indexed by \(i\) contributes one to the
+mean precisely if \(A=R_i\). Among all rows there is exactly one
+match. The empty set matches the deleted row. Every nonempty set
+matches its greatest element. Averaging over all subsets of \(I\)
+gives the same mean since adding \(o\) to a probe changes no sign.
+
+Let \(r_S\) count the indices \(i\in W\) with
+\(\chi_A(S)=\chi_{R_i}(S)\). Thus \(T(A,S)=2r_S-N\). An exact match
+survives every probe. When \(A=\varnothing\), the nonempty reference
+rows are singletons, so \(r_S=N-|S\cap W|\).
+\end{proof}
+
+For a finite field of order \(q\), send the generator of the quadratic
+constant extension to the diagonal matrix of the paired signs. Its
+affine Euler product from \cref{eq:affine} is
+\[
+ L_{A,S}(z)=\frac{1}{(1-qz)^{r_S}(1+qz)^{N-r_S}},
+ \qquad [z]L_{A,S}=q\,T(A,S).
+\]
+In particular the pole at \(1/q\) for \(S=W\) exists exactly on
+positive instances. This pole can have order greater than one.
+The zero-or-one multiplicity in \cref{eq:pair-average} uses the
+whole group. A single involution has only two eigenvalues.
+Even the specification of the probe \(W\) need not provide a cheap
+way to evaluate its trace.
+
+\qedref{\path{QGCT.Pairing.card_matched}, \path{average}, \path{survives_all}, \path{trace_count}, \path{universal}, \path{global}, \path{factorization}, \path{coefficient}, \path{threshold}, \path{detected_eq}.}
+
+\subsection{Sharp costs for one order and two orders}
+
+For a listing \(L\) of \(A\) without repetitions, write \(T(L,S)\)
+for the trace with that ordering of the active labels. Only the
+relative order on \(A\) matters. For \(i\in A\) the support of
+the paired character is the set of elements strictly after \(i\).
+For \(i\in W\setminus A\) it is \(A\cup\{i\}\). Write \(D_i(L)\)
+for the former set. Thus
+\begin{equation}\label{eq:tail}
+  T(L,S)=\sum_{i\in A}\chi_{D_i(L)}(S)
+           +\sum_{j\in W\setminus A}\chi_{A\cup\{j\}}(S).
+\end{equation}
+An affine formula consists of complex numbers \(b,c_S\), fixed
+independently of the input, satisfying
+\[
+       b+\sum_{S\subseteq W}c_ST(L,S)=\ind[A\ne\varnothing].
+\]
+Its cost is the number of nonzero \(c_S\). A linear formula has
+\(b=0\). Combining repeated probes cannot increase the cost.
+
+\begin{theorem}[One order and two orders]\label{th:two-orders}
+Let \(N\ge1\). For one fixed total order with least element \(a\), an
+affine formula needs exactly \(2^{N-1}\) probes at optimum. A linear
+formula needs exactly \(2^{N-1}+1\). Every coefficient for \(S\ni a\)
+equals \(2^{-N}\) in either model.
+
+If one linear formula works for two orders with different first
+elements, it has \(c_S=2^{-N}\) for every \(S\). It suffices that the
+second order give the correct change in the answer when its first
+element is added to any set omitting it.
+\end{theorem}
+
+\begin{proof}
+For a set \(U\subseteq W\) put
+\[
+ m(U)=\sum_{S\subseteq W}c_S\chi_U(S)-\ind[U=\varnothing].
+\]
+By \cref{eq:tail} the trace error without \(b\) is the sum \(E_W(L)\)
+of the values of \(m\) on the proper suffixes and the immediate
+supersets of \(A\). For \(a\notin A\), subtract the equation for
+\(L\) from the one for \(a::L\), the listing with \(a\) prepended.
+Writing \(\Delta_a m(A)=m(A\cup\{a\})-m(A)\) gives
+\[
+ \Delta_a m(A)=
+   \sum_{j\in W\setminus(A\cup\{a\})}\Delta_a m(A\cup\{j\}).
+\]
+Descending induction on \(|A|\) gives \(\Delta_a m=0\).
+In Fourier inversion the contributions from \(U\) and
+\(U\cup\{a\}\) cancel for every \(S\ni a\). This forces the stated
+coefficients. The same proof works if for each \(A\) only one
+pair \(L,a::L\) is tested.
+
+Take exactly these forced coefficients and set the rest to zero.
+The resulting moment on \(U\) is
+\(\tfrac12(\ind[U=\varnothing]-\ind[U=\{a\}])\).
+The empty suffix occurs once when \(A\ne\varnothing\). The singleton
+\(\{a\}\) cannot be a proper suffix since \(a\) comes first.
+It occurs as an immediate superset precisely when \(A=\varnothing\).
+Consequently the offset \(1/2\) suffices. Without it, the empty
+input requires at least one further term. Since
+\(T(L,\varnothing)=N\), coefficient \(1/(2N)\) on the empty probe
+attains equality.
+
+For two different first elements we obtain two periods of \(m\).
+Here a period means that inserting or deleting that label leaves the
+value unchanged. Restrict to lists omitting both labels in the first
+order. Each omitted label contributes \(m(A)\) to the sum over
+immediate supersets. More generally, after deleting \(p\) periods
+the equations on the remaining set \(V\) are
+\[
+                  E_V(L)+p\,m(A)=0.
+\]
+If \(i\) is the least remaining label, subtraction now gives
+\[
+ (p-1)\Delta_i m(A)+
+       \sum_{j\in V\setminus(A\cup\{i\})}\Delta_i m(A\cup\{j\})=0 .
+\]
+Since \(p\ge2\), descending induction makes \(i\) another period.
+Delete it and repeat. The final equation is \(N m(\varnothing)=0\).
+All moments vanish and Fourier inversion finishes the proof.
+\end{proof}
+
+With \(m\) witness bits, \(N=2^m\). The count \(2^{2^m}\) for the
+two-order problem concerns exact linear formulas. The threshold
+in \cref{th:multiplicity} explains why even a single nonlinear
+operation can change the conclusion.
+
+\qedref{See \path{QGCT.Quadrature.realization}, \path{optimal}, \path{on_bits}, \path{translation}, \path{increment_forces}, \path{Equations.period}, \path{Equations.rigid}, \path{two_first}, \path{half_exact}, \path{half_size}, \path{linear_lower}, \path{sharp}.}
+
+\subsection{A small verifier with exponential reconstruction cost}
+
+The size of the input in \cref{th:two-orders} deserves attention. An
+arbitrary table on \(2^m\) labels already takes \(2^m\) bits to specify.
+The next family has a short description and an easy decision circuit.
+
+\begin{theorem}[An explicit control]\label{th:trace-control}
+For two \(m\)-by-\(m\) binary arrays \(x,y\) there is a verifier using
+\(2m\) witness bits and at most \(m(14m+9)+1\) Boolean gates. There
+are at most \(2m\) accepting labels. Membership is \(x\ne y\), of gate
+cost at most \(5m^2+1\). Every exact affine formula for this bit from
+\(t\) paired traces of the family, with probes fixed independently of
+the arrays, satisfies
+\begin{equation}\label{eq:short-list-cost}
+      2^{m^2}\le 1+4m\,2^m t.
+\end{equation}
+The same bound holds for first coefficients of the affine Euler
+products, even with a different field size for each probe. In
+particular \(t>2^{m^2-2m}\) for \(m\ge5\).
+\end{theorem}
+
+\begin{proof}
+Use \(W=[m]\times\B^m\), together with the reserved label \(o\).
+Write \(X\) and \(Y\) for the graphs of the row maps of \(x,y\).
+The accepting set is \(A=X\mathbin{\triangle}Y\). A proposed label
+\((i,z)\) is accepted if exactly one of \(x_i,y_i\) equals \(z\).
+Encode \(i\) by an \(m\)-bit word with a single one. The verifier
+takes the disjunction over \(i\) of the index check and this test.
+An invalid index always fails. Comparing the index to a fixed
+word takes at most \(2m+1\) gates. Each row equality takes at most
+\(6m+1\), and exclusive or costs four. Conjoining the two tests and
+accumulating the disjunction gives the stated verifier size. The
+decision circuit directly disjoins the \(m^2\) coordinate differences.
+
+Following the communication rank method \cite{buhrman}, for functions of \(x,y\) use matrix rank over \(\C\), so rank one
+terms are products of separate functions of \(x\) and \(y\). For each
+fixed \(S\), \(\chi_A(S)=\chi_X(S)\chi_Y(S)\) has rank at most one.
+Put \(\eta_i=(-1)^{\ind[i\in A]}\), also a product. In the fixed order
+write \(S_{>i}=\{j\in S:j>i\}\). Term \(i\) of the trace equals
+\[
+ \frac{1-\eta_i}{2}\,\chi_A(S_{>i})+
+ \frac{1+\eta_i}{2}\,(-1)^{\ind[i\in S]}\chi_A(S).
+\]
+The first summand applies to active labels, the second to inactive
+ones. Expanding gives four separate products. Each probe therefore
+has rank at most \(4|W|\). Subtracting the proposed reconstruction
+from the all-ones matrix gives the identity matrix indexed by the
+\(2^{m^2}\) arrays. Taking ranks proves \cref{eq:short-list-cost}.
+The first Euler coefficient merely rescales each probe. For \(m\ge5\),
+use \(4m+2\le 2^m\).
+\end{proof}
+
+For \(m=20\), the bound is \(t>2^{373}\) on an \(800\)-bit input.
+The verifier and decision bounds are \(5{,}781\) and \(2{,}001\) gates.
+More generally, using arbitrary \(r\)-subsets \(X,Y\) in the same rank
+argument shows \(\binom{N}{r}\le 1+4Nt\) when the formula works on
+all \(A\) of size at most \(2r\).
+
+The obstruction applies to every gate price in \cref{prop:duality}.
+Let \(t_m\) denote the minimum number of first Euler coefficients
+in an exact affine formula. It is finite by \cref{eq:pair-average}
+and the coefficient formula at \(q=2\). For a price family \(p\)
+in gate units, let \(s_m(p)\) be the sum of input length, witness
+length, minimum gate cost of this checker and the price of its decision
+bit. Given any polynomially bounded \(F:\N\to\N\), we have
+\[
+          F(s_m(p)) < t_m
+     \qquad\text{for all sufficiently large \(m\), simultaneously for all \(p\)}.
+\]
+Indeed \(s_m(p)\le 2m^2+2m+m(14m+9)+1+5m^2+1\).
+A monotone polynomial majorant evaluated at this upper bound grows
+more slowly than \(2^{m^2-2m}\). The threshold of
+\cref{th:multiplicity} is compatible with this result. It changes
+the permitted last operation and charges nothing for forming the
+product.
+
+\qedref{In \path{QGCT.TraceRank} see \path{trace_width}, \path{sparse}, \path{test_point}, \path{separation}, \path{check_valid}, \path{check_language}, \path{checker_cost}, \path{separation_euler}, \path{twenty}, \path{exists_rule}, \path{not_polynomial}, \path{uniform_barrier}.}

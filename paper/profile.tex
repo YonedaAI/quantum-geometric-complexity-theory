@@ -1,0 +1,256 @@
+\section{Which errors need a large quantum register?}\label{sec:thermal}
+
+Imagine an encoder that sees the set of variables in a formula
+the circuit gets wrong. Only after the encoder sends its message
+does the receiver learn which parity of the set to report. The
+message can have a classical part, and that part can determine
+the size of a quantum register. How much space does this take if
+we first discard sets with unusual name lengths?
+
+We answer this question in two steps. A weighted count identifies
+a length distribution that persists even if a circuit chooses the
+population of sets. An orthogonality argument then gives the
+dimension needed to answer the parity questions. The order of the
+two operations matters. A sender who already knows the question
+can simply send the answer.
+
+\subsection{A length distribution shared by large families}
+
+For an integer \(L>0\), \(x\ge0\) and a set \(S\) of names, put
+\[
+ T_L(S,x)=\frac{|\{v\in S:b(v)>x\sqrt L\}|}{\sqrt L},
+ \qquad p_c(x)=a_c e^{-8a_c x}.
+\]
+Here \(a_c=2^{-c/16}/4\), \(\lambda=\ln 2\) and
+\(\kappa_c=2a_c/\lambda\) as in \cref{th:growth}. We scale the
+count as well as the binary length. In particular, \(T_L(S,0)\)
+counts the positive names in units of \(\sqrt L\).
+
+\begin{theorem}[Concentration after selection]\label{th:concentration}
+Fix a nonnegative integer \(c\). Suppose that for all large \(L\),
+\(\mathcal F_L\) is a nonempty family of distinct sets with
+\(C_c(S)\le L\) for every \(S\in\mathcal F_L\), and that
+\[
+ \log|\mathcal F_L|=M_c(L)+O(\log L),\qquad
+ M_c(L)=\lambda L/8+2a_c\sqrt L .
+\]
+For each fixed \(x\ge0\) and \(\delta>0\) there exists \(\eta>0\)
+such that for all large \(L\)
+\[
+ \frac{|\{S\in\mathcal F_L:|T_L(S,x)-p_c(x)|\ge\delta\}|}
+      {|\mathcal F_L|}\le e^{-\eta\sqrt L}.
+\]
+For \(c=11\) this applies to the supports of exact unit formulas.
+Choose at each length a one-output Boolean circuit of fan-in at
+most two, with at most \(L-426\) gates for all large \(L\).
+The conclusion then applies to its unit error supports and to any
+choice of a maximum antichain of them at each length. For \(c=1\)
+it applies to the distinct decoded supports at word length \(L-1\).
+\end{theorem}
+
+There is a statistical interpretation. The weight of a set is a
+product of weights for its names. A second parameter changes the
+relative weight of names above a given length. Related uses of
+multiplicative weights occur in the study of selections and limit
+shapes of random partitions
+\cite{granovsky-stark,erlihson-granovsky}. Here the cost lies on
+a particular arithmetic progression, the name multiplicities are
+powers of two, and the selection of the population can be
+adversarial. We establish the estimate directly.
+
+\begin{proof}
+Put \(t=a_c/\sqrt L\), \(k=\lfloor x\sqrt L\rfloor\),
+\(V_k(S)=|\{v\in S:b(v)>k\}|\), and
+\(m_L=p_c(k/\sqrt L)\). The integrality of \(b(v)\)
+gives \(V_k(S)=\sqrt L\, T_L(S,x)\). For any real \(\theta\), multiply the
+weight \(z_v\) from \cref{lem:fixed-cost} by \(e^\theta\) whenever
+\(b(v)>k\). The total original weight in length \(j\ge1\) satisfies
+\[
+ \sum_{b(v)=j}z_v
+ \le 8a_c^2 e^{-8tj}
+ \le \frac{a_c^2}{t}
+       \left(e^{-8t(j-1)}-e^{-8tj}\right).
+\]
+The second inequality is \(8t\le e^{8t}-1\).
+Sum the displayed upper bound separately for \(1\le j\le k\)
+and \(j>k\). Multiply the second sum by \(e^\theta\), which is
+positive even for a negative tilt. Including the name zero gives
+a total at most
+\[
+ 1+\frac{a_c^2}{t}\big(1-e^{-8tk}+e^\theta e^{-8tk}\big).
+\]
+Use the product bound as in \cref{lem:fixed-cost}. For any family
+\(\mathcal G\) of affordable sets on which \(\theta V_k(S)\ge r\)
+it gives
+\[
+ |\mathcal G|\le
+ \exp\!\left(M_c(L)+1+(e^\theta-1)m_L\sqrt L-r\right).
+\]
+This form also covers an empty exceptional family.
+
+Choose a small fixed \(\theta>0\). For the upper tail use the tilt
+\(\theta\) and \(r=\theta(p_c(x)+\delta)\sqrt L\). For the lower
+tail use \(-\theta\) and \(r=-\theta(p_c(x)-\delta)\sqrt L\).
+After subtracting \(M_c(L)+1\), the two exponents divided by
+\(\sqrt L\) are
+\[
+ (e^\theta-1)m_L-\theta(p_c(x)+\delta),\qquad
+ (e^{-\theta}-1)m_L+\theta(p_c(x)-\delta).
+\]
+As \(L\) grows, \(m_L\to p_c(x)\). Both limiting functions of
+\(\theta\) vanish at zero and have derivative \(-\delta\) there.
+Thus one choice of \(\theta\) makes both expressions bounded
+above by a fixed negative constant for all large \(L\). Adding
+the two bounds and dividing by \(|\mathcal F_L|\) leaves an
+exponential saving, since \(\log L=o(\sqrt L)\).
+
+An exact unit formula pays at least \(C_{11}(S)\), even if
+a name repeats. Both the erroneous supports and any maximum
+antichain of them inherit that budget. Their respective sizes
+\(D_L,W_L\), as well as \(H_L\), satisfy the required estimate
+by \cref{th:growth}, multiplying the base-two logarithm by
+\(\lambda\). For distinct decoded supports at length \(L-1\),
+\cref{lem:raw-cost} gives \(C_1(S)\le L\). Their count is \(U_{L-1}\),
+whose logarithm is \(M_1(L)+O(\log L)\) by \cref{th:growth}
+since \(M_1(L)-M_1(L-1)=O(1)\).
+\end{proof}
+
+\qedref{See \path{tilted}, \path{tilt_choice}, \path{bound_far},
+\path{Populated.typical}, \path{antichain_typical} and
+\path{raw_typical} in \path{QGCT.NameGrowth}. The circuit statement
+is \path{YonedaAI.error_profile}.}
+
+\subsection{A parity chosen after encoding}
+
+Let \(\mathcal F\) be a nonempty finite family of distinct finite
+sets of names, let \(N=|\mathcal F|\) and let \(V\) be their union. Take the queries
+to be \(J=\B^V\), and put \(m=|J|\). Query \(q\) asks for the sign
+\[
+                 z_{qS}=(-1)^{\sum_{v\in S}q(v)} .
+\]
+Equivalently this is the binary inner product with the indicator
+of the support. Inner-product communication and the recovery of
+parities from quantum encodings have a substantial history
+\cite{cleve-inner,barw}. Our model uses a single message without
+prior shared entanglement. We give the finite calculation to specify
+the distribution on questions and how the classical information
+is charged.
+
+The protocol knows \(\mathcal F\) and may choose any finite label
+alphabet. Fix a deterministic label map \(\ell\). No randomness
+is shared. For each \(S\), the encoder sends \(\ell(S)\)
+and a density matrix \(\rho_S\) of dimension \(d_{\ell(S)}\).
+For each query and label the receiver chooses a positive semidefinite
+effect \(P_{q\ell}\) with \(I-P_{q\ell}\) positive semidefinite.
+It reports \(+1\) with probability
+\(\operatorname{Tr}(\rho_S P_{q,\ell(S)})\) and \(-1\) otherwise.
+The spaces of distinct labels are separate blocks, so the total
+dimension is \(d=\sum_\ell d_\ell\). Let \(d_b(\mathcal F)\) be
+the least total dimension for which the average probability of a
+correct response is at least \((1+b)/2\), under independent uniform
+choices of \(S\) and \(q\).
+
+\begin{theorem}[Dimension with classical side information]\label{th:parity-price}
+For \(0\le b\le1\),
+\[
+                 b^2 N\le d_b(\mathcal F)\le N .
+\]
+At \(b=1\) equality holds on both sides.
+\end{theorem}
+
+\begin{proof}
+Regard the complex matrices on each block as a real Hilbert space
+with inner product \(\operatorname{Re}\operatorname{Tr}(X^*Y)\).
+Let \(u_S\) be the direct sum vector with \(\rho_S\) in its
+chosen block and zero elsewhere, and \(v_q\) the vector with
+entries \(2P_{q\ell}-I\) in all blocks. Positivity and unit trace
+give \(\|u_S\|^2=\operatorname{Tr}(\rho_S^2)\le1\). Each
+observable has spectrum in \([-1,1]\), so \(\|v_q\|^2\le d\).
+The real inner product \(\langle u_S,v_q\rangle\) is the expected
+sign of the answer.
+
+Two distinct supports differ on some name. Flipping that query
+bit changes the sign of their product. Consequently
+\[
+ \sum_q z_{qS}z_{qT}=m\ind_{\{S=T\}},\qquad
+ \sum_q\left\|\sum_S z_{qS}u_S\right\|^2
+      =m\sum_S\|u_S\|^2\le mN.
+\]
+By the success condition and Cauchy--Schwarz,
+\[
+ bNm\le
+ \sum_q\left\langle\sum_S z_{qS}u_S,v_q\right\rangle
+ \le \sqrt{mN}\sqrt{md}.
+\]
+This proves the lower bound. Conversely use one block with a basis
+vector for each support. The projector onto the span of the basis
+vectors with \(z_{qS}=1\) answers the query perfectly.
+\end{proof}
+
+The cost counts the classical register even if it does all the
+work. With a free label the encoder could supply \(S\) itself and
+use a one-dimensional quantum space. The number of queries also
+has a different meaning from the dimension. For \(2^k>\binom N2\),
+some list of at most \(k\) parities distinguishes every pair of supports.
+Indeed a fixed pair agrees with probability \(2^{-k}\) on \(k\)
+independent uniform queries. The dimension proof uses orthogonality
+over \emph{all} queries, a stronger property than separation by a list.
+
+\qedref{See \path{parity_orthogonal}, \path{parity_short},
+\path{colored_bound}, \path{state_norm}, \path{effect_norm},
+\path{effect_inner}, \path{memory_bound} and \path{basis_reads}
+in \path{QGCT.NameGrowth}. The minimum and the bounds are in
+\path{YonedaAI.parity_price}.}
+
+\subsection{The cost on typical mistakes}
+
+\begin{theorem}[Transfer to quantum readout]\label{th:thermal}
+For each \(L\) choose a Boolean circuit on \(L\) input bits of
+fan-in at most two with one output. Suppose it has at most \(L-426\) operation
+gates for all sufficiently large \(L\). Fix a finite set
+\(X\subset[0,\infty)\), a tolerance \(\delta>0\) and a bias
+\(0<b\le1\). From its error supports on exact unit formulas keep
+only
+\[
+ \mathcal T_L=\{S:\ S\text{ is an error support and }
+        |T_L(S,x)-p_{11}(x)|<\delta\text{ for all }x\in X\}.
+\]
+Then for all large \(L\) this family is nonempty and
+\[
+ \log_2 d_b(\mathcal T_L)=L/8+\kappa_{11}\sqrt L+O(\log L).
+\]
+\end{theorem}
+
+\begin{proof}
+For each of the finitely many cutoffs the excluded fraction is
+exponentially small in \(\sqrt L\) by \cref{th:concentration}.
+Their union eventually excludes at most half the \(D_L\) supports.
+This holds also for \(X=\varnothing\), when all supports remain.
+Now \cref{th:parity-price} gives
+\[
+    b^2 D_L/2\le d_b(\mathcal T_L)\le D_L .
+\]
+By \cref{th:growth}, \(\log D_L=M_{11}(L)+O(\log L)\).
+The constant factors change the logarithm by \(O_b(1)\).
+Dividing by \(\lambda\) gives the stated expansion in base two.
+\end{proof}
+
+In particular, suppose the classical label takes at most \(2^h\)
+values and no register exceeds \(r\) qubits. Any such protocol
+attaining the specified bias satisfies \(h+r\ge\log_2 d_b(\mathcal T_L)\).
+The bound concerns the largest register. The distribution samples
+distinct supports uniformly and then a uniform parity on their
+union. A support represented by many formulas gets no extra weight.
+There is no efficiency assumption on preparing the states or
+describing a query, whose length can itself be exponential in \(L\).
+This is a lower bound for
+retaining information across a specified cut. The circuit in the
+hypothesis determines which errors enter the experiment. It need
+never answer the later parity question. To use this bound for
+decision alone one would need to derive such recoverability, with
+a controlled communication cost, from the computation.
+
+\qedref{For the finite intersection see \path{Populated.finite} and
+\path{bulk_errors}. The logarithmic remainder is
+\path{QGCT.NameGrowth.error_price}. The explicit limit with mixed
+states and label-dependent dimensions is \path{YonedaAI.typical_boundary}.}

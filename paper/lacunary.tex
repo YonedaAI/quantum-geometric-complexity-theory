@@ -1,0 +1,212 @@
+\section{Numerical independence and a single repeated pulse}\label{sec:lacunary}
+
+In \cref{sec:jets} algebraic independence concerned functions of a
+parameter. We now obtain independence of real numbers measured at
+one fixed state. The choice of state matters. All its finite initial
+amplitudes can be prescribed to coincide with those of the dyadic
+state \(\psi\) from \cref{sec:hankel}, and it can be chosen before
+the language, decider or mode is specified.
+
+\subsection{A rational approximation criterion}
+
+Fix \(M\ge0\) and put
+\[
+ h_M(j)=\begin{cases}j+1&j<M,\\(j+1)!&j\ge M,\end{cases}
+ \qquad b_j=2^{-h_M(j)},\qquad
+ V_k(d)=\tfrac12 p_d(\lambda_k).
+\]
+Let \(k:\N\to\N\) be any sequence with \(k(j)\le j\), and let \(D\)
+be a set of nonnegative integers, each occurring infinitely often
+in this sequence.
+
+\begin{theorem}\label{th:lacunary}
+The real family
+\[
+               X(d)=\sum_{j\ge0} b_j V_{k(j)}(d),\qquad d\in D,
+\]
+is algebraically independent over \(\mathbb Q\).
+\end{theorem}
+
+\begin{proof}
+The first step is a denominator estimate, of the type used in
+criteria for independence of series of rationals
+\cite{hancl}. The second step uses the recurring directions of
+the vector increments. Write \(X_N\) for the partial sum over
+\(j<N\). Both \(X_N(d)\) and \(X(d)\) belong to \([0,1]\). For
+\(N\ge M\), the inequality \((N+1)!+j\le(N+j+1)!\) gives
+\[
+       |X_N(d)-X(d)|\le 2\cdot 2^{-(N+1)!}.
+\]
+Set \(L_N=2^{N!}N!\). For \(j<N\) the denominator of \(b_j\)
+divides \(2^{N!}\). For \(k<N\), the denominator of
+\(\lambda_k=(k/(k+1))^2\) divides \((N!)^2\). Thus
+\(2L_N^{1+2d}X_N(d)\) is integral for \(N\ge d\).
+
+For every rational polynomial \(P\) in these coordinates there
+exist positive constants \(c,C\), with \(c\) integral, and an
+integer \(r\ge0\) such that for all large \(N\)
+\[
+       cL_N^rP(X_N)\in\mathbb Z,\qquad
+       |P(X_N)-P(X)|\le C\,2^{-(N+1)!}.
+\]
+For the first bound clear denominators under addition and
+multiplication. For the second, induct on addition and multiplication
+by a coordinate, using \(|X_N(d)|\le1\). Since \(L_N\le 2^{2N!}\),
+\(
+ L_N^r 2^N\le 2^{(N+1)!}
+\)
+for \(N\ge 2r\). It follows that
+\begin{equation}\label{eq:eventual}
+        P(X)=0\quad\Longrightarrow\quad
+                P(X_N)=0\quad\text{for every sufficiently large }N.
+\end{equation}
+Indeed a nonzero integer on the left of the integrality assertion
+would have absolute value at least one and at most \(cC2^{-N}\).
+
+Fix \(d\in D\). Infinitely often \(k(N)=d\), so two consecutive
+points in \cref{eq:eventual} differ by \(b_NV_d\). The polynomial
+difference quotient in this direction tends to
+\[
+        \sum_{\substack{a\in D\\a\le d}}
+                    V_d(a)\,(\partial_a P)(X).
+\]
+To verify this directly, expand \(P(Y+uV_d)-P(Y)\) as \(u\)
+times a polynomial in \(Y,u\). Its value after removing \(u\)
+and setting \(u=0\) is the displayed directional derivative at \(Y\).
+Now \(X_N\to X\), \(b_N\to0\), and the quotient vanishes along the
+specified subsequence. Thus the sum is zero. Triangularity,
+\(V_d(a)=0\) for \(a>d\) and \(V_d(d)>0\), forces every partial
+derivative to vanish at \(X\) by induction on \(d\). Apply this to
+a nonzero relation of least total degree. In characteristic zero a
+nonconstant polynomial has a nonzero partial derivative of strictly
+smaller degree. A nonzero constant cannot vanish.
+\end{proof}
+\qedref{\code{Lacunary.descent}, \code{difference}, \code{tangent},
+\code{Directions.full}, \code{Moderate.eval}, \code{Fast.eval},
+\code{scale\_gap}, \code{rigidity}, \code{eventual\_root},
+\code{tail\_fast}, \code{clears\_test}, \code{moderate\_prefix},
+\code{independent}.}
+
+\subsection{One normalized state for every decider}
+
+Now \(k(j)\) again denotes the level of comparison record \(j\).
+The first-record estimates give \(4k(j)^2\le j\). For a positive
+level \(d\), fix suitable opposite source words in the comparison
+test. Increasing the simulation time sufficiently preserves all
+answers. The resulting addresses leave every finite set, so \(d\)
+recurs infinitely often. Also every odd index has level zero,
+since a nonzero record starts in a true bit.
+
+Return the missing mass to a single such odd address. Explicitly,
+\[
+ \rho_j=b_j+\ind_{\{j=2M+1\}}\left(1-\sum_{r\ge0}b_r\right),
+ \qquad \psi_M=\sum_{j\ge0}\sqrt{\rho_j}\,e_{0w_j}.
+\]
+The notation \(\psi_M\) denotes a normalized state with a modified
+tail, distinct from an unnormalized truncation. The probabilities
+are positive, sum to one, and agree with the original through
+\(j<M\). As all amplitudes are nonnegative,
+\[
+       \Re\langle\psi_M,\psi\rangle\ge1-2^{-M},\qquad
+                       \|\psi_M-\psi\|^2\le 2^{1-M}.
+\]
+Form readings \(\tau_d\) exactly as in \cref{sec:torsion}, using
+\(\psi_M\) in the moment measurements.
+
+\begin{theorem}\label{th:one-state}
+For every \(M\), simultaneously for every decider and mode, the
+\(\tau_d\) at present positive levels are algebraically independent
+over \(\mathbb Q\). At absent levels they vanish. For every \(d>0\),
+\[
+           G_{\tau_d}\simeq
+           \begin{cases}
+             C_6*C_2 & d\text{ occurs},\\
+             G_0 & d\text{ is absent}.
+           \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+The spectral theorem here reduces to a diagonal sum. For \(d>0\)
+the added mass has coefficient \(p_d(0)=0\), giving
+\(\tau_d=X(d)\). Apply \cref{th:lacunary}. An absent level has
+only smaller levels available and hence zero response. The
+transcendence of each active \(\tau_d\) excludes integrality
+of \(6\tau_d\). Use \cref{th:six}.
+\end{proof}
+\qedref{\code{Lacunary.small\_index}, \code{silent}, \code{recurrent},
+\code{Law.measured}, \code{Law.unit}, \code{preserved}, \code{transfer},
+\code{Law.overlap}, \code{distance}, \code{near}, \code{active},
+\code{silence}, \code{group\_transfer}, \code{rich\_iff}, \code{binary}.}
+
+\subsection{Uniform time averages}
+
+Write \(P_n(t)=(T^3 B_t)^n\) and \(R(a)=F(\cos a,\sin a)\).
+On \(0\le t\le1\), \(P_n(t)=R(n\arccos t)\). Thus the time
+parameter is a single integer. There is no choice among different
+words of a given length.
+
+\begin{theorem}[Synchronous rotations]\label{th:rotation}
+For any finite set \(D\) of present positive levels, put
+\(\theta_d=\arccos(\tau_d)/(2\pi)\) in \(\R/\mathbb Z\).
+On the torus \(\mathbb T^D\) with Haar probability \(\mu\), for
+every continuous complex test \(f\),
+\[
+  \sup_x\left|\frac{1}{N}\sum_{n=0}^{N-1}f(x+n\theta)
+                   -\int f\,d\mu\right| \longrightarrow 0 .
+\]
+For every \(\eps>0\) and every real target vector \(a\) there is
+\(L\) such that each block \([k,k+L]\), \(k\ge0\), contains a
+single count \(n\) satisfying
+\[
+                   \|P_n(\tau_d)-R(a_d)\|_{\op}<\eps
+                            \qquad(d\in D).
+\]
+\end{theorem}
+
+\begin{proof}
+Write \(z_d=\exp(2\pi i\theta_d)\), so
+\(z_d+z_d^{-1}=2\tau_d\). Suppose \(\prod z_d^{m_d}=1\) for
+integers \(m_d\), with \(m_j\ne0\). Over the rational algebra
+generated by the \(\tau_d\) for \(d\ne j\), both \(z_d\) and its
+inverse for \(d\ne j\) are integral by the monic quadratic
+\(X^2-2\tau_d X+1\). By the relation the powers \(z_j^{\pm m_j}\)
+are integral, and hence so are \(z_j,z_j^{-1}\). This makes
+\(\tau_j\) algebraic over the other readings, contradicting
+\cref{th:one-state}.
+
+The remaining argument is the Fourier proof of the
+Kronecker--Weyl theorem \cite{weyl}. For any nonzero character
+index \(m\), write \(q=\prod z_d^{m_d}\ne1\). Translation
+invariance gives zero integral and a geometric sum bounds the
+absolute time average by \(2/(N|1-q|)\), uniformly in \(x\).
+The constant character has zero error. Trigonometric polynomials
+are uniformly dense. The operator taking a test to the difference
+of its two averages has norm at most two, proving the first claim.
+The rotation inequalities define a nonempty open target on the
+torus. A continuous nonnegative function supported there and
+positive at one point has positive integral. The uniform estimate
+gives a hit from every starting phase within the same number of
+steps. Apply this at \(x=k\theta\).
+\end{proof}
+\qedref{\code{Pulse.quadratic}, \code{dependent}, \code{no\_resonance},
+\code{phase\_criterion}, \code{diff\_norm}, \code{estimate}, \code{uniform},
+\code{recurring}, \code{syndetic}, \code{pulses}, \code{joint}.}
+
+Conversely the rotation requirement fails on any set containing
+an absent positive level. One can prescribe \(V\) there, which
+the finite group \(G_0\) misses. For the binary verifier fixed
+above and each \(M\), this proves the equivalences
+\begin{align*}
+ \Ptime\ne\NP
+ &\quad\Longleftrightarrow\quad
+       (\tau_1,\tau_2,\ldots)\text{ is algebraically independent}\\
+ &\quad\Longleftrightarrow\quad
+       \text{bounded gaps for all rotation targets on each }[1,d].
+\end{align*}
+The independence assertion restricted to \emph{present} levels
+holds even for an easy language. What the equivalence requires is
+that the entire sequence pass the test. Moreover a finite rational
+approximation to the state need not retain the independence of its
+infinite tail.
+\qedref{\code{Pulse.charged}, \code{fields}, \code{exact\_level},
+\code{bank\_iff}, \code{binary}.}

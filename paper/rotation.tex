@@ -1,0 +1,103 @@
+\section{What two reflections can measure}\label{sec:rotation}
+
+Consider an experiment on a complex inner product space \(E\)
+with two linear isometries \(A_0,A_1\) satisfying \(A_b^2=I\).
+They are self-adjoint. Write \(A_w=A_{b_1}\cdots A_{b_l}\)
+for a word \(w=b_1\cdots b_l\), with \(A_\varnothing=I\).
+A matrix test is a rectangular matrix \(P\) whose entries are finite
+linear combinations of words with complex coefficients. The assertion
+\(P^*P\le C\) in an experiment means
+\[
+     \sum_j\Big\|\sum_i P_{ji}(A)x_i\Big\|^2
+                      \le C\sum_i\|x_i\|^2
+            \qquad\text{for every tuple }x.
+\]
+There is no restriction on word length or on the numbers of rows
+and columns. This includes inequalities sensitive to the order of
+the operations.
+
+For \(|z|=1\) let
+\[
+ J=\begin{pmatrix}0&1\\1&0\end{pmatrix},
+ \qquad R_z=\begin{pmatrix}0&\bar z\\z&0\end{pmatrix},
+ \qquad q=(3+4i)/5,\qquad z_k=q^{k+1}.
+\]
+The use of two-dimensional representations for pairs of projections
+is classical \cite{raeburn}. We give a finite proof of the reduction
+that keeps track of the number of states needed to replay a test.
+The projections corresponding to a pair of reflections are
+\((I+A_b)/2\).
+
+\begin{theorem}\label{th:alltests}
+Apply the comparisons of \cref{sec:hankel} to a decidable language
+\(A\). Assign the pair \((J,R_{z_{k(j)}})\) to record \(w_j\).
+The following are equivalent.
+\begin{enumerate}
+\item \(A\notin\mathcal E_s\).
+\item Every matrix test inequality valid on the assigned pairs
+is valid on every pair of isometric involutions.
+\item \(\sup_j \|J+R_{z_{k(j)}}\|^2=4\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+First suppose that \(E\) is finite dimensional. Choose an orthonormal
+eigenbasis of \(U=A_0A_1\), by successively splitting off an
+eigenvector and restricting to its invariant orthogonal complement.
+For a unit eigenvector \(u\) of eigenvalue \(z\) define
+\[
+                 Q_u v=(\langle u,v\rangle,\langle u,A_0v\rangle).
+\]
+Here the inner product is linear in its second entry. We have
+\(Q_uA_0=JQ_u\) and \(Q_uA_1=R_zQ_u\). Indeed
+\(A_1u=zA_0u\) and \(\langle u,Uv\rangle=z\langle u,v\rangle\).
+Also \(\sum_u\|Q_u v\|^2=2\|v\|^2\). Apply the inequality to
+\((Q_u x_i)_i\) for each \(u\) and sum. This proves sufficiency
+of testing on the whole unit circle.
+
+For arbitrary \(E\) and a fixed tuple \(x\) of \(a\) vectors,
+let \(V_L\) be the span of all \(A_w x_i\) with \(|w|\le L\).
+Cancellation leaves only the empty word and two alternating words
+of each positive length. Hence \(\dim V_L\le a(2L+1)\).
+Inside \(V_L\), reflect in the subspace
+\(V_L\cap\ker(A_b-I)\). Whenever \(v,A_bv\in V_L\), this
+reflection takes \(v\) to \(A_bv\), since their sum lies in the
+fixed subspace and their difference is perpendicular to it.
+Induction on the word therefore replays every state of length
+at most \(L\). Take \(L\) to be the longest word of the test and
+apply the finite-dimensional argument. The bound is attained
+on \(a\) disjoint copies of the cyclic set of size \(2L+1\).
+Reflect the index \(j\) to \(1-j\) or to \(-1-j\), starting
+with the coordinate vector at zero in each copy. The two rays
+of length \(l\) reach \(l\) and \(-l\).
+
+To reduce the circle to a countable set, write
+\(N_m=(3+4i)^m+(3-4i)^m\). We have
+\[
+ N_0=2,\qquad N_1=6,\qquad N_{m+2}=6N_{m+1}-25N_m .
+\]
+Thus \(N_m\equiv1\bmod 5\) for \(m>0\). In particular
+\(2\Re z_k=N_{k+1}/5^{k+1}\) has exact denominator \(5^{k+1}\).
+The real parts are distinct, lie strictly between \(-1\) and \(1\),
+and \(6\Re z_k\) is never an algebraic integer. This also supplies
+a rational family for the free product assertion of \cref{th:six}.
+The rotation \(q\) has infinite order, so its positive powers are
+dense on the circle. The test inequality is closed in \(z\) by
+continuity on each tuple. When the levels are unbounded they
+contain every \(k\), so the preceding argument proves the second
+assertion.
+
+For \(P=A_0+A_1\) the squared norm at \(z\) is \(2+2\Re z\),
+with maximum four at \(z=1\). Thus universality implies the third
+assertion. Any finite set of levels has a strictly smaller maximum,
+proving the converse.
+\end{proof}
+
+\qedref{\code{Rotor.frame}, \code{finite\_norm}, \code{preserve},
+\code{replay\_word}, \code{RingWalk.sharp}, \code{distinct},
+\code{dense}, \code{rotation\_universal}, \code{linear\_probe},
+\code{binary\_norms}.}
+
+The supremum tests all records. A fixed input distribution would
+give a different experiment. We next show how to recover the same
+dichotomy from the one vector \(\psi\) of \cref{sec:hankel}.

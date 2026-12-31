@@ -1,0 +1,169 @@
+\section{The price of a new mark}\label{sec:centered}
+
+How much does the answer change when a single binary mark is
+revealed? We will see that a fixed background of visible labels
+changes the expressive power of this construction.
+
+For tables \(F,G\) with the same histogram let
+\[
+ R_d(F,G)=\min_{U}\rank(U-I),\qquad
+ M_d(F,G)=\#\{x\in X^d:F\circ x\ne G\circ x\}.
+\]
+Here \(U\) ranges over the uniform intertwiners of
+\cref{sec:transport}. We use the subscript \(d\) for the number of
+slots, with the subgroup and field held fixed. We have
+\begin{equation}\label{eq:loopbounds}
+              R_d\le M_d\le 2R_d.
+\end{equation}
+The code supported on the loops is admissible. For the other
+inequality put a total order on tuple labels. Restrict \(U-I\)
+to the principal submatrix on strictly ascending edges. A nonzero
+entry of \(U\) joins a column source to an equal row target. Hence
+the submatrix is triangular after sorting on source, with diagonal
+\(-1\). Reverse the order to count descents.
+
+\begin{theorem}[Cost of refinement]\label{th:refinement}
+Suppose the new labels determine the old labels and consist of the
+old information and one extra bit. Use subscripts \(0,1\) for the
+coarse and fine data at a fixed \(d\). Then
+\[
+                 M_1-M_0\le 4(R_1-R_0).
+\]
+The minimizing change of basis can vary between the two problems.
+\end{theorem}
+\begin{proof}
+Let \(W\) be a largest admissible code for the fine labels. Let \(E\)
+be the coarse loops and \(A\subset E\) those on which the sum of the
+new bits strictly increases. Impose zeros on \(E\setminus A\) in \(W\)
+and call the resulting subspace \(W'\). At a fixed coarse vertex,
+if a word of \(W'\) is zero on all outgoing nonloops, it is zero on
+all outgoing edges there. Indeed a surviving outgoing edge would
+rise in the fine order. At its target the local rule forces another
+nonzero outgoing edge at that same coarse vertex. This gives an
+impossible strictly increasing chain. The analogous assertion holds
+in reverse.
+
+Thus \(W'\) meets the coordinate space on \(E\) trivially. Adjoin
+that entire space to \(W'\). The resulting code satisfies the coarse
+local rule. To see this, if the outgoing symbols vanish, those of
+the \(W'\) part vanish on nonloops and hence everywhere at the
+vertex by the chain argument. The fine rule makes its incoming
+symbols vanish too. The added loop symbols are the same on both
+sides. Reverse the argument for the opposite implication. The
+new code is rotation invariant and has dimension at least
+\(\dim W+|A|\). Reversing the order gives the same conclusion with
+the number of strict decreases.
+
+It remains to count cancellation of the bit sums. On the single-row
+coarse loops let \(a,b,z\) count differences \(+1,-1,0\) and put
+\(s=a+b+z\). Write \(c_j(r)\) for the number of \(j\)-tuples
+whose difference sum is \(r\). Interchanging the two nonzero
+directions in the expansion of \((aX+bX^{-1}+z)^j\) gives
+\(a c_j(-1)=b c_j(1)\). Therefore
+\[
+ 2\big(a c_j(-1)+b c_j(1)\big)
+ \le (a+b)\big(c_j(-1)+c_j(1)\big)\le (a+b)s^j .
+\]
+Since \(c_{j+1}(0)=a c_j(-1)+b c_j(1)+z c_j(0)\),
+induction from \(j=0\) gives \(2c_j(0)\le s^j+z^j\).
+At least \((s^d-z^d)/2\) tuples therefore have nonzero sum.
+At least half of these change in the same direction. Now
+\(s^d-z^d=M_1-M_0\), so \cref{thm:localtest} gives the claim.
+\end{proof}
+
+\begin{corollary}[Zero baseline]\label{cor:zero}
+Give each Boolean function on \(m\) bits a binary mark on each
+of two row tables. Assume a common permutation matches the tables
+for all marks. Display the marks of a pool \(S\), hiding the rest.
+If the input projections cost zero in \(R_d\) and a gate added to
+its operands costs at most \(b\ge0\), then
+\[
+                    R_d(\{f\})\le (40+2816m)\,4b .
+\]
+\end{corollary}
+\begin{proof}
+The tuple mismatch count is a coverage function. Each tuple gives
+the test of all wires whose two marks agree at each slot.
+By \cref{eq:loopbounds} its input cost is zero. By
+\cref{th:refinement} its local gate budget is at most \(4b\).
+Apply \cref{eq:coverage} and then \cref{eq:loopbounds}.
+\end{proof}
+
+\qedref{In \path{QGCT.Refinement} see \path{coarsen},
+\path{balance}, \path{cancellation}, \path{BitSplit.count},
+\path{increment}, \path{price_step} and \path{tariff_ceiling}.}
+
+\subsection{A fixed background can realize every legal price}
+
+Let \(c\) be a monotone integer function on subsets of a finite
+alphabet \(\mathcal A\), with \(c(\varnothing)=0\) and \(c\le L\).
+Use \(L\) layers indexed from zero. For each layer \(a\), choose
+a list of sets \(T_{ai}\), \(0\le i<t\), such that
+\begin{equation}\label{eq:forbidden}
+             c(S)\le a \quad\Longleftrightarrow\quad
+             S\subseteq T_{ai}\text{ for some }i.
+\end{equation}
+One may take all sets of cost at most \(a\) and pad by repetition.
+We take \(L,t\) to be positive powers of two, allowing \(1\).
+
+Each layer has two laps with rows \((i,u)\), \(u\in\B\).
+Advance by one position, toggling \(u\) on crossing the seam.
+Label a row by \((a,i)\) and by the bits
+\(u\ind_{f\notin T_{ai}}\) on the visible wires \(f\in S\),
+setting the rest to zero. The two tables read this label at the
+row and at its successor. The permanent label \((a,i)\) is visible
+even at \(S=\varnothing\). At a fixed pool one may compress all the
+wire bits to their disjunction \(u\ind_{S\not\subseteq T_{ai}}\),
+because this preserves the equality relation on labels.
+
+\begin{theorem}[Exact realization]\label{th:realization}
+For this fixed family of tables put \(D=(2tL)^d\). Then
+\begin{equation}\label{eq:clock}
+            2tR_d(S)+D+\big(2t(L-c(S))\big)^d=2tD .
+\end{equation}
+In particular \(R_1(S)=2L(t-1)+c(S)\). For every \(d\ge1\),
+\(R_d\) orders the pools in exactly the same way as \(c\).
+\end{theorem}
+\begin{proof}
+If \(a<c(S)\), the labels distinguish the two laps everywhere.
+Take the ordinary successor. Its period is \(2t\) and the position
+within that period is readable from the label. If \(a\ge c(S)\),
+choose a position where the laps have identical labels. Exchange
+the two arrivals there. The labels after the step are unchanged,
+and the two toggles per lap now give two cycles of period \(t\).
+The phase \(i\) is readable even in this case.
+
+The inverse of this permutation matches the tables. Acting in
+every slot yields a uniform intertwiner. A tuple has period \(p=2t\)
+if some slot is long and period \(p=t\) otherwise. Choose one long
+slot when available and a fixed slot otherwise. The choice depends
+only on the ordered layer indices. Its phase \(h\) advances by one
+modulo \(p\) on every tuple edge. The number of rises is the sum
+over the tuples of \(1-1/p\), as can be seen by counting wraps on
+each orbit. The triangular argument in \cref{eq:loopbounds} makes
+this a lower bound for every supported matrix. The matching
+permutation attains it since the fixed vectors are exactly the
+functions constant on its orbits. There are \((2t(L-c(S)))^d\)
+short tuples. Substitution proves \cref{eq:clock}.
+\end{proof}
+
+Call a system of such public labels and binary marks admissible
+when all the matching problems are feasible, the measured rank is
+monotone, inputs cost the same as the empty set and each gate
+increases the rank by at most one in every permissible background.
+Then \(R_1(S)-R_1(\varnothing)\) is a legal integer price.
+Conversely the construction realizes every such price. Use the full
+Galois group of \(\mathbb F_4/\mathbb F_2\) to get a single slot.
+By \cref{prop:duality}, one system at each width gives
+\[
+              R_1(\{f\})-R_1(\varnothing)=\Gate(f)
+                     \quad\text{for every } f\in\F_m ,
+\]
+where \(\Gate\) counts shared Boolean gates. The universal construction
+using all sets in \cref{eq:forbidden} encodes the desired prices.
+The next construction supplies a single explicit list using syntax.
+
+\qedref{See \path{QGCT.Cycles.one_bit_pool} and, in
+\path{QGCT.Centered}, \path{Clock.lower}, \path{Clock.attained},
+\path{formula}, \path{strictly_reflects}, \path{universal},
+\path{encode_price}, \path{exact_circuits} and \path{bounded}.}

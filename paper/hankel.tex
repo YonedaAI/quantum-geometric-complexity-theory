@@ -1,0 +1,84 @@
+\section{A single state determines all comparison levels}\label{sec:hankel}
+
+We now fix a decider \(i\) of \(A\) and a mode \(s\), using the
+operator \(F=-[T_s,D_i]^2\) from \cref{th:bridge}. All its diagonal
+entries are in \([0,1)\). Write \(w_j\) for the binary words in
+order of length, with the bits of \(j+1\) read least significant
+first and the leading power of two removed, starting at \(j=0\). Let \(k(j)\) be the
+score of \(w_j\) when its two reported bits differ, and zero otherwise.
+Then \(F e_{bw_j}=\lambda_{k(j)} e_{bw_j}\).
+
+\begin{proposition}\label{prop:decay}
+For every fixed \(v\in\mathcal H\) we have \(F^n v\to0\).
+If \(A\in\mathcal E_s\), then \(\|F^n\|\le\lambda_k^n\) for
+some fixed \(k\) and all \(n\). Otherwise \(\|F^n\|=1\) for all
+\(n\).
+\end{proposition}
+
+\begin{proof}
+The squared coordinates of \(F^n v\) converge pointwise to zero
+and are dominated by the summable squared coordinates of \(v\).
+In the finite case use the largest diagonal entry. In the infinite
+case test a unit basis vector at each level and take the supremum.
+\end{proof}
+
+Consider the same unit vector for every choice of language, decider,
+verifier and mode,
+\[
+  \psi=\sum_{j\ge0} 2^{-(j+1)/2}e_{0w_j}.
+\]
+The measured correlations and their leading Hankel matrices are
+\[
+  m_n=\langle\psi,F^n\psi\rangle
+       =\sum_{j\ge0} 2^{-j-1}\lambda_{k(j)}^n,\qquad
+  H_d=(m_{r+c})_{0\le r,c\le d}.
+\]
+Take \(0^0=1\). Use superscript \((M)\) to denote the same expressions
+with the sums restricted to \(j<M\), without renormalization.
+
+\begin{theorem}[Exact level test]\label{th:hankel}
+Let \(D\) verify \(A\). For every \(d\ge0\),
+\[
+ \lambda_d\in\mathcal L_s(D)
+    \quad\Longleftrightarrow\quad
+ \det H_d>0
+    \quad\Longleftrightarrow\quad
+ \exists M\ \det H_d^{(M)}>0 .
+\]
+When present, the level is witnessed by every sufficiently large
+\(M\). When absent, all these determinants are zero. For every \(n\)
+the truncation error satisfies \(0\le m_n-m_n^{(M)}\le 2^{-M}\).
+\end{theorem}
+
+\begin{proof}
+For \(v\in\R^{d+1}\) put \(p_v(z)=\sum_{r=0}^d v_r z^r\). Then
+\[
+                  v^t H_d v=\sum_{j\ge0}2^{-j-1}p_v(\lambda_{k(j)})^2 .
+\]
+The finite sums defining \(p_v\) can be interchanged with the series
+by absolute convergence. If \(d\) is present then all levels
+\(0,\ldots,d\) are present, and the Vandermonde matrix on their
+frequencies is invertible. Taking one representative of each gives
+strict positivity for every nonzero \(v\), already at some finite
+cutoff. If \(d\) is absent then \(d>0\) and every level is strictly
+smaller. The polynomial \(\prod_{j<d}(z-\lambda_j)\) supplies a
+nonzero kernel vector for every matrix in the assertion. The error
+estimate is the omitted mass of a geometric series.
+\end{proof}
+
+\qedref{\code{Comparison.strong}, \code{Decides.stays},
+\code{Decides.uniform\_iff}, \code{Spectral.Data.form}, \code{Data.error},
+\code{Comparison.unit\_state}, \code{measured}, \code{bridge},
+\code{Decides.finite\_test}, \code{cycle\_observation}.}
+
+For the directed Hamiltonian verifier in mode zero this gives
+\[
+ \Ptime=\NP \ \Longleftrightarrow\ \exists d\ \det H_d=0,\qquad
+ \Ptime\ne\NP \ \Longleftrightarrow\
+      \forall d\ \exists M\ \det H_d^{(M)}>0 .
+\]
+The finite matrices have rational entries. The second equivalence
+does not supply any upper bound on the first successful cutoff, or
+any reason to expect that cutoffs exist for all \(d\). Small absolute
+entry errors alone cannot certify the sign of a nearly singular
+determinant.

@@ -1,0 +1,171 @@
+\section{Uniform control on the closed interval}\label{sec:continuum}
+
+The finite interpolation argument gives no uniform estimate on
+a dense set. For an interval we instead construct a continuous
+infinitesimal motion from discrete words. The construction draws
+on the polynomial approximation method of Khaneja and Li for
+inhomogeneous quantum ensembles \cite{khanejali}. Products of
+two-dimensional matrices depending on one spectral parameter
+also occur in quantum signal processing \cite{haah}. Here the
+controller can only choose between two letters, each of bounded
+order. Neither an arbitrary pulse duration nor a continuously
+adjustable phase is available.
+
+\begin{theorem}[Uniform two-letter control]\label{th:interval}
+Extend \(B_t\) to \(t=1\) by the same formula. For a continuous
+\(U:[0,1]\to M_2(\C)\), the condition
+\[
+  \forall\eps>0\ \exists w\in\B^*\ \forall t\in[0,1]\quad
+                      \|w(t)-U(t)\|_{\op}<\eps
+\]
+holds if and only if \(U(t)\) is unitary everywhere and
+\[
+    U(0)\in G_0,\qquad
+    \det U(t)=d=\det U(0),\qquad U(1)=\diag(1,d).
+\]
+In particular every continuous special unitary path with both
+endpoints equal to the identity can be approximated uniformly.
+\end{theorem}
+
+Work in the Banach algebra of continuous matrix fields in the
+supremum operator norm. Denote the uniform closure of words by
+\(H\). This is a group because the pointwise adjoint is continuous
+and sends words to words. The displayed conditions are closed and
+hold on generators and products. By dividing by a word realizing
+\(U(0)\), we reduce sufficiency to the final assertion. We prove
+it in three steps.
+
+\subsection{Extracting a flow from a finite alphabet}
+
+Call \(X\) accessible if \(\exp(sX)\in H\) for all \(s\in\R\).
+If \(U_n\in H\) and \(n(U_n-I)\to X\) uniformly, then \(X\) is
+accessible. In fact for \(s\ge0\),
+\[
+                   U_n^{\lfloor sn\rfloor}\to\exp(sX).
+\]
+The exponential derivative gives
+\(n\|U_n-\exp(X/n)\|\to0\). Telescoping the difference of powers
+costs at most \(\lfloor sn\rfloor\) times this unscaled difference
+times \(\max_{u\in[0,s]}\|\exp(uX)\|\), since \(U_n\) is unitary.
+Negative times follow by inversion. The accessible fields form a
+closed real vector space stable under conjugation by \(H\).
+For addition apply the limit criterion to
+\(\exp(X/n)\exp(Y/n)\).
+\qedref{\code{Continuum.Velocity.integrate}, \code{Stable.generate},
+\code{Access.add}, \code{Access.conjugate}, \code{closed\_access}.}
+
+Write \(B(t)=B_t\), \(Z=T^3\), \(m(t)=t\sqrt{1-t^2}\) and use
+the real-linear matrix formula \(F(a,b)\) of \cref{sec:control}
+also for pairs of arbitrary norm. Set
+\[
+    W_0=BTBT^*,\qquad W_{n+1}=[T,W_n],\qquad
+             W_n=F(a_n,b_n),\qquad x_n=|b_n|^2.
+\]
+Since \(\bar\zeta=1-\zeta\), multiplication gives
+\[
+ b_0=-\zeta m,\qquad a_{n+1}=1-\zeta x_n,\qquad
+ b_{n+1}=-\zeta a_n b_n,\qquad x_{n+1}=x_n(1-x_n).
+\]
+In particular the intensity follows a scalar recursion independently
+of the varying phase. We have \(0\le x_n\le 1/(n+4)\), since
+\(x_0\le1/4\) and the reciprocal increases by \(1/(1-x_n)\)
+wherever defined. At interior points this increment tends to
+one, so \(nx_n\to1\). Both endpoints have \(x_n=0\) identically.
+The convergence of \(nx_n\) cannot be uniform. But
+\[
+                         nx_n m\longrightarrow m
+                         \quad\text{uniformly}.
+\]
+Indeed \(nx_n\) increases, since its successive difference is
+\(x_n(1-(n+1)x_n)\). Apply Dini's theorem to the continuous functions
+\(nx_n m\).
+
+To remove the uncontrolled phase put \(c=1-2\zeta\), a nonzero
+purely imaginary number, and \(H_0=F(c,0)\). The following
+identity is exact:
+\begin{align*}
+ V_n&=W_{n+1}(Z W_{n+1}Z),\\
+ V_n-I&=x_n F\big(c+(\zeta^2-1)x_n,-c b_{n+1}\big).
+\end{align*}
+Thus the matrix multiplying \(x_n\) tends uniformly to \(H_0\).
+To supply the missing factor \(m\), form the words
+\(Y_n=BV_nB\), \(R_n=ZY_nZ\), \(D_n=Y_nR_n^*\). Directly,
+\[
+      BH_0B-ZBH_0BZ=mF(0,4c).
+\]
+Since \(nx_n\le1\), \(R_n\to I\) uniformly and \(nx_nm\to m\)
+uniformly, we obtain
+\begin{equation}\label{eq:seed}
+            n(D_n-I)=n(Y_n-R_n)R_n^*\longrightarrow mF(0,4c)
+\end{equation}
+in the algebra norm. This proves accessibility of a field nonzero
+on the whole open interval.
+\qedref{\code{Continuum.start}, \code{a\_recur}, \code{b\_recur},
+\code{logistic}, \code{x\_bound}, \code{universal}, \code{scaled\_limit},
+\code{cancel}, \code{trans\_H}, \code{drive\_velocity}, \code{seed}.}
+
+\subsection{Separating the parameters}
+
+For a real continuous function \(p\), suppose \(p F(0,c)\) is
+accessible. Conjugating by \(T\) multiplies the off-diagonal
+coordinate by \(\bar\zeta\). Real linear combinations therefore
+give \(p F(0,z)\) for every complex \(z\). Further,
+\[
+      B\big(p F(0,c)\big)B=2mpH_0+(1-2t^2)pF(0,c).
+\]
+Conjugation by \(Z\) preserves the first summand and negates the
+second. Each summand is consequently accessible. Starting from
+\cref{eq:seed}, the transverse coefficients thus include
+\(mP(1-2t^2)\) and the diagonal coefficients include
+\(m^2P(1-2t^2)\) for every real polynomial \(P\).
+
+The function \(1-2t^2\) separates the points of \([0,1]\).
+By Stone--Weierstrass and closedness these conclusions hold for
+arbitrary continuous multipliers of \(m,m^2\). Each principal
+ideal is dense in the functions vanishing at both endpoints.
+For example, for \(u=m\) or \(m^2\) approximate such an \(f\)
+by \(uf/(u+\delta)\) as \(\delta\downarrow0\), splitting the
+interval into a neighborhood of the two endpoints and its compact
+complement. This gives every continuous traceless skew-Hermitian
+field vanishing at both endpoints.
+\qedref{\code{Continuum.plane}, \code{initial\_plane}, \code{mix\_identity},
+\code{drive\_split}, \code{separates}, \code{multiply}, \code{principal},
+\code{horizontals}, \code{verticals}.}
+
+\subsection{Passing through the antipode}
+
+Let \(U\) be a special unitary path with identity endpoints.
+If \(U\) avoids \(-I\), the expression
+\[
+ X=\frac{U-h(U)I}{\operatorname{sinc}(\theta)},\qquad
+ \theta=\arccos h(U),\qquad
+ \operatorname{sinc}(x)=\begin{cases}\sin(x)/x&x\ne0,\\1&x=0\end{cases}
+\]
+defines an accessible field. It is continuous, traceless and
+skew-Hermitian, and vanishes at the endpoints. Diagonalizing
+at each point gives \(\exp X=U\).
+
+For general \(U=F(a,b)\), approximate \(\Re b\) uniformly by \(mP\)
+with \(P\) a nonzero real polynomial, using the preceding ideal
+argument and polynomial approximation. The possible interior zeros
+of \(mP\) form a finite set. Choose \(\alpha\in\R\) arbitrarily
+small so that \(\Im b+\alpha m\) is nonzero at all these points.
+With \(b'=mP+i(\Im b+\alpha m)\), the path
+\[
+                   \frac{F(a,b')}{\sqrt{|a|^2+|b'|^2}}
+\]
+has the original endpoints and avoids \(-I\), since \(b'\) is
+nonzero throughout the interior. The denominator tends uniformly
+to one as the perturbations shrink. These paths therefore converge
+uniformly to \(U\). Closedness of \(H\) completes the proof of
+\cref{th:interval}.
+\qedref{\code{Continuum.exp\_logStep}, \code{decompose}, \code{arc},
+\code{dense\_avoid}, \code{adjust\_mem}, \code{based\_mem},
+\code{classification}, \code{uniform\_words}.}
+
+The last construction applies even to a target which spends a
+whole subinterval at \(-I\). It does not give an economical word
+length. The nested commutators alone can double the number of
+letters at each step of the scalar recursion. In the verifier
+application the question remains whether the settings themselves
+ever coalesce at zero.

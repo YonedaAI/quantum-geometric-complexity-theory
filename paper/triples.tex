@@ -1,0 +1,120 @@
+\section{Three predetermined transpositions}\label{sec:triples}
+
+The two words in a collision from \cref{th:relay} can differ
+throughout their encodings. Here we require them to agree
+outside three bit positions chosen before the program is given.
+Number the bits of a word starting at zero. Write \(x\succ_{ij} y\)
+when \(i<j\), the two words are identical except at \(i,j\), and
+the bits at \(i,j\) are \(01\) in \(x\) and \(10\) in \(y\).
+
+\begin{theorem}\label{th:triples}
+Let \(D=\{(7,15),(15,23),(7,23)\}\) and let \(E\subseteq D\).
+The following are equivalent.
+\begin{enumerate}
+\item Every polynomial-time bit \(f\) takes the same value on
+a satisfiable word \(x\) and an unsatisfiable word \(y\) with
+\(x\succ_{ij} y\) for some \((i,j)\in E\).
+\item \(\Ptime\ne\NP\) and \(E=D\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The first assertion rules out the SAT characteristic function
+as a polynomial-time bit. If a pair is missing, every remaining
+pair contains the third position. Reading that position, with a
+default value for short words, separates every allowed pair.
+
+For the converse we describe the encodings explicitly. Let
+\(\varphi\) be a CNF of encoded length \(m\) whose clauses each
+have three literals on distinct variables. Use variables
+\(z_0,z_1,z_2,z_4\) and two new indicators \(L_{u,+},L_{u,-}\)
+for each original variable \(u\). Replace each literal by its
+positive indicator and adjoin the clauses
+\[
+ z_2\vee\neg L_{u,+}\vee\neg L_{u,-}.
+\]
+When \(z_2=0\), the indicators set to one form a consistent
+partial assignment meeting every original clause. Conversely
+every satisfying assignment gives such indicators. With
+\(z_2=1\) all indicators can be one.
+
+Prepend the following six binary clauses, with \(i=1,2,4\)
+respectively for words \(X_1,X_2,X_4\).
+\[
+ (\neg z_i\vee z_0),\quad
+ (\neg z_0\vee z_1),\quad (\neg z_0\vee\neg z_1),\quad
+ (z_0\vee z_1),\quad
+ (\neg z_4\vee z_0),\quad(\neg z_4\vee\neg z_1).
+\]
+They impose \(z_0=z_4=z_i=0,\ z_1=1\).
+Between these clauses and the ternary part put \(m\) binary
+clauses pinning fresh variables to the bits of a tag \(j<2^m\).
+Their second literal is \(z_0\). Thus for every tag the three
+truth values in order are
+\begin{equation}\label{eq:triples}
+ (0,\ind_{\varphi\ {\rm satisfiable}},1).
+\end{equation}
+The unshifted numbers of the indicators are \(4u+8,4u+9\).
+Tag variable \(k\) has number \(4k+3\). Add \(2^{m+4}\) to
+every number. The resulting names have width \(m+5\). The
+first name varies only in its three low bits, which in the
+framed encoding occur at positions \(7,15,23\). Consequently
+\(X_2\succ_{7,15}X_1,\ X_4\succ_{15,23}X_2,\ X_4\succ_{7,23}X_1\).
+All three words are computable in polynomial time, even with
+the tag supplied in unary. Their length \(n\) is bounded by
+a polynomial \(U(m)\).
+
+If none of these pairs yields the asserted collision, the
+two extreme words have opposite colors. The middle word has
+the color of the extreme word with its own truth value.
+Therefore \(f(X_2)\oplus f(X_1)\) agrees with the middle
+truth value on all such formulas. The polynomial reduction
+to exact three-literal clauses with distinct variables now
+contradicts \(\Ptime\ne\NP\).
+\end{proof}
+\qedref{\path{QGCT.Triples.Front.low}, \path{middle}, \path{high},
+\path{located}, \path{word_time}, \path{QGCT.Triples.escape},
+\path{three_sites}, \path{minimal}.}
+
+\subsection{Keeping the same pair after changes}
+
+The construction also gives the following strengthening. Assume
+\(\Ptime\ne\NP\), fix \(f\) as above and put \(b(n)=a(n+1)^d\).
+There are arbitrarily large instances with a single pair of
+positions and a single color such that, after an arbitrary
+Boolean relabeling of the colors and changes on at most \(b(n)\)
+words, \(2^h>b(n)\) pairs survive with distinct tags. The pair
+of positions, original color and \(h\) can all be chosen
+before the changes. In particular, even changes on shorter
+words can be charged against the same budget.
+
+To see this, put \(q=16(b(U(m))+1)\). Eventually \(2q+1<2^m\).
+A majority of the first \(2q+1\) comparisons
+\(f(X_2)\oplus f(X_1)\) is a polynomial-time predicate. It
+must be wrong for arbitrarily large \(m\), since finitely
+many exceptions could be tabulated. More than \(q\) tags
+then give the wrong comparison. Partition them by the two
+extreme colors. On a part of size greater than \(4(b(n)+1)\)
+both are fixed. If the middle truth is one, the middle and
+low colors coincide. If it is zero, the middle and low colors
+differ, so the high color coincides with one of them. In
+each case a fixed pair works across the part.
+
+The tag clauses occupy the same locations for all three
+variants. Every word with the prescribed initial segment for a
+tag is excluded from the corresponding regions of all other
+tags. Discard a whole region for each edited word it contains.
+This leaves at least \(2^h\) regions for
+\(h=1+\lfloor\log_2(b(n)+1)\rfloor\). All surviving pairs have
+one common color after relabeling. Positive words with different
+tags have disjoint verifier supports, since they require
+incompatible values on a tag variable. With any surviving
+negative word they give the packing of \cref{th:relay}.
+At odd degree the common color therefore also gives the
+identity sector and the reconstruction bound of
+\cref{cor:joint}. If the edited answers agree with SAT on
+formulas of clause width at most two, each such region
+contains a separate, unedited violation of the ternary
+deletion equation described below.
+\qedref{\path{QGCT.Triples.extract_slice}, \path{abundant},
+\path{Slice.fixed}, \path{Slice.stable}, \path{transfer}.}

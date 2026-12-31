@@ -1,0 +1,80 @@
+\section{Entropy inside large prices}\label{sec:entropy}
+
+A price that gives a large bound for just one output must admit a collection of wires which are almost additive even though no function of them is much more expensive than any one of them. This is a consequence of the gate inequalities and submodularity. There is no randomness in the choice of the wires.
+
+\subsection{Extraction of a common background}
+
+For a pool \(G\), let \(r_G(T)=\max_{f\in G}p(f\mid T)\), with value zero for \(G=\varnothing\). We will use \(G=\Post(z)\) for some finite tuple \(z\) of Boolean functions. These pools are closed under arbitrary Boolean operations.
+
+\begin{lemma}[Conditional cube]\label{lem:cube}
+Let \(d,R\) be nonnegative integers and \(N=d^2+1\). If
+\begin{equation}\label{eq:threshold}
+       p(\{f\})>N\big(b+n(R+4b)\big)
+\end{equation}
+for some \(f\), there exist a background \(T\), an integer \(r>R\) and a tuple \(Z=(Z_1,\ldots,Z_d)\) of wires with
+\begin{equation}\label{eq:cube}
+       p(\{Z_1,\ldots,Z_d\}\mid T)\ge(d-1)r,\qquad
+       p(g\mid T)\le r\quad(g\in\Post(Z)).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For each \(G\) minimize \(p(T)+N r_G(T)\). At a minimizer, writing \(r=r_G(T)\), we have for all \(S\)
+\begin{equation}\label{eq:stationary}
+                 Nr\le p(S\mid T)+N r_G(T\cup S).
+\end{equation}
+Suppose all these minima for \(G=\Post(z)\) have radius at most \(R\). Start with no input coordinates, when every reading is constant and the minimum is at most \(Nb\). On adding one input coordinate, a new reading is the multiplexer of its two restrictions to that coordinate. A negation, two conjunctions and one disjunction give this multiplexer. Thus at the old minimizer its new radius is at most \(2r+4b\). Minimizing again, the objective increases by at most \(N(R+4b)\). With all \(n\) coordinates available, the minimum bounds the price of every singleton, contradicting \eqref{eq:threshold}.
+
+Choose a minimizing background with \(r>R\). Starting with \(S_0=\varnothing\), successively adjoin \(Z_{i+1}\) attaining \(r_G(T\cup S_i)\). The cost of \(S_i\) over \(T\) is at most \(ir\). By \eqref{eq:stationary}, each of the first \(d\) increments is at least \(r-dr/N\), giving a total of at least \(dr-d^2r/N\). Closure of \(G\) gives the second part of \eqref{eq:cube}. Repetitions of the selected wires cause no problem.
+\end{proof}
+
+\subsection{Simultaneous balanced readings}
+
+A reading \(Y:\Omega\to\mathcal Y\) on a finite nonempty source is balanced if all nonempty fibers have the same size. Put \(m=|\Omega|\) and \(d=\lfloor\log m\rfloor\). Choose an injection \(\iota:\B^d\hookrightarrow\Omega\). Given readings \(X_i\) on \(\Omega\), let \(A_i\) consist of every Boolean predicate on \(X_i(\iota(Z))\). Write \(A_J=\bigcup_{i\in J}A_i\). Suppose for every \(J\) there is a balanced \(Y_J\) whose fibers are exactly the equivalence classes of agreement on \((X_i)_{i\in J}\). Write \(K_J=|\im Y_J|\) and \(R_J=m/K_J\).
+
+\begin{lemma}[Coding error]\label{lem:coding}
+For a constant \(B\) depending only on this finite experiment, if \eqref{eq:cube} holds and \(r>Bb\), then
+\[
+   \left|\frac{p(A_J\mid T)}r-\log K_J\right|\le4
+   \quad\text{for every }J.
+\]
+\end{lemma}
+\begin{proof}
+The label of \(Y_J\) uses \(\lceil\log K_J\rceil\) bits. Each bit is a Boolean reading of \(Z\) and costs at most \(r\). All of \(A_J\) follows by a finite decoder. Conversely, choose an index within each fiber of \(Y_J\). Its \(\lceil\log R_J\rceil\) bits together with the equality predicates for every value of every \(X_i\), \(i\in J\), recover the source element, hence \(Z\) by injectivity. Extend both decoders arbitrarily off the used codewords. By \cref{lem:substitute}, their costs are bounded in gate units solely in terms of their arities. Let \(B\) bound the sum of both decoder costs for each of the finitely many \(J\). Then
+\begin{align*}
+ p(A_J\mid T)&\le\lceil\log K_J\rceil r+Bb,\\
+ (d-1)r&\le p(A_J\mid T)+\lceil\log R_J\rceil r+Bb.
+\end{align*}
+Use \(d>\log m-1\) and \(\log m=\log K_J+\log R_J\). No distribution on the selected wires is assumed. In particular the injection need not use every element of the source.
+\end{proof}
+
+\subsection{From counts to probabilities}
+
+\begin{proof}[Proof of \cref{th:transfer}]
+Let the target law be \(\mu\) on a finite set \(\Omega_0\). Make \(1+\lfloor k\mu(x)\rfloor\) copies of each point \(x\). The uniform distribution on the resulting set \(U\), viewed on \(\Omega_0\), converges to \(\mu\). Entropies of all subtuples converge together, by continuity of \(-u\log u\) at every \(u\in[0,1]\), including zero.
+
+Now replicate each point in \(U\) exactly \(t\) times and take the set of all permutations of the resulting \(a=t|U|\) positions as the new source. Each coordinate reads the full word of its values in permuted order. For subtuple \(J\) the tuple of words and the word of tuples determine each other. The latter has a fixed histogram with counts \(t n_y\), where \(n_y\) counts the occurrences of \(y\) on \(U\). Every such word is produced by exactly \(\prod_y(t n_y)!\) permutations. This proves simultaneous balance and gives
+\[
+               K_J=\frac{a!}{\prod_y (t n_y)!}.
+\]
+This is the finite type construction used in the entropy and group correspondence \cite{chanyeung}. Dividing \(\log K_J\) by \(a\) gives the entropy on \(U\) in the limit \(t\to\infty\), by the first-order factorial estimate. Terms with \(n_y=0\) contribute zero. Choose \(k\), then \(t\), so that all errors from the target entropies are below \(\eps/2\), and \(4/a<\eps/2\).
+
+For this fixed experiment use \cref{lem:cube} with \(R=Bb+D\), where \(B\) is from \cref{lem:coding}. Its threshold is at most \((d^2+1)(B+5)(n+1)(b+D)\). The bundles just constructed and the scale \(q=ar>D\) now have the required error by \cref{lem:coding}.
+\end{proof}
+
+The alphabet in this proof can be large even for a simple distribution. Each reading is represented by a group of available functions, and the same group is used in every union in which it occurs. The proof gives no reduction to one wire per original reading.
+
+\begin{corollary}[Robust inequality obstruction]\label{cor:obstruction}
+Let \(c_J\in\R\) and suppose \(L(h)=\sum_J c_J h(J)>0\) on some finite Shannon entropy profile \(h\). There is a constant \(K_L\) such that if
+\[
+     \sum_J c_J p(A_J\mid T)\le D
+       \quad\text{for every }T\text{ and every family }(A_i)_{i\in I},
+\]
+where \(D\in\N\), then \(p(\{f\})\le K_L(n+1)(b+D)\) for every \(f\).
+\end{corollary}
+\begin{proof}
+Set \(\eps=L(h)/(2+2\sum_J|c_J|)\). Any profile within \(\eps\) of \(h\) in the maximum norm has score greater than \(L(h)/2\). Choose an integer \(m>2/L(h)\) and apply \cref{th:transfer} with minimum scale \(mD\). Multiplying the resulting strict inequality by \(q\) contradicts the assumed bound. Absorb \(m+1\) into the constant.
+\end{proof}
+
+The prices in \cref{th:main} can be fixed once for all \(n\) before any distribution is specified. Their maximum price in gate units divided by \(n+1\) tends to infinity. Thus every fixed finite entropy vector is approximated by each sufficiently late price. Every fixed inequality in \cref{cor:obstruction} is violated by arbitrarily many gate units along this very sequence.
+
+\qedref{\path{QGCT.Entropy.find_cube}, \path{QGCT.Entropy.Reads.approx}, \path{QGCT.Entropy.Types.tendsto_log_card}, \path{QGCT.Entropy.universal}, \path{QGCT.Entropy.obstruction}, \path{QGCT.Entropy.eventually_simulates} and \path{QGCT.Entropy.eventually_violate}.}

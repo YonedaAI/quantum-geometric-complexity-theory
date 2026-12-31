@@ -1,0 +1,79 @@
+\section{How many tests can certify a shared circuit bound?}\label{sec:boundary}
+
+A test in \cref{eq:coverage} can also be used without assigning any
+weights. This change matters. The minimum number of rules covering a
+family of tests can be much larger than the value obtained by
+weighting those tests. We give an exact formulation and a size
+requirement for the family. For related forms of the fusion method,
+see \cite{fusion,frontierfusion,pich}.
+
+A rule \(e=(o,v)\) specifies an operation and a tuple of \emph{truth
+tables}. It exits \(U\) if all of \(v\) belong to \(U\) and \(o(v)\)
+does not. A cut for \(T\) is a pool \(U\supseteq E_n\) for which
+\(T\not\subseteq U\). For a family \(\mathcal A\) of such cuts let
+\(\tau(\mathcal A)\) be the least number of rules such that every
+\(U\in\mathcal A\) has an exit among the chosen rules. There is no
+execution order in this definition.
+
+\begin{theorem}[Integral rule cover]\label{th:cutcover}
+For every simultaneous target \(T\),
+\[
+ C(T)=\tau\bigl(\{U:E_n\subseteq U,\ T\not\subseteq U\}\bigr).
+\]
+If \(\mathcal A\) is any subfamily and \(S\) is another target with
+\(S\not\subseteq U\) for every \(U\in\mathcal A\), then
+\(\tau(\mathcal A)\le C(S)\).
+\end{theorem}
+\begin{proof}
+Record the semantic rule of each line of a program for \(S\). For each
+cut in the subfamily, the first line outside it is an exit. Repeated
+records may be merged. This proves the second assertion and one
+direction of the first.
+
+For the other direction take a cover of all cuts for \(T\). Starting
+from \(E_n\), whenever the current pool fails to include \(T\), fire
+any selected exit. This is an executable gate since its operands are
+present. A fired rule can never again be an exit, since its output
+stays in the pool. This gives a program of length at most the size
+of the cover.
+\end{proof}
+
+In particular, a family certifying a bound \(s\) must include some
+pool containing \(S\) for \emph{each} \(S\) of cost below \(s\).
+For example, suppose the tests for a function use only its values on
+prescribed rows. If a cheap function agrees on all those rows, every
+test excluding the target also excludes the cheap function.
+
+\begin{theorem}[Size of a certificate]\label{th:cutmass}
+Let \(\mathcal A\) be \(M\) cuts for a singleton \(\{f\}\) and let
+\(s\le\tau(\mathcal A)\). Put \(W=40+2816n\). For all integers
+\(j\ge0\),
+\[
+      W^j (s-j)_+\le (W-1)^j M,\qquad
+      2^j\bigl(s-(W-1)j\bigr)_+\le M.
+\]
+In particular \(M<2^j\) implies \(s\le (W-1)j\).
+\end{theorem}
+\begin{proof}
+On any nonempty remaining subfamily of size \(u\), put weight one
+on each test. Let \(b\) be the largest number of remaining cuts
+exited by a single rule. The marginal cost at that rule's operands
+is precisely its exit count. The singleton value is \(u\).
+By \cref{eq:coverage}, \(u\le Wb\). Choose a maximizing rule and
+remove its cuts. At most \((1-1/W)u\) remain. Repeat for \(j\)
+steps or until the list is empty. Since at least \(s\) rules are
+needed and one can finish with one rule per remaining cut, at least
+\((s-j)_+\) must remain. This proves the first inequality. For the
+second, use \((1+1/(W-1))^{W-1}\ge2\) and take \((W-1)j\) steps.
+\end{proof}
+
+Thus a list of at most \(2^{\mathrm{poly}(n)}\) cuts has at most
+polynomial cover number. An implicitly specified family can be much
+larger. The distinction makes it important to count the tests
+represented by a description separately from the bits in that
+description. The result also permits a program for an easy target
+to be surrounded by many redundant tests.
+
+\qedref{\path{QGCT.Boundary.extend}, \path{extract},
+\path{exact_cost}, \path{obstruction}, \path{density}, \path{mass},
+\path{exponential} and \path{polynomial_cap}.}

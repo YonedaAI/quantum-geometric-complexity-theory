@@ -1,0 +1,296 @@
+\section{Exact memory and unique continuation}\label{sec:tomography}
+
+How long can two experiments agree before disagreeing for the
+first time? One question asks for the least dimension explaining
+the measured table. Another asks whether it determines all
+unmeasured entries, even in a much larger ambient space. We give
+rank tests for both. The underlying group is \(C_2*C_2\).
+For general treatments of positive definite extension on groups
+see \cite{bakonyifree,bakonyiam}. We use the geometry of the two
+involutions to keep the dimension and continuation length exact.
+
+\subsection{Two finite Gram tests}
+
+For probes \(x_1,\ldots,x_a\), the data through \(N\) consist
+of the complex amplitudes
+\[
+            m_{ij}(w)=\langle x_i,A_wx_j\rangle,\qquad |w|\le N .
+\]
+Products of noncommuting self-adjoint operators can have nonreal
+expectation. We do not interpret these entries as probabilities
+of successive projective measurements.
+
+Write \(u^*\) for the reversal of \(u\). With indices \((i,u)\)
+for \(|u|\le L\), put
+\begin{align*}
+   G_L(iu,jv)&=m_{ij}(u^*v),&
+   K_{L,b}(iu,jv)&=m_{ij}(u^*bv),\\
+   D_{L,b}&=\begin{pmatrix}G_L&K_{L,b}\\K_{L,b}&G_L\end{pmatrix}.
+\end{align*}
+Use \(K_{L,b}\) and \(D_{L,b}\) only when \(2L+1\le N\).
+Cancellation requires \(m_{ij}(ubbv)=m_{ij}(uv)\) whenever
+both entries are specified.
+
+\begin{theorem}[Memory]\label{th:memory}
+A table passing cancellation is realizable in dimension \(d\)
+precisely under the following conditions.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Horizon & Positivity & Dimension required\\
+\midrule
+\(2L\)   & \(G_L\succeq0\) & \(d\ge\rank G_L\)\\
+\(2L+1\) & \(D_{L,b}\succeq0\) for each \(b\) &
+              \(d\ge\max_b\rank D_{L,b}\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The worst case over realizable tables is exactly \(a(N+1)\).
+\end{theorem}
+\begin{proof}
+In a realization \(G_L\) is the Gram matrix of \(v_{iu}=A_u x_i\).
+The doubled matrix is the Gram matrix of \((v,A_bv)\). These
+identities prove necessity, including cancellation.
+
+For sufficiency, suppose two lists \(v_j,y_j\) have equal Gram
+matrices and \(\langle v_i,y_j\rangle=\langle y_i,v_j\rangle\).
+The span of the sums \(v_j+y_j\) is perpendicular to the span of
+the differences. Reflection in the former exchanges \(v_j,y_j\).
+
+For an even window factor \(G_L\) in its rank, adding zero coordinates
+as needed. Pair \(v_{iu}\) with \(v_{i,bu}\) for \(|u|<L\).
+The two identities for reflection follow from cancellation and the
+definition of \(G_L\). For an odd window factor each \(D_{L,b}\)
+separately. The first halves have the same Gram matrix and so can
+be aligned by a unitary on \(\C^d\). The second half of each
+factorization supplies all the partners for that letter. When
+\(|u|<L\), the partner agrees with \(v_{i,bu}\), as the squared
+norm of their difference is zero by cancellation. Reflecting
+constructs both gates. Induction from the empty word recovers
+all \(v_{iu}\). Splitting a word at its middle gives every
+specified entry, with the middle letter retained for odd length.
+
+Write \(V_L\) as in \cref{sec:rotation}, and
+\(W_{L,b}=V_L+A_bV_L\). We have
+\[
+ V_L\subseteq W_{L,b}\subseteq V_{L+1},\qquad
+             V_{L+1}=W_{L,0}+W_{L,1}.
+\]
+Each inclusion costs at most \(a\) dimensions because a new
+alternating word has one of two possible first letters. Thus the
+ranks of \(G_L,D_{L,b}\) are at most \(a(2L+1),a(2L+2)\),
+respectively. For the even case take the cyclic example of
+\cref{th:alltests}. For the odd case use the cyclic example
+at radius \(L+1\). Since then \(\dim V_{L+1}=a(2L+3)\),
+each intermediate rank must be \(a(2L+2)\).
+\end{proof}
+
+\qedref{\code{Tomography.positive\_rank}, \code{exchange},
+\code{two\_tables}, \code{even}, \code{odd}, \code{cap}, \code{tight}.}
+
+\subsection{When the continuation is unique}
+
+For a realizable table let \(r_L=\rank G_L\) and
+\(s_{L,b}=\rank D_{L,b}\). A window determines a later window
+if any second experiment agreeing up to the first length gives
+identical entries up to the second length. The positive assertions
+below allow different spaces and probes. Each negative assertion
+has a witness on the original space with the original probes.
+
+\begin{theorem}[Continuation]\label{th:continuation}
+The following tests use only entries of the indicated window.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Window & Determines the next length & Determines all lengths\\
+\midrule
+\(0\) & \(r_0=0\) & \(r_0=0\)\\
+\(2L+1\) & \(\min_b s_{L,b}=r_L\) & \(\max_b s_{L,b}=r_L\)\\
+\(2L+2\) & \(\min_b s_{L,b}=r_{L+1}\) &
+             \(\min_b s_{L,b}=r_{L+1}\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+An odd window which determines the next two lengths determines
+all lengths. In dimension \(d\) the window through \(2(d-r_0)+1\)
+always suffices. For a single unit probe the worst identification
+length is exactly \(2d-1\).
+\end{theorem}
+
+\begin{proof}
+Two families with equal Gram matrices induce an isometry between
+their spans, taking each vector to its counterpart. For inclusion
+of one family in another, the isometries restrict consistently.
+This follows by taking the span of the corresponding pairs in the
+product of the two spaces. Either coordinate projection is injective
+on this span by equality of norms.
+
+At an odd horizon the two isometries on \(W_{L,b}\) agree on
+\(V_L\). If one branch equals \(V_L\), the other branch already
+contains all of \(V_{L+1}\). Its isometry identifies the states of
+length at most \(L+1\) and thus fixes \(G_{L+1}\). If both branches
+equal \(V_L\), this space is invariant and the common isometry
+intertwines both gates. At an even horizon the isometry on
+\(V_{L+1}\) identifies both \(W_{L,b}\). Each \(W_{L,b}\) is
+invariant under \(A_b\), which exchanges the two halves of its
+generating family. If both equal \(V_{L+1}\), we again obtain an
+intertwiner on the whole reachable space.
+
+For necessity at even length fix \(b\) and write \(D=W_{L,b}\),
+\(K=(I+A_b)V_L\subseteq D\). Denote reflection in a subspace \(F\)
+by \(S_F=2P_F-I\). Replace the one gate \(A_b\) by either
+\(S_K\) or \(S_KS_D\). These are involutive isometries since the
+reflections commute. Both agree with \(A_b\) on \(V_L\), so every
+state through \(L+1\) is unchanged. If the next measurements agree
+then for every generating state \(v\) of \(V_{L+1}\),
+\[
+                 \langle v,S_Kv\rangle=\langle v,S_KS_Dv\rangle .
+\]
+The difference of the two operators is \(-2P_{D^\perp}\).
+Hence \(v\in D\), as required.
+
+At odd length suppose that both branches grow. Choose
+\(y=A_0 v\) and \(z=A_1 w\) outside \(V_L\), where \(v,w\)
+are generating states of \(V_L\). There is a unit vector
+\(u\in V_L^\perp\) having nonzero inner product with both \(y,z\).
+Use a normalized residual of either vector, or their normalized sum
+when the residuals are perpendicular. The reflection
+\(S=I-2uu^*\) fixes \(V_L\). Replacing \(A_1\) by \(SA_1S\)
+leaves the states through \(L\) unchanged and preserves both
+doubled Gram matrices. But \(\langle y,Sz\rangle\ne\langle y,z\rangle\),
+so the next even window changes. If two more lengths are forced,
+the even test applies as well. A branch then equals both \(V_L\)
+and \(V_{L+1}\), proving full invariance. At length zero take
+the identity and its negative on the same space.
+
+Until a plateau, the dimension of \(V_L\) increases by at least
+one per step. This proves the dimension bound. For sharpness on
+\(\mathbb Z/d\mathbb Z\), start with \(e_0\) and use the
+permutations \(j\mapsto-j,\ j\mapsto1-j\). One reflection fixes
+the initial state. At each length one alternating word shortens
+by deleting its final letter, so one branch always stops and
+\(\dim V_L\le L+1\). A plateau would already contain every
+coordinate vector, since the product translates by one. Thus for
+\(d\ge2\) the odd window at \(L=d-2\) forces the next length
+but leaves later data undetermined. The example at \(d=1\)
+follows from the length-zero test.
+\end{proof}
+
+\qedref{\code{Tomography.FullStep.forces}, \code{Flat.forces},
+\code{Stopped.forces}, \code{even\_next}, \code{odd\_later},
+\code{unique\_even\_rank}, \code{next\_odd\_rank},
+\code{unique\_odd\_rank}, \code{horizon\_all},
+\code{Necklace.first\_difference}.}
+
+\subsection{A selection rule makes every dimension saving permanent}
+
+Suppose a single unit probe has \(m(w)=0\) whenever \(|w|\)
+is odd. This happens, for instance, when each observable exchanges
+two orthogonal subspaces and the initial state occupies only one.
+Write \(\mu_N\) for the least dimension realizing entries through
+length \(N\) and \(\mu_\infty\) for the least dimension realizing
+every entry, with value infinity if no finite realization exists.
+
+\begin{theorem}[Permanent compression]\label{th:permanent}
+For any such probe,
+\[
+                  \mu_N=\min(N+1,\mu_\infty).
+\]
+There are experiments agreeing through \(N\) and differing at
+\(N+1\) exactly when \(\mu_N=N+1\). Here the alternatives are
+unrestricted pairs of isometric involutions. They need not obey
+the odd selection rule beyond the measured interval.
+\end{theorem}
+\begin{proof}
+The key constraint is that \(\dim W_{L,b}\) is even. In each
+pair \((A_w x,A_bA_w x)\) put the even-length member first.
+All first members are orthogonal to all second members by the
+selection rule. The two lists have equal Gram matrices since
+\(A_b\) exchanges them. This splits the branch into two orthogonal
+spaces of equal dimension. With just one probe the growth bound now
+forces
+\[
+              s_{L,b}=r_L+(r_L\bmod 2),\qquad
+              s_{L,b}\le r_{L+1}\le s_{L,b}+1.
+\]
+In particular both branches have the same dimension. At each of
+the two horizons \(2L,2L+1\), the continuation test holds exactly
+when \(r_L\) is even. For the first of these use the second
+inequality at \(L-1\), treating length zero separately.
+
+Before the first even \(r_L\), we have \(r_L=2L+1\) by induction
+from \(r_0=1\). Thus every undetermined horizon has
+\(\mu_N=N+1\) and ambiguity at the next length. At every determined
+horizon \(\mu_N\le N\) and the realizing experiment of minimal
+dimension must agree on every later word. Finally, if \(\mu_N\le d\)
+with \(d\le N\), restrict the table to length \(d\). Its
+continuation is forced, so \(\mu_\infty\le d\). This proves the
+formula, including the possibility of unbounded growth.
+\end{proof}
+\qedref{\code{Tomography.Graded.balanced}, \code{leg}, \code{recognize},
+\code{decides\_next}, \code{rigidity}, \code{compression}.}
+
+\subsection{An exact transfer at every observation length}
+
+Keep the vector \(\psi\) of \cref{sec:hankel}. On the two ports
+above \(w_j\) use \(J\) and \(R_{z_{k(j)}}\) of
+\cref{sec:rotation}. Both fix the unused empty address.
+The operators preserve the length of a complete address. Each
+exchanges ports, so every odd return to \(\psi\) vanishes.
+
+\begin{theorem}[Memory transfer]\label{th:memorytransfer}
+Put \(d=\lfloor N/2\rfloor\). For the experiment just defined,
+the following are equivalent over any finite base field.
+\begin{enumerate}
+\item The table through \(N\) needs \(N+1\) dimensions.
+\item Another choice of reflections on the same space with the
+same initial vector agrees through \(N\) and differs at \(N+1\).
+\item The paired Frobenius matrix of \cref{sec:marked} detects
+level \(d\) in the sense of \cref{th:structural}.
+\item For some cutoff \(M\), the unmarked matrix \(B_{M,d}\)
+detects level \(d\).
+\end{enumerate}
+For the binary verifier in \cref{cor:binary}, these equivalent
+conditions hold at every \(N\) in mode zero if and only if
+\(\Ptime\ne\NP\).
+\end{theorem}
+
+\begin{proof}
+Let \(r\) be the number of distinct phases present. We claim
+\(\mu_\infty=2r\), also for infinite \(r\).
+For the upper bound at finite \(r\), divide the two amplitudes
+at each address \(w_j\) by \(2^{-(j+1)/2}\). The resulting pair,
+for a fixed word, depends only on the phase. The same is true for
+all linear combinations. Thus two coordinates per phase specify
+every reachable state. Every \(V_L\) has dimension at most \(2r\)
+and \cref{th:permanent} gives the global bound.
+
+For the reverse inequality take any finite selection of \(l\)
+distinct phases. On the first port the states
+\((A_0A_1)^j\psi\), \(0\le j<l\), have normalized amplitudes
+\(z^j\) and vanish on the second port. Applying \(A_0\) to these
+states exchanges the roles of the two ports. Evaluation on the
+selected phases gives two nonsingular Vandermonde matrices, so
+at least \(2l\) dimensions are required. Indeed, equality of all
+moments implies equality of the Gram matrices of any family of
+word states.
+
+The phases distinguish the levels. Their indices form an initial
+segment, hence \(N<2r\) holds exactly when \(d\) occurs. Now
+apply \cref{th:permanent,th:hankel,th:structural} and the paired
+readout \eqref{eq:markedread}. The last assertion follows from
+\cref{cor:binary}.
+\end{proof}
+
+Thus the least dimension explaining a finite window, the next
+unmeasured entry, a two-site tensor price and the least degree
+of an orbit separator encode the same level test. The theorem
+does not give a uniform lower bound on the size of a nonzero
+Gram determinant. In particular the phase of a single very late
+record has full algebraic weight in this test even though its
+probability is exponentially small in its index.
+
+\qedref{\code{Interferometer.blocks}, \code{selection},
+\code{separates}, \code{surjects}, \code{exact\_cost},
+\code{infinite}, \code{window}, \code{ambiguous\_iff},
+\code{local\_transfer}, \code{binary}.}

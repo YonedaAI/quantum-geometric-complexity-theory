@@ -1,0 +1,316 @@
+\section{A common test for four structures}\label{sec:moments}
+
+We now compare circuits on the \emph{input} space. The same experiment
+has two forms. In the first we specify a translation when performing
+the test and require the inequality for every translation. In the
+second we average over translations, which gives an invariant at the
+cost of a much larger space. Both start from the finite game behind
+the circuit anti-checkers of Lipton and Young \cite{liptonyoung}.
+An anti-checker is a list of labelled inputs on which all circuits
+within a size budget make many errors.
+
+\subsection{The two possible small supports}
+
+On \(X=\mathbb F_2^n\) put \(\sigma_f(x)=(-1)^{f(x)}\). Take
+\(H\subseteq\F_n\) with \(|H|\le 2^q\), an integer \(B\ge1\), and set
+\[
+ L=16B^2(n+1),\qquad m=16B^2(q+n+2).
+\]
+For an ordered list \(z\in X^m\), possibly with repetitions, define
+\[
+              c_z(f,g,a)=\sum_{i=1}^m\sigma_f(z_i)\sigma_g(z_i+a).
+\]
+Call \(z\) separating at \(B\) if \(B|c_z(f,g,a)|<m\) for
+every \(g\in H\) and \(a\in X\). The labels \(f(z_i)\) are the only
+values of the target used by these comparisons.
+
+\begin{lemma}[Two short lists]\label{lem:game}
+At least one of the following holds.
+\begin{enumerate}
+\item \(f\) is the strict majority of \(L\) functions of the form
+\(g(\cdot+a)+b\) modulo two, with \(g\in H\).
+\item There is a separating list of length \(m\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Use the payoff matrix \(A_{x,(g,a,b)}=\sigma_f(x)\sigma_g(x+a)(-1)^b\).
+For a matrix \(M\) with entries in \([-1,1]\) and at most \(2^d\)
+rows, suppose every positive weighting of the rows admits a column
+of weighted average at most \(u\). Starting from unit weights, choose
+such a column \(j\) and multiply weight \(i\) by
+\(\exp(\eta M_{ij})\), where \(\eta=1/(4B)\).
+The inequality \(e^x\le1+x+x^2\) for \(|x|\le1\) shows that the
+total weight increases by a factor at most
+\(\exp(\eta u+\eta^2)\). After \(T\) rounds each row has average
+strictly below \(u+2\eta\) when \(T\eta^2>d\), by comparing its
+individual weight with the total.
+
+If every positive weighting of \(X\) admits a column of \(A\) of
+average at least \(2\eta\), apply this argument to \(-A\) for \(L\)
+rounds. Positive total signed payoff at each row gives the first
+conclusion. Otherwise a single positive weighting of \(X\) makes every
+column average less than \(2\eta\). For any positive weighting of
+the columns there is then a row of average at most \(2\eta\), by
+summing in both orders. Apply the argument to \(A^\top\) for \(m\)
+rounds with \(d=q+n+1\). The two possible values of \(b\) give the
+absolute value bound. The case of an empty comparison class is
+immediate.
+\end{proof}
+
+Use either of the following costs \(D\) and take \(H=\{g:D(g)\le s\}\).
+The right column gives a suitable \(q\). Put
+\(d=\lceil\log_2(n+s+1)\rceil\), \(w=4(s+1)\).
+\[
+\begin{array}{c|c}
+ D(g)&q\\ \hline
+ \Gate(g)&2d+(3+2d)s\\
+ P(\{g\})&(2\lfloor\log_2(w+n)\rfloor+10)w^2+1
+\end{array}
+\]
+For the first row encode each gate by its type and two addresses,
+and allow initial and final address fields. For the second apply the
+construction of \cref{sec:resampling} with width \(w\) and
+\(2\lfloor\log_2(w+n)\rfloor+10\) in place of its logarithmic
+parameter. Its bound on exceptional functions is at most \(2^q\).
+
+Each translated and possibly complemented function costs at most
+\(s+n+1\). This also holds for \(P\), by pulling any price back through
+the translation after providing the translated inputs. A strict
+majority of \(L\) available wires costs at most \(9(L-1)+1\).
+To see this, replace triples of unit votes by a parity and a carry
+of weight two. Two half adders with a shared conjunction and one OR
+cost nine gates. When two unit votes remain, keep their conjunction
+for an even threshold and their disjunction for an odd threshold
+as the last vote in the next column, replacing the threshold by
+its half rounded up. A single remaining unit vote is kept for an odd
+threshold and dropped for an even one. Each reduction charges at most
+nine gates per removed vote. A final constant covers extreme
+thresholds. The same synthesis works in an arbitrary background and
+submodularity bounds the cost of collecting the votes.
+
+Consequently the existence of a separating list implies \(D(f)>s\)
+by using the identity translation. Conversely it follows whenever
+\begin{equation}\label{eq:vote}
+           D(f)>R(n,B,s):=L(s+n+1)+9(L-1)+1 .
+\end{equation}
+
+\subsection{The translation is an external parameter}
+
+For fixed \(z,g,a\) write \(b_i=\ind_{f(z_i)=g(z_i+a)}\) and
+\(r=\sum_i b_i\). Thus \(c_z=2r-m\). Take \(B=2\) and set
+\[
+                   k_m=1+\lceil3m/4\rceil .
+\]
+Each experiment uses \(m=64(q+n+2)\) labels. At the target
+\(g=f,a=0\), all flags are one. At a separating list
+\begin{equation}\label{eq:band}
+                         m<4r<3m.
+\end{equation}
+
+\begin{theorem}[A joint comparison]\label{th:window}
+For any binary language with slices \(f_n\), the cost \(D(f_n)\)
+is not polynomially bounded if and only if for every \(d,t\in\N\)
+there exist \(n\ge t\) and a list of the length above with \(s=n^d\)
+such that the following tests all hold for every \(g\in H,a\in X\).
+They may also be used individually.
+\begin{enumerate}
+\item The Born probability of a one flag is less than \(3/4\).
+Every reading within \(1/8\) of this probability is less than \(7/8\).
+\item With \(M_b\) as in \cref{th:verifier}, its minimum two-site
+price at any fixed positive distance \(\ell\) is less than
+\(\ell\log_2 k_m\).
+\item A principal minor of order \(k_m\), fixed independently of the
+list and the candidate, is one on the target and zero on the closure
+of all the comparison orbits of the \(M_b\).
+\item With the constant-field data of \cref{sec:arithmetic}, \(h\) even,
+\(2|[z]L_{B_b}|<qm\), where here \(q\) is the field size.
+At any fixed place of degree \(d'\) with \(u=d'/\gcd(a',d')\)
+odd, where \(a'\) denotes the subgroup index, the equivalent
+test is
+\[
+          2^{g'} |[z^{d'}]D_{B_b,P}|<m^{g'},
+          \qquad g'=\gcd(a',d').
+\]
+\end{enumerate}
+For ordinary circuit cost the existence of one polynomial-time
+verifier description whose decision slices satisfy these conditions
+is equivalent to \(\NP\not\subseteq\PP\). For the submodular cost it
+is sufficient for the same noncontainment.
+\end{theorem}
+
+\begin{proof}
+Condition \eqref{eq:band} gives all four tests. For the first,
+\(\Pr(1)=r/m\). For the second the transmitted rank is \(1+r<k_m\).
+For the third the target is the identity on \(m+1\) labels and every
+comparison has rank below \(k_m\). Use \cref{prop:minor-degree}. In
+fact the existence of any separating equation of degree at most \(k_m\)
+is equivalent to that rank bound on all comparisons. Finally the
+absolute trace is \(|m-2r|\). By \cref{eq:return,eq:affine} the
+arithmetic test is precisely \eqref{eq:band}, even at an even-degree
+place when \(u\) is odd, since only the absolute value is needed.
+
+Each test separately fails on the all-one flag. For the perturbed
+reading it suffices to take \(7/8\) at the target. Hence each test
+excludes \(f\) from \(H\). Conversely, \eqref{eq:vote} with \(B=2\)
+gives one list meeting every test. For any fixed \(d\),
+\(R(n,2,n^d)\) is polynomial in \(n\), so failure of polynomial
+boundedness supplies arbitrarily large \(n\) exceeding this bound.
+For the reverse implication \(n^d\) eventually dominates any given
+polynomial on increasing \(d\). Apply \cref{sec:verifier} and
+\(P(\{f\})\le\Gate(f)\) for the language assertions.
+\end{proof}
+
+The upper bound on experiment size is polynomial for each fixed
+exponent. The list depends on the target and on the budget. Testing
+every candidate may use exponentially many comparisons. There is no
+assumption that the verifier supplies the correct labels efficiently,
+including on negative inputs.
+
+\qedref{In \path{QGCT.Window} see \path{sample_or_vote},
+\path{ordinary_finite}, \path{amortized_finite}, \path{Reliable.ordinary_iff},
+\path{Reliable.amortized_iff}, \path{reliable_threshold},
+\path{rank_iff_equation}, \path{equation_criterion},
+\path{local_criterion}, \path{joint_iff} and \path{joint_criterion}.}
+
+\subsection{Three sites and a common finite block}
+
+Fix three sites \(x_i\) in a pseudometric space with distances
+\(\ell_{ij}=a_i+a_j\) for \(i\ne j\), where \(a_i>0\).
+Put \(A=a_1+a_2+a_3\), the half-perimeter. Let \(C(r)\) be the
+infimum of network costs for the diagonal tensor
+\(\sum_{j=1}^r e_j\otimes e_j\otimes e_j\) on these sites.
+The graph can have arbitrary additional vertices, parallel edges and
+loops. Each vertex tensor can use only its own external coordinates
+and incident edge labels. We use natural logs in this calculation.
+Changing the base scales both sides of every price comparison.
+
+\begin{proposition}\label{prop:three}
+Over every field and for \(r\ge2\),
+\[
+               C(r)\ge A\log r,\qquad
+               \lim_{t\to\infty}\frac{C(r^t)}t=A\log r .
+\]
+If \(r<k\), every sufficiently large \(t\) admits an exact finite
+layout for \(r^t\) labels of cost strictly below \(t A\log k\). Such
+a layout for even one \(t\) implies \(r<k\).
+\end{proposition}
+
+\begin{proof}
+Every cut isolating one of the three sites has capacity at least
+\(\log r\), by flattening across that cut. Put
+\(\phi_i(y)=(a_i-\dist(y,x_i))_+\). At most one of the three
+potentials is positive at any point. The triangle inequality gives
+\(\sum_i|\phi_i(y)-\phi_i(z)|\le\dist(y,z)\), including when the
+positive coordinates differ. Apply the finite level-set sum of
+\cref{prop:two-terminal} to each \(\phi_i\) and add.
+
+For the reverse bound use the sphere construction of progression-free
+sets \cite{behrend}. In the integer box \([0,b)^d\) there is a layer
+of constant squared norm of size at least \(b^d/(db^2+1)\).
+Use labels \((x,v)\) with \(x\in[0,2b)^d\) integral and \(v\) in
+this layer. The three edge labels attached to a given output are
+\(x,x+v,x+2v\) in \([0,4b)^d\). Each vertex checks its two
+prescribed incident labels with a zero-one tensor. If three output
+labels are compatible then their directions satisfy \(v+w=2u\).
+Their common squared norm forces \(v=w=u\), and the origins are
+equal. Each common output has exactly one compatible assignment.
+The construction therefore works over every field. Restriction of
+the external labels gives every smaller diagonal.
+
+For \(d=j+3\), \(b=2^d\), the box has at least
+\(2^{2(j+3)(j+2)}\) outputs since \(db^2+1\le 2^{3d}\).
+The common bond dimension is \(2^{(j+3)(j+5)}\). For any sufficiently
+large number of labels choose the first such level reaching it.
+Dividing the price by the logarithm of the preceding level gives an
+upper bound tending to \(A\). This proves \(C(r)/\log r\to A\),
+hence the asserted power limit. The strict inequality for the infimum
+at large \(t\) gives an actual finite layout.
+\end{proof}
+
+In \cref{th:window} take \(r=1+\sum_i b_i\) and \(k=k_m\).
+Every comparison in the band has \(r\ge2\). A single block length
+works simultaneously for all such comparisons, by finiteness.
+The target has \(r=m+1\) and fails the budget at every block length.
+This proves the same criterion with three-site transmission. The
+block length need not be polynomially bounded by this argument.
+
+\qedref{See \path{QGCT.TensorPricing.Sites.price_lower},
+\path{ratio_limit}, \path{power_limit}, \path{fits_necessary},
+\path{fits_eventually}, \path{QGCT.TensorPricing.Triangle.Spheres.sized}
+and \path{QGCT.Window.three_sites}.}
+
+\subsection{A single invariant comparison}
+
+Take \(B=n+2\) and the smallest \(j\) with \(B^{2j}\ge2^{n+1}\).
+Average the even power over all translations without normalizing,
+\[
+              G_z(g)=\sum_{a\in X} c_z(f,g,a)^{2j}.
+\]
+This is invariant under translating or complementing \(g\). The
+identity shift gives \(G_z(f)\ge m^{2j}\).
+A separating list at \(B\) gives \(2G_z(g)<m^{2j}\) for every
+\(g\in H\). Thus the same dichotomy with \eqref{eq:vote} holds for
+this last inequality as the test. In this experiment \(m\) uses
+the new value of \(B\).
+
+Keep a common uniform translation register and \(j\) uniform indices
+in \(\{1,\ldots,m\}\). Multiply the amplitude by the product over
+the indices of \(\sigma_f(z_i)\sigma_g(z_i+a)\).
+Projecting the index registers back onto their uniform ray while
+retaining the translation register has probability
+\(G_z(g)/(2^n m^{2j})\). Thus the public probability threshold here
+is \(2^{-n-1}\).
+
+For the other readings take \(2j\) indices and declare a trial
+positive if the product is one. Among \(U=2^n m^{2j}\) trials
+there are \((U+G_z(g))/2\) positives, by expanding the power.
+The pointed rank is below
+\[
+                1+\left\lceil\frac{2U+m^{2j}}4\right\rceil
+\]
+exactly when \(2G_z(g)<m^{2j}\). The phase trace is \(-G_z(g)\).
+Consequently the tests by network cost, bounded degree, first Euler
+coefficient and the absolute coefficient at a fixed place of odd
+return degree follow from the same formulas as before. If \(H\)
+is nonempty, every orbit separator here has degree at least
+\(U/2+2\), since every comparison has rank at least \(U/2+1\).
+The passage from a family indexed by translations to a single
+invariant has changed both the measurement scale and the degree.
+
+\qedref{See \path{QGCT.Moments.fixed_threshold},
+\path{Probe.interference_formula}, \path{Probe.gain_identity},
+\path{Probe.degree_floor}, \path{pass_equation}, \path{pass_layouts},
+\path{pass_place}, \path{Valid.np_transfer}, \path{orbit_criterion}
+and \path{place_criterion}.}
+
+\subsection{The exact tolerance of an agreement reading}\label{sec:quarter}
+
+Suppose a scalar reading of an agreement probability \(p\) may
+return any real number in \([p-\epsilon,p+\epsilon]\). Require every
+permitted comparison reading to be strictly below every permitted
+target reading. This is equivalent to \(p+2\epsilon<1\).
+
+\begin{theorem}[Quarter threshold]\label{th:quarter}
+Use ordinary circuit cost, the length \(m\) for \(B=n+2\), and the
+quantifiers of \cref{th:window}. For a fixed error \(\epsilon\ge0\),
+the existence of these lists for the perturbed comparison is equivalent
+to the conjunction of \(\epsilon<1/4\) and superpolynomial circuit
+cost. With the variable error
+\(\epsilon_n=(n+1)/(4(n+2))\) it is equivalent to superpolynomial cost
+alone.
+\end{theorem}
+\begin{proof}
+Whenever \(4\epsilon B\le B-1\), the separating inequality gives
+\(
+ p<(1+1/B)/2\le 1-2\epsilon
+\).
+The variable error reaches equality in the hypothesis. Each fixed
+error below \(1/4\) satisfies it eventually. Apply \cref{lem:game}
+and \eqref{eq:vote}. Conversely the target cannot occur in a passing
+class. At budget one the two constants are both available, and their
+agreement probabilities sum to one. At least one reaches \(1/2\),
+so the required separation forces \(\epsilon<1/4\) regardless of
+list length.
+\end{proof}
+\qedref{\path{QGCT.Window.stable_alternative}, \path{stable_price},
+\path{below_quarter}, \path{edge_iff} and \path{quarter_iff}.}

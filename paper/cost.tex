@@ -1,0 +1,84 @@
+\subsection{The time needed to evaluate the transposition}\label{sec:cost}
+
+A machine evaluating the detector of \cref{th:sector} may abstain
+on any input. Under the sole requirement that its answers be correct,
+it can meet any specified exponential deadline on at most a bounded
+number of words per length.
+
+A test \(L\in\Ptime\) \emph{isolates} \(x\) if
+\(L\cap\B^{|x|}=\{x\}\). Say that \(B\) has a finite isolating family
+if some finite list of tests isolates every \(x\in B\), allowing
+different choices for different words. Isolation is among all words
+of that length, including those outside \(B\).
+
+\begin{theorem}\label{th:cost}
+Let \(\sigma\) be any quiet length-preserving detector making one
+transposition per positive length and satisfying property 1 in
+\cref{th:sector}. For \(B\in\mathsf{EXP}\) the following are equivalent.
+\begin{enumerate}
+\item Only finitely many words of \(B\) move under \(\sigma\).
+\item \(B\) has a finite isolating family.
+\item Every subset of \(B\) belongs to \(\Ptime/O(1)\).
+\item Every \(\mathsf{EXP}\) subset of \(B\) belongs to \(\Ptime/O(1)\).
+\end{enumerate}
+The moved set has no infinite \(\mathsf{EXP}\) subset.
+\end{theorem}
+
+\begin{proof}
+Quietness and length preservation eventually fix every isolated
+word in a finite family. Conversely, if only finitely many words
+move, property 1 applied to \(A,A^c\) forces every \(\mathsf{EXP}\)
+subset \(A\) of \(B\) to admit constant advice.
+A finite isolating family gives a menu for \emph{arbitrary}
+subsets as well. At each length take the union of a choice of one
+isolating test for each desired word. All such unions form a finite menu.
+
+It remains to deduce the second condition from the fourth. Use an
+enumeration \(L_0,L_1,\ldots\) of polynomial tests with clocks
+\((2n+2)^i\) for \(L_i\). At each nonempty slice of \(B\) choose a
+word avoiding isolation by the longest possible initial segment of
+the list, up to length \(n\), breaking ties lexicographically.
+This selector belongs to \(\mathsf{EXP}\). Indeed the \(2^n\)
+candidates and all possible rivals at that length can be checked
+using the first \(n\) clocks and an exponential clock for \(B\).
+In the formalization the entire scan is polynomial on an exponentially
+padded record. The selector has a menu by assumption. Each menu choice
+correct for a nonempty slice isolates the selected word there. A fixed
+initial segment containing all menu members consequently suffices for
+all words on all sufficiently long slices, by maximality. Add singleton
+tests for the finitely many exceptions.
+
+Finally suppose \(B\) is an infinite \(\mathsf{EXP}\) subset of the
+moved set. Form the set of words with first bit opposite to that of
+some member of \(B\) at the same length. This is still in
+\(\mathsf{EXP}\), and contains at least \(2^{n-1}\) words at infinitely
+many lengths. No finite family can isolate them all.
+But the two moved words eventually agree on their first bit.
+The opposite set therefore has only finitely many moved words, a
+contradiction.
+\end{proof}
+
+\begin{corollary}\label{cor:slow}
+Fix a deterministic multitape machine with finite control. Whenever
+it halts on \(x\), suppose its output agrees with a fixed polynomial-time
+word function \(g(x)\) exactly when \(\sigma x=x\). For every \(c,d\in\N\),
+at most \(O(1)\) words of any length \(n\) halt by \(2^{c(n+1)^d}\)
+steps. Eventually neither moved word does.
+\end{corollary}
+
+\begin{proof}
+Bounded simulation partitions the words meeting the deadline into two
+\(\mathsf{EXP}\) sets according to equality with \(g(x)\).
+The moved part is finite. Their union thus has a finite isolating
+family. Each test isolates at most one word per length.
+\end{proof}
+
+\qedref{\code{Level.Isolation.preserves\_exp}, \code{Detector.capacity},
+\code{Detector.all\_subsets}, \code{Detector.exp\_subsets},
+\code{Detector.immune}, \code{Cost.Sound.slow}.}
+
+The corollary covers both computing the permutation and recognizing
+its support. Its premise involves correctness on \emph{all} halting
+inputs. A constant machine answering that every word is fixed is
+usually correct, yet violates that premise. An individual language
+tested by the detector might be trivial.

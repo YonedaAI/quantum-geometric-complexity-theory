@@ -1,0 +1,197 @@
+\section{One word applied to many qubits}\label{sec:ensemble}
+
+A different measurement arises if one controller must issue the
+same instructions to a whole family of systems. The settings need
+not be separated by any positive distance. Let \(t:I\to[0,1)\).
+Write \(w(t_i)\) for the product specified by a finite binary word
+\(w\), using \(T\) and \(B_{t_i}\) in that order for the two letters.
+Use the operator norm. We distinguish two requirements on targets
+\(A_i\).
+\begin{itemize}
+\item For each finite \(J\subset I\) and each \(\eps>0\), some word
+satisfies \(\|w(t_i)-A_i\|<\eps\) for all \(i\in J\).
+\item For each \(\eps>0\), some word satisfies the same inequalities
+for every \(i\in I\).
+\end{itemize}
+Call these finite and uniform approximation respectively. As a
+condition for all \(\eps\), the second is equivalent to membership
+in the uniform closure.
+
+\begin{theorem}[Simultaneous control]\label{th:simultaneous}
+Finite approximation holds precisely when
+\[
+  A_i\in S_{t_i},\qquad \det A_i=\det A_j,\qquad
+                     t_i=t_j\ \Longrightarrow\ A_i=A_j .
+\]
+In particular arbitrary special unitary targets admit finite
+approximation exactly when \(t\) is injective and everywhere positive.
+\end{theorem}
+
+\begin{proof}
+All three conditions are closed and hold for words. For the converse
+take the product closure of words inside the product of the unitary
+groups. It is a compact group. Its projection at \(i\) is compact
+and contains a dense subset of \(S_{t_i}\), so equals \(S_{t_i}\).
+Pass to its subgroup \(H\) of determinant one. Since all determinants
+in each tuple agree, the projection of \(H\) at each positive setting
+is the entire special unitary group by \cref{th:control}.
+
+We give a direct way to separate settings. For \(A\in\mathrm{SU}(2)\)
+write \(h(A)=\tr(A)/2\in[-1,1]\) and \([A,X]=AXA^*X^*\).
+In an eigenbasis of \(A\), with \(X'\) the matrix of \(X\) in
+this basis, multiplication gives
+\begin{equation}\label{eq:commutator}
+ h([A,X])=1-2(1-h(A)^2)|X'_{01}|^2 .
+\end{equation}
+As \(X\) varies over the special unitaries, the range is
+\([2h(A)^2-1,1]\). Two special unitaries with the same \(h\)
+are conjugate by a special unitary. Indeed they have the same
+unordered eigenvalues, and a scalar can adjust the determinant
+of the change of basis.
+
+Say \(i\) can be isolated from \(J\) if elements of \(H\) can
+take any special unitary value at \(i\) and the identity throughout
+\(J\). Suppose \(t_i>0\) and some \(f\in H\) is noncentral at \(i\)
+and central on \(J\). Then \(i\) can be isolated from \(J\).
+To see this, commute \(f\) with any lift of \(X\) from \(i\).
+By \cref{eq:commutator} we can achieve all half-traces sufficiently
+close to one. Conjugate by lifts at \(i\), then take powers, dividing
+the desired eigenangle into sufficiently small equal parts.
+
+Suppose isolation of \(i\) from \(j\) is impossible and both
+settings are positive. Isolation of \(j\) from \(i\) is then
+impossible too, since it would let us cancel the value at \(j\)
+of any lift at \(i\). Thus for every \(f\in H\), centrality at
+\(i\) and \(j\) agrees. The test \(h(A)=0\) says exactly that
+\(A^2\) is central and \(A\) is noncentral. Its outcomes therefore
+agree as well. By \cref{eq:commutator},
+\[
+ h(A^2)\le0\quad\Longleftrightarrow\quad
+             \exists X\in\mathrm{SU}(2)\quad h([A,X])=0 .
+\]
+Lifting \(X\) at either site shows that the tests on the left agree
+for \(f(i),f(j)\), and for every successive squaring.
+
+For \(\alpha(A)=\arccos h(A)\), squaring acts on \([0,\pi]\)
+by \(x\mapsto\min(2x,2\pi-2x)\). The angles of \(f(i)^2,f(j)^2\)
+always take the same branch. Their distance doubles at each step
+and is bounded by \(\pi\), so is zero. Consequently
+\(h(f(i))^2=h(f(j))^2\). Taking \(f=T^3B\), of half-trace \(t\),
+forces \(t_i=t_j\). If \(t_i>0=t_j\), the square of this same
+word is noncentral at \(i\) and central at \(j\), giving isolation
+directly.
+
+Isolation from two sets implies isolation from their union.
+Take a commutator of elements protecting the respective sets,
+choosing the two values at \(i\) so their commutator is noncentral.
+Apply the previous isolation argument. Finite induction and
+multiplication now interpolate arbitrary special unitary data on
+finitely many distinct positive settings while fixing a zero
+setting, if present. This suffices for membership in the product
+closure. For the original determinants, first choose a word
+attaining the desired value at zero, possible by finiteness of
+\(S_0\). In the absence of a zero setting use a power of \(T\)
+with the common determinant. After left division by that word
+the interpolation just proved applies. The empty family is immediate.
+\end{proof}
+\qedref{\code{Ensemble.formula}, \code{attainable}, \code{same\_trace},
+\code{isolate}, \code{crossing}, \code{reconstruct}, \code{locked},
+\code{combine\_pins}, \code{interpolate}, \code{joint},
+\code{zero\_count}, \code{independent}.}
+
+\subsection{Uniform approximation on a sequence}
+
+Call a family sparse if for each \(r>0\) it has only finitely many
+distinct settings at least \(r\). Multiplicities can be infinite.
+
+\begin{theorem}\label{th:sparse}
+For a sparse family uniform approximation holds precisely for
+unitary targets constant on equal settings for which there exists
+\(A\in S_0\) with \(\det A_i=\det A\) for every \(i\) and
+\[
+       \forall\eps>0\ \exists r>0\ \forall i\quad
+           t_i<r\ \Longrightarrow\ \|A_i-A\|<\eps .
+\]
+\end{theorem}
+
+\begin{proof}
+Given uniform approximation, pass to a subsequence of increasingly
+accurate words with common value \(A\) at zero. Each word is
+continuous there. A single sufficiently accurate word proves the
+displayed estimate. Conversely divide by a word with value \(A\)
+at zero to reduce to special unitary targets tending to the identity.
+It suffices by truncation and finite multiplication to approximate
+a target supported at one positive setting \(t_i\), including
+all its duplicates. We call such a target a spike.
+
+For \(r,a>0\) let \(H(r,a)\) be the product closure of words which
+are within \(a\) of the identity, inclusively, at all settings
+below \(r\). Conjugation by any element of the product closure of
+words preserves \(H(r,a)\). Commuting with an unrestricted element
+costs at most \(2a\). For elements in \(H(r,a)\) and \(H(r,b)\)
+the commutator belongs to \(H(r,2ab)\), since for unitaries
+\[
+ \|[U,V]-I\|
+ =\|(U-I)(V-I)-(V-I)(U-I)\|\le 2\|U-I\|\|V-I\| .
+\]
+These claims follow first for words, then by continuity in the
+product topology.
+
+Choose a word whose \(72\)nd power \(g\) satisfies
+\(h(g(t_i))^2<1/2\), by approximating a rotation of angle
+\(\pi/144\) at \(t_i\). This power has determinant one, and is the
+identity at zero by \cref{th:six}. Hence \(g\in H(r,1/16)\) for
+some \(r>0\). By \cref{th:simultaneous} unrestricted special unitary
+spikes are available in the product closure. Commuting \(g\) with
+one of these, followed by conjugation, gives a spike of half-trace
+zero at the chosen setting in \(H(r,1/8)\). By \cref{eq:commutator}
+one further commutation and conjugation gives every special unitary
+spike there in \(H(r,1/4)\).
+
+Whenever all these spikes belong to \(H(r,a)\), commuting them with
+the spikes in \(H(r,1/4)\) and conjugating gives all of them in
+\(H(r,a/2)\). Thus \(r\) can be held fixed as \(a\) tends to zero.
+Decrease \(r\) once to at most \(t_i\). Above this cutoff only
+finitely many distinct settings need to be matched and below it
+the words are uniformly close to the identity. This proves uniform
+approximation.
+\end{proof}
+\qedref{\code{Ensemble.starter}, \code{convert\_spike}, \code{begin\_focus},
+\code{Focus.combine}, \code{focus}, \code{uniform\_spike},
+\code{uniform\_identity}, \code{Uniform.anchor}, \code{uniform\_closure}.}
+
+\subsection{A consequence for the binary verifier}
+
+The readings \(t_d\) tend to zero, since each finite prefix response
+vanishes beyond a finite level and the truncation error is uniform
+in \(d\). They decrease strictly as long as the earlier reading is
+positive. Hence \cref{th:simultaneous} gives finite approximation of
+arbitrary special unitary targets through level \(d\) exactly when
+\(d\) occurs. For the rational readings \(r_j(z(2n+1))\) through
+\(d\) the corresponding condition is exactly
+\(\mathcal M(t_d,C_d4^n)\) by \cref{th:meter}.
+
+\begin{corollary}\label{cor:uniformcontrol}
+For the binary verifier and decider of \cref{eq:free},
+\(\Ptime\ne\NP\) is equivalent to
+\[
+ \begin{gathered}
+ \text{for every sequence } A_d\in\mathrm{SU}(2)\text{ with }A_d\to I
+ \text{ and every }\eps>0,\\
+             \exists w\in\B^*\ \forall d\in\N\quad
+                        \|w(t_d)-A_d\|<\eps .
+ \end{gathered}
+\]
+For the constant sequence \(A_d=V\) of \cref{sec:control},
+uniform approximation is impossible for every decider.
+\end{corollary}
+\begin{proof}
+When all levels occur, the settings are positive and distinct, so
+\cref{th:sparse} applies with \(A=I\). Conversely, take the target
+\(V\) at one level and identity elsewhere. Approximation forces that
+level to occur. Use \cref{eq:free}. For the constant sequence the
+limit at zero would have to be \(V\), which is outside \(S_0\).
+\end{proof}
+\qedref{\code{Ensemble.rational}, \code{calibrated\_ensemble},
+\code{through}, \code{full}, \code{binary\_joint}, \code{fade},
+\code{null\_iff}, \code{fixed\_probe}, \code{binary\_uniform}.}

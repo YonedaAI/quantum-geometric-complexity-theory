@@ -1,0 +1,132 @@
+\section{One verifier and the order of two limits}\label{sec:prefix}
+
+The finite theorem has a uniform version. Here the first budget
+counts machines in one fixed enumeration. Allowing the budget to
+depend freely on the input length changes the conclusion.
+
+\subsection{The test on all shorter words}
+
+List polynomially clocked binary machines as \(M_0,M_1,\ldots\)
+using the enumeration in CSLib Frontier \cite{frontiersat}.
+Each individual machine decides a language in \(\Ptime\), the
+joint evaluation map is computable, and every binary language in
+\(\Ptime\) occurs. No common polynomial clock for all indices is
+assumed. For a fixed polynomial-time verifier \(\mathcal D\), let
+\(A\) be its existential language. For \(c,m\ge0\) consider
+\begin{equation}\label{eq:fit}
+ \exists i<c\quad\forall x\in\B^*,\quad
+        |x|\le m\ \Longrightarrow\ M_i(x)=\ind_A(x).
+\end{equation}
+
+Apply \cref{eq:local-switch} with \(g_i(x)=M_i(x)\). The index
+\(x\) now ranges over the disjoint union
+\(\bigsqcup_{j=0}^m\B^j\). Use \(\ell(m)\) bits per witness and
+read its first \(\ell(|x|)\) bits in the verifier. Truncation is
+surjective because the length polynomial has natural coefficients.
+Consequently the path condition in \cref{eq:threequantifiers} is
+exactly \cref{eq:fit}. The comparison uses checks of individual
+witnesses, without access to the bits \(\ind_A(x)\).
+
+The number of words is at most \((m+1)2^m\). For \(c\) bounded by
+a polynomial in \(m\), the row address length and the number of
+binary marks are polynomially bounded as in \cref{th:localrank}.
+Taking longer prefixes of the enumeration can introduce machines
+with larger clock exponents. This size bound carries no uniform
+polynomial time assertion for their evaluation.
+
+Write \(H(c,m)\) for the maximum Born probability in \cref{th:common-optimum}
+for this experiment. For any \emph{one} odd-degree place of any
+fixed finite field, we may equivalently take the indicator of
+feasibility of its single report comparison in
+\cref{cor:comparison}. Then
+\[
+ H(c,m)=\ind_{\{\exists i<c\,\forall |x|\le m,\ M_i(x)=\ind_A(x)\}},\qquad
+ H(c,m)\le H(c+1,m),\qquad H(c,m+1)\le H(c,m).
+\]
+In the first expression the indicator is one when the same machine
+passes all tests in the rectangle of words. In particular \(H(0,m)=0\).
+
+\begin{lemma}[Finite candidate set]\label{lem:compact}
+Fix \(c\). The value \(H(c,m)\) is one for every \(m\) if and
+only if some \(i<c\) decides \(A\) on every input. For each fixed
+\(m\), \(H(c,m)\) is eventually one as \(c\) grows.
+\end{lemma}
+\begin{proof}
+If each candidate has a counterexample, select one word per
+candidate. The maximum of these finitely many lengths, taken
+to be zero when the set is empty, defeats the entire list.
+The converse follows by using the same candidate for all \(m\).
+For the second assertion truncate \(A\) to words of length
+at most \(m\). This finite language belongs to \(\Ptime\), so
+it has a machine somewhere in the enumeration.
+\end{proof}
+
+\begin{theorem}[Order of limits]\label{th:noncommute}
+For every verifier the following ordinary limits exist and satisfy
+\[
+ \lim_{m\to\infty}\lim_{c\to\infty}H(c,m)=1,\qquad
+ \lim_{c\to\infty}\lim_{m\to\infty}H(c,m)=\ind_{A\in\Ptime}.
+\]
+\end{theorem}
+\begin{proof}
+The first claim follows from \cref{lem:compact}. For fixed \(c\)
+any zero persists at every larger \(m\). If \(A\in\Ptime\),
+all sufficiently large \(c\) include a correct machine. Otherwise
+every finite list eventually fails.
+\end{proof}
+
+\subsection{Specifying the language}
+
+Let \(A_*\) consist of those binary words whose image under the total
+CNF decoder of \cite{frontiersat} is satisfiable. This convention
+specifies the treatment of words outside the image of the encoder.
+Decoding is polynomial time and inverts the encoder. The Cook--Levin
+theorem and closure under reductions therefore give
+\(\NP\)-completeness of \(A_*\).
+
+The verifier used in the formalization has \(\ell(m)=m\).
+For a word \(x\), decode its formula \(\phi\) and use the ordinary
+CNF assignment verifier on the proposed word of \(|x|\) bits.
+Even an incomplete final frame causes no length problem.
+The total of twice the payload lengths of the outer frames
+is at most \(|x|\), by the delimiter bound applied successively.
+The number of literal occurrences in a clause is at most its
+payload length. Hence twice the number of variable occurrences is
+at most \(|x|\). A satisfying assignment listed in order of
+occurrence can be padded to the required length. Conversely every
+accepting word gives a satisfying assignment. Let \(H_*\) denote
+the readings for this fixed verifier.
+
+\begin{corollary}\label{cor:sat}
+The following are equivalent.
+\begin{enumerate}
+\item \(\Ptime\ne\NP\).
+\item The two limits of \cref{th:noncommute} differ for \(H_*\).
+\item For every \(c\) some \(m\) has \(H_*(c,m)=0\).
+\item For every \(c\) some \(m\) admits no zero-price realization
+of the residual in \cref{th:common-optimum} at positive site distance.
+\item For every \(c\) some \(m\) fails to admit an allowed
+representation matching the clock at the fixed odd-degree point.
+\end{enumerate}
+The same equivalences hold with the last comparison required at
+all but finitely many places.
+\end{corollary}
+
+\begin{proof}
+Since \(A_*\) is \(\NP\)-complete, \(\Ptime\ne\NP\) is equivalent
+to \(A_*\notin\Ptime\). Apply \cref{th:noncommute,lem:compact,th:common-optimum,cor:comparison}.
+In the cost assertion \(L\ge2\) gives a strictly positive price
+in the failure case.
+\end{proof}
+
+By closure of \(\PP\) under polynomial-time reductions the
+nonuniform obstruction of \cref{th:catalog} on the same \(A_*\)
+is equivalent to \(\NP\not\subseteq\PP\). The uniform criterion
+only compares initial segments of clocked machines. The two
+hypotheses should be kept separate.
+
+\qedref{In \path{QGCT.Prefix} see \path{compact}, \path{decision},
+\path{simultaneous}, \path{polynomial_marks}, \path{double_limit},
+\path{decoded}, \path{concrete_eq}, \path{complete}, \path{fixed_limit},
+\path{fixed_test}, \path{fixed_price}, \path{odd_test},
+\path{cofinite_test} and \path{circuit_sat}.}

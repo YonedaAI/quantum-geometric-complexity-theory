@@ -1,0 +1,169 @@
+\section{Differential equations and sparse sampling}\label{sec:jets}
+
+A finite set of energies gives linear recurrences for the moments.
+It also gives a linear differential equation for their exponential
+generating function. What else can happen? There is a dichotomy
+even if we allow \emph{arbitrary polynomial} equations in any finite
+number of derivatives. The proof rests on an isolation property of
+sums of frequencies. It needs no arithmetic independence of those
+frequencies.
+
+\subsection{A theorem for discrete spectral laws}
+
+Let \(0\le a_0<a_1<\cdots<1\), \(a_k\to1\), and let \(p_k\ge0\)
+have sum one. Define
+\[
+ U(x)=\sum_{k\ge0}p_k e^{a_k x},\qquad
+ U_r(x)=\sum_{k\ge0}p_k a_k^r e^{a_k x}.
+\]
+On bounded intervals every derivative series is dominated by a
+constant times \(\sum p_k\). Hence \(U_r=U^{(r)}\), and the same
+majorant on complex disks gives an entire continuation. Call
+\(J(n)=(U_r(-n))_{r\ge0}\) the observations at time \(n\).
+
+\begin{theorem}[Discrete differential test]\label{th:jets}
+If all \(p_k>0\), any nonzero real polynomial \(P\) in finitely
+many coordinates has
+\[
+                 P(J(n))=(c+o(1))e^{-bn}
+                 \quad(n\to\infty)
+\]
+for some \(c\ne0\) and \(b\in\R\). In particular the derivatives
+of \(U\) are algebraically independent over \(\R\), even when
+restricted to any sequence of negative integers tending to
+\(-\infty\). If instead \(p_k=0\) for \(k>K\), we have
+\[
+              \prod_{k=0}^K\left(\frac{d}{dx}-a_k\right)U=0 .
+\]
+\end{theorem}
+
+This is related to Ostrowski's necessary conditions on Dirichlet
+exponents for algebraic difference-differential equations
+\cite{ostrowski}. We give a self-contained proof for bounded
+frequencies. Its conclusion includes eventual sign for each polynomial
+on the real integer samples.
+
+\subsection{How an atom differentiates a polynomial}
+
+Write \(S_d\) for the set of sums of exactly \(d\) frequencies, with
+repetition, and \(S_0=\{0\}\). Say that \(t\) is isolated at order \(d\)
+if some neighborhood of \(t\) meets \(S_d\) only in \(t\), allowing
+an empty intersection. We use those isolated points for which
+\(t>d-1\). At such a point no order below \(d\) can contribute.
+
+\begin{lemma}\label{lem:peel}
+If \(t\) is isolated at order \(d\), then for every sufficiently
+large \(k\), \(t+a_k\) is isolated at order \(d+1\). Every
+representation of \(t+a_k\) by \(d+1\) terms contains \(a_k\)
+exactly once.
+\end{lemma}
+\begin{proof}
+No representation of \(t\) at order \(d\) can contain \(a_j\)
+for arbitrarily large \(j\). Replacing that term by \(a_{j+1}\)
+would give unequal sums tending to \(t\).
+Choose \(N\) beyond these indices and so large that if \(u\)
+is sufficiently close to \(t+1\) and \(j\ge N\), then \(u-a_j\)
+is in the isolating neighborhood of \(t\). The sums of \(d+1\)
+terms with all indices below \(N\) form a finite set. Shrink the
+neighborhood of \(t+1\) to exclude these sums except possibly
+\(t+1\) itself. Every remaining sum other than \(t+1\) therefore
+has the form \(t+a_j\) with \(j\ge N\), and in any representation
+that term occurs just once. Each \(a_k\) is isolated among the
+\(a_j\). This proves the claim.
+\end{proof}
+
+For a monomial \(X_{r_1}\cdots X_{r_d}\) associate the convolution
+of the \(d\) discrete measures \(\sum_k p_k a_k^{r_j}\delta_{a_k}\).
+For the constant 1 take \(\delta_0\). Extend linearly to a finite
+signed measure \(\nu_P\). Its total variation is bounded by the
+sum of absolute coefficients of \(P\). Direct expansion gives
+\[
+                   P(J(n))=\int e^{-nu}\,d\nu_P(u).
+\]
+Only absolutely convergent discrete sums are involved. Put
+\(A_t(P)=\nu_P(\{t\})\) and \(v(z)=(1,z,z^2,\ldots)\). For \(P\)
+homogeneous of degree \(d+1\), the lemma gives
+\begin{equation}\label{eq:peel}
+                 A_{t+a_k}(P)=p_k A_t(\partial_{v(a_k)}P)
+\end{equation}
+for all sufficiently large \(k\) and fixed \(t\) isolated at order
+\(d\). Indeed, in each product term there is exactly one position
+carrying \(a_k\). Its contribution is \(p_k a_k^r\) when that
+position is \(X_r\). Summing over the positions gives the product
+rule, including multiplicities.
+
+\begin{lemma}\label{lem:rigid}
+Suppose \(p_k>0\) for all \(k\) and \(Q\) is homogeneous of degree
+\(d\). If \(A_t(Q)=0\) at every isolated \(t>d-1\) of order \(d\),
+then \(Q=0\).
+\end{lemma}
+\begin{proof}
+At order zero test \(t=0\). For the step from \(d\) to \(d+1\)
+fix an isolated \(t>d-1\) of order \(d\). Then \(t+a_k>d\)
+eventually. By \eqref{eq:peel} the polynomial in \(z\)
+\[
+                              A_t(\partial_{v(z)}Q)
+\]
+vanishes at all sufficiently late \(a_k\). It is identically zero.
+Its coefficients give vanishing of \(A_t\) on each coordinate
+derivative. Thus \(A_t(\partial_v Q)=0\) for every direction \(v\)
+and every required \(t\). By induction all these derivatives are
+zero. Euler's identity \((d+1)Q(x)=\partial_x Q(x)\) finishes the proof.
+\end{proof}
+
+\subsection{Extraction and the leading term}
+
+Suppose \(P(J(n))=0\) for all \(n\ge m\). For any \(t\ge0\), integrate
+\[
+                  e^{-mu}\bigl(1-(e^{-u}-e^{-t})^2\bigr)^j
+\]
+against \(\nu_P\). Each integral is zero by polynomial expansion.
+The integrand is bounded by one for \(u\ge0\) and converges to
+\(e^{-mt}\ind_{\{t\}}(u)\). Thus \(A_t(P)=0\). At the isolated
+points above \(d-1\) for the largest degree \(d\), only the
+homogeneous part of degree \(d\) can contribute. It vanishes by
+\cref{lem:rigid}. Descending in degree proves \(P=0\).
+
+For the stronger asymptotic in \cref{th:jets}, let \(P\ne0\).
+Group equal frequencies, including any cancellations. Each \(S_d\)
+is well ordered. Indeed, an infinite sequence of \(d\)-tuples
+of indices has a subsequence nondecreasing in every coordinate,
+by repeated subsequence selection. Its sums cannot strictly
+decrease. A finite union of the \(S_d\) is again well ordered.
+Consequently there is a least surviving frequency \(b\), with
+\(c=A_b(P)\ne0\). Multiplying by \(e^{bn}\) and applying dominated
+convergence gives the asserted limit. Finite support gives the
+displayed differential equation term by term. This proves
+\cref{th:jets}.
+
+\qedref{\code{Jets.Ladder.extend}, \code{Law.peel\_poly}, \code{rigidity},
+\code{Law.extraction}, \code{Law.tail\_zero}, \code{Series.leading},
+\code{Law.eventual\_sign}, \code{Law.sparse}, \code{Law.derivatives},
+\code{Law.differential}, \code{Law.annihilates}.}
+
+\subsection{Specialization to the verifier}
+
+Set \(a_k=\lambda_k\) and \(p_k=\sum_{j:k(j)=k}2^{-j-1}\).
+Then \(U^{(r)}(0)=m_r\) for all \(r\). By \cref{th:bridge} the
+two cases in \cref{th:jets} exhaust the possibilities. This proves
+the following joint statement.
+\begin{corollary}\label{cor:jets}
+For every decidable \(A\), \(A\in\mathcal E_s\) if and only if
+the derivatives of \(U\) are linearly dependent over \(\R\).
+Membership fails if and only if they are algebraically independent
+over \(\R\). Both equivalences hold after restriction to any fixed
+sequence of integer observations tending to infinite time. In
+particular, for the directed Hamiltonian verifier in mode zero,
+\[
+ \Ptime\ne\NP
+ \quad\Longleftrightarrow\quad
+             \{U^{(r)}:r\ge0\}\text{ is algebraically independent over }\R .
+\]
+\end{corollary}
+The right side concerns an indexed family, so a repeated derivative
+constitutes a relation. To deduce separation by this route one must establish full support
+for this verifier.
+
+\qedref{\code{Comparison.share\_pos}, \code{at\_origin},
+\code{Decides.differential}, \code{Decides.sampled}, \code{geometric},
+\code{cycle\_jets}.}

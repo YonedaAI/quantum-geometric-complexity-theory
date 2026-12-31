@@ -1,0 +1,155 @@
+\subsection{A stronger bound by correcting the second input}\label{sec:tide}
+
+The five-leaf exception in \cref{eq:peakcomponent} can be removed.
+This suffices for a larger coefficient and avoids the six-leaf
+case altogether. Keep the notation \(a,u,b,v,c,w\) for the three
+frames in one round, and \(S,D,U,V,E,e\) for the reader count.
+
+\begin{theorem}[A paired terminal]\label{th:tide}
+For positive \(k\) let \(J=\text{\code{Tide.radius}}(k,2k,k,2)\)
+and \(M'(k)=2(J+12)+k(k+1)(J+1)+2k+8\).
+For \(m\ge M'(k)\), every circuit in the basis of \cref{th:peak}
+computing directed Hamiltonicity has size \(G\) satisfying
+\[
+   23km^2\le (6k+490\,000\,000\,000)G+1\,456\,000\,000\,023m^2.
+\]
+In particular every fixed real coefficient \(r<23/6\) holds
+eventually in the lower bound \(G\ge rm^2\).
+\end{theorem}
+
+\begin{proof}
+We give the additional projection argument, then the changes to the
+counts. The detailed finite selection and renewal lemmas are listed
+below.
+
+\paragraph{Two controls.}
+Consider a region with positive operations (AND and OR), excluding
+the output, with the following connections. All readers of an
+active pivot \(i\) lie inside it except for one exposed positive
+reader \(h\). The region has just two exits, an AND and an OR on
+the same internal source \(t\) and a second active label \(j\).
+They are the only readers of \(j\). Denote the forcing value of
+the operation at \(h\) by \(\beta\), and choose the comparison
+with this same forcing value. Its successor has a positive
+operation. The comparisons, that successor and \(h\) are four
+distinct charged sites. We impose no equality between the other
+operand at \(h\) and any internal source.
+
+Start with \(x_j=1-x_i\). When the pivot changes, correct \(j\)
+as follows. Keep its old value if \(t\) stays fixed, and give it
+the old value of \(i\) otherwise. For disjoint regions these
+instructions can be met simultaneously by going in increasing
+order of the comparison sources \(t\). Changing \(j\) cannot
+affect \(t\) or an earlier live gate, since its first readers
+strictly follow \(t\). Throughout, keep fixed the context pins
+of the indicated gates and the shields of the changed labels
+and interior sites. These are the pins used in the frame
+definition to make the first change of a live signal accountable
+to a change in a live operand or an active input.
+
+Suppose the first change outside the chosen interiors occurs at
+a comparison. Up to that point any changed input to its interior
+comes from the pivot, because a different interior can exit only
+through its own comparisons. Positivity now implies, by induction
+in gate order, that every change in this region has the direction
+of the pivot change. If \(t\) changes, its value changes from the
+old bit \(i\) to the new one. The correction then just exchanges
+the original two comparison inputs. If \(t\) stays fixed, so does
+\(j\). Both comparisons are unchanged in either case. We conclude
+that the first exterior change must be at an exposed reader.
+
+\paragraph{Four savings.}
+Consider first a promise on which all fillings of the \(i,j\)
+square are allowed with output equal to \(i\). Set \(j=\beta\).
+When \(i=\beta\), the exposed reader \(h\) agrees with \(i\).
+Otherwise change \(i\) to \(\beta\) and correct \(j\). The output
+changes, hence so does \(h\). Its new value is \(\beta\), so its
+original value was the original \(i\). This proves that \(h\)
+copies \(i\) with \(j\) fixed at \(\beta\).
+
+The projection square can also be produced by varying later
+pivots, ordered by their exposed readers. Correct their mates as
+above. Their exposed readers occur too late for the target \(h\)
+to change. Thus the copy assertion transfers back to the original
+word. With \(j=\beta\), one comparison becomes constant, the
+other a copy, and the positive successor of the constant becomes
+a constant or a copy. Together with \(h\) this saves four sites
+for the one retired label \(j\).
+
+For this use of the projection device the mate map is injective,
+the two pools of labels are disjoint and a mate cannot be the
+reverse arc of its pivot. Excluding a set of \(p\) vertices rules
+out at most \(2pm\) pivots and another \(2pm\) by their mates.
+The enlarged supply of \(4pm+1\) therefore permits a fresh choice.
+The device includes the endpoints of the mate in its protected
+set and leaves the mate free in every mode. In the default word
+each reserved mate is complementary to its pivot. The lift in
+\path{TideLift} preserves this freedom on the projected squares.
+For an interior of size \(e_0\), cause bound \(q_0\) and pin bound
+\(K\), the protected contexts cost at most
+\((e_0+2)q_0K+(e_0+3)K\) pins plus \(K\) for the successor.
+The reserve and the recursion for \(J\) include these losses.
+
+\paragraph{Counting.}
+Pack a maximal disjoint family of the indicated regions with
+\(e_0\le9\), including their paid sites in the disjointness test.
+In the remaining clear components we claim \(5U\le6V\).
+Indeed \(U\le V+1\), so a failure has \(V\le4\) and \(U=V+1\).
+The earlier small-tree exclusions leave just five leaves and
+four internal sites. The five-leaf classification gives a
+common terminal source feeding both readers of one outside
+label. The label lies outside the leaves by gate order. Among
+two distinct pivots one can choose a pivot whose reverse is
+different from this label. The two opposite comparisons, their
+exposed reader and the required outside successor then give a
+further eligible region. This contradicts exhaustion. Add the
+inequality over components. The exterior slot count now gives
+\[
+   6L\ge24D+5U-6U+6S-6e\ge23D+6S-6e.
+\]
+Here the last step uses \(U\le D\).
+
+\paragraph{The exceptional terms.}
+Let \(Q_0\) be the supply defect plus the number of retained
+markers, \(R\) the number of paired cuts and \(Q=Q_0+R\).
+The stopping and renewal bounds become
+\begin{align*}
+ 23kb&\le6kv+5\cdot10^9 k Q+5\cdot10^9G+5\cdot10^8km,\\
+ w&\le v,\qquad w+4b\le v+4c+12tm+8N,\\
+ 97w+Q&\le97v+194tm+97N.
+\end{align*}
+The last line follows by applying the earlier renewal when
+\(96R\le Q_0\) and installing the paired tests otherwise.
+The new supply quota increases the earlier one by \(60q_0K\).
+The reserve \(N\) now also includes the fresh choices for mates.
+In particular the bound on \(Q\) charges even a family of cuts
+whose tests are deferred.
+
+The induction with \(j\) rounds remaining is
+\[
+  23kj a\le6kj u+485\cdot10^9ku+
+                  j(5\cdot10^9G+1456\cdot10^9m^2).
+\]
+For its step use \(23a+6v\le6u+23b\) and
+\(23b+6w\le6v+23c+72tm+48N\).
+As in \cref{eq:peakind}, multiply by \(k(j+1),kj\) respectively,
+add the stopping estimate, the final renewal inequality times
+\(5\cdot10^9k\), and the inductive hypothesis.
+Now \(97\cdot5=485\), and the radius ensures
+\(km,k(j+1)tm,k(j+1)N\le m^2\).
+At \(j=k\) substitute \(a=m(m-1)\), \(u\le G\) and divide by
+\(k\). The conversion to \(m^2\) loses at most \(23m^2\).
+Finally choose a positive integer \(k\) with
+\(k(23-6r)>490\,000\,000\,000\,r+1\,456\,000\,000\,023\),
+then let \(m\) exceed the corresponding threshold.
+\end{proof}
+
+\qedref{In \path{QGCT.Quantum} see \path{TideCut},
+\path{TideCorrection}, \path{TideCompare}, \path{TideDelay},
+\path{TideCopy}, \path{TideTransfer}, \path{TideSupply},
+\path{TideMate}, \path{TideLift}, \path{TideValid},
+\path{TideTerminal}, \path{TideWeighted}, \path{TideShape},
+\path{TideCharge}, \path{TideSettleStep} and \path{TideIterate}.
+The precise formal endpoints are \path{Residual.Tide.all_circuits},
+\path{Residual.Tide.minimum}, \path{hamiltonian_tide_eventually}
+and \path{hamiltonian_tide_circuits_eventually}.}

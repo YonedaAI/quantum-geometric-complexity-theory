@@ -1,0 +1,122 @@
+\section{Three thresholds for the fixed SAT language}\label{sec:first}
+
+We return to the sequence of SAT comparison tables in \cref{sec:accuracy}.
+We can force two strict increases in this sequence without a
+complexity assumption. The calculation depends on the order of the
+machines. It gives no lower bound of comparable magnitude on the
+running time of a SAT algorithm.
+
+\begin{theorem}\label{th:first}
+Use the binary decoder, indexing and clock of \cref{sec:prefix},
+including their conventions on truncated frames. Then
+\[
+  0 < b^*_0 < 2^{33} < 2^{80} \le b^*_2 < 2^{161} \le b^*_4.
+\]
+In particular \(\rank T^*_{c,m}\ge3\) over every field once
+\(c\ge b^*_4\) and \(m\ge4\).
+\end{theorem}
+
+\subsection{Cost of reading one symbol}
+
+The word at index \(i\) consists of the binary digits of \(i+1\),
+low bit first, with the last one removed. Its length \(L\) satisfies
+\(2^L\le i+1<2^{L+1}\). Its first frame gives a description parsed
+as tape count, starting state and list of transitions. Each bit \(b\)
+inside a frame is written \(1b\). A zero terminates the frame. An
+unfinished frame still contributes its complete pairs. Neither
+canonical encodings nor an explicit final terminator are required.
+
+Call a transition productive if it emits a symbol or continues in
+some state. A missing transition stops silently. To each productive
+transition assign the charge
+\[
+  5+f+2\ind_{\{\text{move right}\}},\qquad
+  f=\begin{cases}
+    0 &\text{blank input, empty work key},\\
+    6 &\text{blank input, nonempty work key},\\
+    6+4b &\text{input symbol }b\in\mathbb N.
+  \end{cases}
+\]
+Other transitions cost zero. Charge each distinct entry once.
+
+\begin{lemma}\label{lem:encode-cost}
+The total charge is at most \(L/4\).
+\end{lemma}
+\begin{proof}
+A frame with a nonempty remainder uses at least twice the length
+of its payload plus one bit before the remainder. The bit for the
+terminator may be omitted when bounding the last frame.
+A productive action needs at least four bits. Indeed, after the
+input motion and work list, the output and next-state fields need
+at least two bits together, and each preceding field uses a
+terminator. A right move costs at least two additional bits.
+
+A key with an input symbol \(b\) needs at least \(1+2(b+1)\) bits,
+for the state delimiter and the tagged payload of an optional unary
+symbol. A nonempty work key needs at least three bits even on blank
+input. The key itself is framed before the action, so it contributes
+at least \(1+f\) bits to a productive entry. These bounds add over
+all rows. Framing the list entries doubles their total length,
+and framing the whole description doubles it again.
+\end{proof}
+
+\subsection{Forcing the changes}
+
+\begin{proof}[Proof of \cref{th:first}]
+The empty word is accepted and both one-bit words are rejected.
+Among two-bit words exactly \(10\) and \(11\) are accepted.
+For either \(u\in\{0,1\}\) the decoder accepts \(1u10\)
+and rejects \(1u00\). In the latter case there is an empty
+second clause. All these assertions use the total decoder.
+
+A 32-bit description word suffices to accept only the empty word.
+Its only row emits \(1\) and halts on blank. A 160-bit word suffices
+through length two. In the initial state it behaves as before on
+blank, stops silently on zero, and on one emits \(1\), moves right
+and enters a second state. That state emits \(0\) and halts on blank.
+All missing rows halt without output. Acceptance requires the exact
+output list \([1]\) and a halt within the clock. The single input
+\(1\) thus fails. The literal words and their decoding are checked
+in the proof library. This proves the two upper bounds.
+
+Correctness through length two already requires productive initial
+rows on blank and on one, costing at least \(5+15=20\). By
+\cref{lem:encode-cost} the index word has at least 80 bits.
+
+Suppose now that a machine with \(L\le160\) passes through length
+four. To distinguish \(1u10\) from \(1u00\) it must have a right
+move continuing in some state on symbol \(u\). Otherwise the head,
+initially at position one, could never reach position three while
+active on this pair. Both inputs have the same clock. The required
+moves on zero and one cost at least 13 and 17. Together with the
+initial blank row this leaves at most five units. Any work tape
+would raise the initial blank cost by six. Any additional productive
+bit row would cost at least eleven. Thus there are no work tapes
+and only one productive row per bit.
+
+Both bit rows must loop to the initial state. To see this, the
+first one in the two tests must use the productive one row.
+When \(u=1\) its successor must again read one productively, hence
+the state is unchanged. When \(u=0\) the zero row must therefore
+start in this same state. After this zero, at least one of the
+two third symbols must be read productively, forcing the zero
+row to return to that state as well.
+
+Now compare the accepted \(1010\) with the rejected \(1100\).
+The first three moves end in the same state. The one row must be
+silent since it occurs twice in the accepted run, whose output
+has length one. The accumulated outputs therefore agree.
+At position four both inputs have zero. A live return from the
+right blank can never cross this position to the left, since a
+continuing step on zero moves right. The subsequent observations
+agree up to the common clock, a contradiction. This proves the
+last inequality. Apply \cref{th:grid} to the three different
+thresholds.
+\end{proof}
+
+\qedref{In \path{QGCT.First} see \path{through_zero},
+\path{through_two}, \path{total_fee}, \path{pair_lower},
+\path{must_move}, \path{scarce}, \path{loops}, \path{behind},
+\path{conflict}, \path{four_lower} and \path{rank_three}.
+The statements \path{YonedaAI.finite_catalog} and
+\path{YonedaAI.finite_rank} use only dependency definitions.}

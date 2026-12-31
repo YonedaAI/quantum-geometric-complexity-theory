@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "SatVolume",
+  "theorem_names": [
+    "YonedaAI.superlinear_unit",
+    "YonedaAI.superlinear_sat",
+    "YonedaAI.superlinear_network",
+    "YonedaAI.unit_error_antichain",
+    "YonedaAI.unit_error_rate"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

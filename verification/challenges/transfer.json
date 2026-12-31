@@ -1,0 +1,36 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "QGCT.Certified",
+  "theorem_names": [
+    "YonedaAI.sat_transfer",
+    "YonedaAI.finite_catalog",
+    "YonedaAI.finite_rank",
+    "YonedaAI.witness_packing",
+    "YonedaAI.three_swaps",
+    "YonedaAI.circuit_lower",
+    "YonedaAI.extended_catalog",
+    "YonedaAI.fourth_rank",
+    "YonedaAI.circuit_ratio",
+    "YonedaAI.circuit_rate",
+    "YonedaAI.walsh_minimum",
+    "YonedaAI.euclidean_compression",
+    "YonedaAI.real_walsh_frontier",
+    "YonedaAI.complex_walsh_minimum",
+    "YonedaAI.deletion_bursts",
+    "YonedaAI.walsh_penalty",
+    "YonedaAI.support_count",
+    "YonedaAI.unit_support_density",
+    "YonedaAI.name_overhead",
+    "YonedaAI.support_growth",
+    "YonedaAI.error_growth",
+    "YonedaAI.error_profile",
+    "YonedaAI.parity_price",
+    "YonedaAI.typical_boundary"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

@@ -1,0 +1,110 @@
+\section{Five measurements of one return operator}\label{sec:lap}
+
+The large additive term in \cref{lem:pathrank} can be removed by
+letting the operator act for one full turn. This operation also gives
+a distinguished basis state on which the obstruction has an exact
+Born interpretation. We first establish the algebraic identity that
+makes the change of scale possible.
+
+\begin{lemma}[Cyclic grading]\label{lem:grading}
+Let \(A\) be a \(D\)-by-\(D\) matrix over a field and let \(t\) assign
+to each coordinate an element of \(\mathbb Z/L\), with \(L>0\).
+Suppose \(A_{ij}\ne0\) implies \(t(j)=t(i)+1\). Then
+\begin{align}
+  \ker(A^L-I)&\simeq \ker(A-I)^{\oplus L},\label{eq:kerlap}\\
+  \rank(A^L-I)+(L-1)D&=L\rank(A-I).\label{eq:ranklap}
+\end{align}
+This holds for singular matrices and in characteristics dividing \(L\).
+\end{lemma}
+
+\begin{proof}
+Write \(P_a\) for the coordinate projection onto time \(a\).
+The grading implies \(P_a A^j=A^jP_{a+j}\) for every \(j\).
+Given \(Ay_a=y_a\) for each \(a\), put \(x=\sum_a P_a y_a\).
+Then \(A^Lx=x\). Conversely, for \(A^Lx=x\), put
+\[
+                   y_a=\sum_{j=0}^{L-1} A^jP_a x .
+\]
+Applying \(A-I\) telescopes the sum to \(P_a(A^L-I)x=0\).
+The \(a\)-component of \(y_a\) is \(P_a x\), since only \(j=0\)
+contributes. In the other direction the recovered \(y_a\) is
+\(\sum_{j=0}^{L-1}P_{a-j} A^j y_a=y_a\). Rank--nullity gives
+\cref{eq:ranklap}.
+\end{proof}
+
+Take the tables from \cref{lem:pathrank}. With \(R=|X|+1\) tracks
+and \(L=2h+2\) times there are \(D=LR\) rows. Set
+\(b=(L-1)R\), \(\delta=\ind_{s\not\leadsto t}\), and write
+\(i_0=(0,s)\). Call an invertible \(U\) admissible if it has the
+prescribed support. Over \(\C\) this is exactly the simultaneous
+intertwining condition for the marked quadratic representations of
+\cref{th:localrank}. For a pair of external sites \(x,y\) write
+\(\ell=\dist(x,y)\). Let \(\mathcal C_{x,y}(M)\) denote the minimum
+network price in \cref{prop:two-terminal}, with value zero at \(M=0\).
+
+\begin{theorem}[Common optimum]\label{th:common-optimum}
+The following extrema over admissible operators are attained.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Measurement & Additional condition & Value\\
+\midrule
+\(\min\rank(U-I)\) & any field & \(b+\delta\)\\
+\(\min\rank(U^L-I)\) & any field & \(L\delta\)\\
+\(\max |(U^L)_{i_0i_0}|^2\) & complex unitary & \(1-\delta\)\\
+\(\min\mathcal C_{x,y}(U^L-I)\) & any field & \(\ell\delta\log_2 L\)\\
+\(\max\Re([z]L_{U^L})\) & \(U=\rho(F)\), \(F\) of order \(2L\)
+  & \(q(D-2L\delta)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here \(\rho\) ranges over complex representations of
+\(\Gal(\mathbb F_{q^{2L}}/\mathbb F_q)\), with \(F\) its arithmetic
+Frobenius. One permutation realizes all five extrema over \(\C\).
+\end{theorem}
+
+\begin{proof}
+Every admissible operator has the grading of \cref{lem:grading} by
+construction. Thus
+\[
+                    \rank(U^L-I)=L\bigl(\rank(U-I)-b\bigr).
+\]
+The first two rows follow from \cref{lem:pathrank}. If the path
+exists, each matched track traverses an entire lap and returns to
+itself in the permutation constructed there. Indeed the forward
+transport sends \(s\) to \(t\) and fixes the private track. Its
+inverse conjugates the middle exchange back to the boundary exchange.
+The two exchanges cancel on \emph{all} tracks. The associated matrix
+satisfies \(U^L=I\). In the other case the ordinary successor with
+the boundary exchange is optimal and satisfies \(U^{2L}=I\).
+
+If \((U^L)_{i_0i_0}\ne0\), the expansion of that entry contains a
+nonzero product. Reading its indices in order gives an allowed walk
+through the stages ending on the private track just before the
+boundary exchange. The only entry to that track from an ordinary
+one is at the middle stage, from \(t\). This produces a path
+\(s\leadsto t\). Thus the amplitude is zero for every admissible
+operator if the path fails. In the positive case the first
+permutation returns the state exactly. Unitarity bounds the squared
+amplitude by one.
+
+A rank-zero residual has price zero, and all other residuals have
+the price in \cref{prop:two-terminal}. Since \(L\ge2\), this gives
+the fourth row, even with unrestricted auxiliary networks.
+Finally \(U^{2L}=I\) is precisely the condition for \(U\) to define
+the displayed cyclic representation. The matrix \(U^L\) is an
+involution with negative eigenspace of dimension \(\rank(U^L-I)\).
+By \cref{eq:affine}, the coefficient is \(q\) times the trace of
+this involution. Both optimal permutations have the required period.
+\end{proof}
+
+\qedref{See \path{QGCT.Return.splitTimes}, \path{rank_identity},
+\path{turn_minimum}, \path{blocked}, \path{opened}, \path{best_state},
+\path{physical_minimum}, \path{spectral_maximum}, \path{measurements},
+\path{wins} and \path{unified}.}
+
+For the circuits of \cref{th:localrank}, the common parameter is
+\(\delta=\ind_{\Gate(f_m)>r}\). For a prescribed operator the Born
+experiment uses a single input state. The theorem takes its maximum
+over a family of operators. The distinction is essential to the
+complexity interpretation.

@@ -1,0 +1,196 @@
+\section{When can a change of basis respect partial data?}\label{sec:transport}
+
+Continue with the \(D=N^d\) dimensional space of marked Frobenius
+operators. A histogram records the multiplicity of each output word.
+Even when two histograms coincide, a prescribed reference matrix \(P\)
+may be far from every admissible change of basis. We give two tests
+for the distance, one using ranks of affine matrices and the other
+using observed subspaces. Both apply to several prescriptions at once.
+
+\begin{proposition}[Recognition]\label{prop:histograms}
+A uniform intertwiner exists if and only if \(F,G\) have the same
+histogram. In that case some such intertwiner preserves the copy tensor.
+\end{proposition}
+\begin{proof}
+A nonzero term in the determinant gives a permutation supported on
+the nonzero entries. By \cref{lem:uniformsupport} it matches tuple
+labels. For a constant label tuple \((b,\ldots,b)\) the counts are
+\(|F^{-1}(b)|^d\) and \(|G^{-1}(b)|^d\). As \(d>0\) their equality
+implies equality of the individual counts. Conversely, fix a bijection
+between each pair of fibres. Apply their union in every slot. This
+permutation intertwines every choice of marks and commutes with
+copying a basis vector.
+\end{proof}
+
+\subsection{A common inverse for many tests}
+
+Over an infinite field let \((X_a)\) and \((Y_a)\) be any two families
+of \(D\)-square matrices with an invertible intertwiner \(R\).
+Write \(A:X\to Y\) for the linear equations \(AX_a=Y_a A\) for every
+\(a\). For pairs of rectangular matrices \((S_i,P_i)\) with \(D\) rows
+we want one invertible \(U:X\to Y\) with
+\(\rank(US_i-P_i)\le r_i\) for every \(i\).
+
+\begin{theorem}[Simultaneous interpolation]\label{thm:simultaneous}
+For each \(A:X\to Y\) and \(B:Y\to X\), possibly singular, there
+are an invertible \(U:X\to Y\) and a matrix \(T\), both independent
+of \(S,P\), such that
+\[
+ US-P=T\begin{pmatrix}AS-P\\ BP-S\end{pmatrix}.
+\]
+Consequently the prescribed rank bounds are feasible if and only if
+there exist \(A:X\to Y\) and \(B:Y\to X\) for which each stacked
+matrix on the right has rank at most \(r_i\) at \((S_i,P_i)\).
+For exact data it suffices to solve the two linear systems
+\(AS_i=P_i\) and \(BP_i=S_i\) in their respective intertwiner spaces.
+\end{theorem}
+\begin{proof}
+Take \(t\ne 0\) with \(t\) outside the spectrum of \(AR^{-1}\)
+and \(t^{-1}\) outside that of \(RB\). These are finitely many
+exclusions. Both \(L=tR-A\) and \(M=tRB-I\) are invertible. The
+former intertwines \(X\) with \(Y\) and the latter commutes with
+\(Y\). Thus \(U=M^{-1}L\) works since
+\[
+ MP-LS=(AS-P)+tR(BP-S),\qquad
+ T=-M^{-1}\begin{pmatrix}I & tR\end{pmatrix}.
+\]
+Left multiplication cannot increase rank. Conversely, for an
+admissible \(U\) set \(A=U\) and \(B=U^{-1}\). The second block
+equals \(-U^{-1}\) times the first, so the stacked rank equals
+the original error rank.
+\end{proof}
+
+Taking \(S=I\) and the families of marked operators gives an exact
+formula when the histograms agree,
+\[
+ \min_{U\ \mathrm{uniform}}\rank(U-P)=
+ \min_{A:X\to Y,\ B:Y\to X}\rank
+       \begin{pmatrix}A-P\\ BP-I\end{pmatrix}.
+\]
+The reference \(P\) may be singular. In particular we can impose
+determinantal equations on an affine space without imposing an
+open invertibility condition. The proof does not bound the cost of
+finding a point on that determinantal locus.
+
+\subsection{Observing the required subspaces}
+
+For complex matrices assume each family is closed under adjoints.
+For a list of prescribed column pairs \((s_j,p_j)\), put
+\[
+ L_0=\operatorname{span}\{(s_j,p_j)\},\qquad
+ L_{k+1}=L_k+\sum_a (X_a\oplus Y_a)L_k .
+\]
+Call a subspace consistent if both coordinate projections on it are
+injective. Equivalently, any linear relation among the first entries
+holds among the second entries and conversely.
+
+\begin{theorem}[Joint observation test]\label{thm:observation}
+For the two families of marked operators a uniform \(U\) with
+\(Us_j=p_j\) for every \(j\) exists if and only if the histograms
+agree and \(L_D\) is consistent. More generally, let each \(S_i,P_i\)
+have \(m\) columns. The simultaneous rank bounds hold for some
+uniform \(U\) if and only if the histograms agree and there are
+subspaces \(W_i\subseteq\C^m\) of codimension at most \(r_i\)
+such that \(L_D\) is consistent for the single list
+\[
+              (S_i w,P_i w),\qquad i\ \text{arbitrary},\quad w\in W_i .
+\]
+\end{theorem}
+\begin{proof}
+Each marked operator is unitary. Indeed the underlying sign is a
+unitary involution. In tensor induction the inverse group element
+undoes the slot permutation and uses the inverse transition at the
+corresponding slot. Thus taking the adjoint stays inside each family.
+
+An admissible \(U\) puts every \(L_k\) inside its graph. Conversely,
+if \(L_D\) is consistent its dimension is at most \(D\). If \(L_0=0\)
+the iteration is stationary. Otherwise strict growth at each of the
+first \(D\) steps would give dimension at least \(D+1\). Hence
+\(L_D\) is invariant under every paired operator. The two coordinate
+images are invariant subspaces, and the isomorphism between them
+given by \(L_D\) intertwines the restricted families. Adjoint closure
+makes each orthogonal complement invariant as well. Extend this
+isomorphism and its inverse by zero on the respective complements.
+This gives \(A,B\) satisfying the exact constraints. Apply
+\cref{prop:histograms,thm:simultaneous}.
+
+For rank bounds, take \(W_i=\ker(US_i-P_i)\) in the forward
+direction. In the converse direction the kernel contains \(W_i\),
+so rank--nullity gives the required inequality.
+\end{proof}
+
+Even the exact observation test takes place in dimension \(D=2^{nd}\).
+Its mathematical content is that a failed extension has a witness in
+the linear relations between the observations. It gives no general
+lower bound on the number of gates needed to decide whether such a
+relation exists.
+
+\qedref{In \path{QGCT.Transport} see \path{recognition},
+\path{interpolate}, \path{profile}, \path{criterion},
+\path{correction}, \path{exact_columns}, \path{orbit_criterion},
+\path{observation_criterion}, \path{large_spaces} and \path{large_space}.}
+
+\subsection{From marked operators to local linear relations}
+
+The arithmetic family admits a smaller test. For a tuple \(x\), write
+\(f(x)=F\circ x,\ g(x)=G\circ x\). For a vector \(v\), let \(v|_{f=b}\)
+be its restriction to coordinates carrying the tuple label \(b\).
+Define \(T_\gamma v(x)=v(i\mapsto x(\gamma i))\), where \(\gamma\)
+acts on the cosets by left multiplication. Let \(R\) be the span of
+\[
+           (T_\gamma s_j,T_\gamma p_j)\quad\text{over all }\gamma,j.
+\]
+Only the \(d\) cyclic rotations can occur in the action on slots.
+
+\begin{theorem}[Local test]\label{thm:localtest}
+An invertible uniform \(U\) realizes all the prescriptions if and only
+if the histograms agree and, for every \((v,w)\in R\) and every \(b\),
+\begin{equation}\label{eq:local}
+            v|_{f=b}=0\quad\Longleftrightarrow\quad w|_{g=b}=0 .
+\end{equation}
+If \(P\) commutes with the rotations and the histograms agree, then
+\begin{equation}\label{eq:invariantspace}
+ \min_{U\ \mathrm{uniform}}\rank(U-P)
+   = D-\max_{W}\dim W ,
+\end{equation}
+where \(W\) runs over rotation-invariant subspaces satisfying
+\cref{eq:local} for \((v,w)=(v,Pv)\) and every \(v\in W\).
+\end{theorem}
+\begin{proof}
+An admissible \(U\) commutes with each unsigned rotation. Thus \(R\)
+is contained in its graph. The support condition on \(U\) gives
+the forward implication of \cref{eq:local}, and the support
+condition on \(U^{-1}\) gives the reverse.
+
+Conversely, form a larger subspace by taking the pieces on each
+label independently. A pair \((v,w)\) belongs to this space if for
+every \(b\) there exists \((v_b,w_b)\in R\) whose restrictions
+to \(f=b\) and \(g=b\) respectively coincide with those of
+\(v,w\). The test makes both coordinate projections injective.
+Every marked operator acts on a vector by \(T_\gamma\) followed
+by multiplication by a sign depending only on its tuple label.
+This follows by writing the tensor induction entry as a product.
+Each local factor is diagonal, forcing the unique rotated input
+tuple, and its diagonal entry depends only on the decoded bit.
+Rotation takes \(R\) into itself and permutes the labels, and each
+sign is common to the two corresponding pieces. The larger space
+is therefore invariant under all paired operators. It contains
+the original columns, so \cref{thm:observation} applies.
+
+Finally \(\ker(U-P)\) is invariant under all rotations and satisfies
+the test. Conversely the graph of \(P\) over any admissible \(W\)
+is already closed under rotation. The first assertion extends
+these data to a uniform \(U\). Rank--nullity proves the formula.
+\end{proof}
+
+For \(P=I\), \cref{eq:local} has a concrete interpretation. Treat each
+coordinate \(x\) as a directed edge from \(f(x)\) to \(g(x)\),
+retaining loops and multiplicities. At each vertex the incoming
+symbols of a word in \(W\) determine the outgoing symbols, and
+conversely. Indeed the difference of two such words belongs to \(W\).
+The formula prices the maximum dimension of a linear code with
+these local constraints and the indicated cyclic symmetry.
+
+\qedref{See \path{QGCT.Transport.rotated_action}, \path{stable_pieces},
+\path{local_extension}, \path{local_test}, \path{local_profile},
+\path{invariant_space} and \path{code_iff}.}

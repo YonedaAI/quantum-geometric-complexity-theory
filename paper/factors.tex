@@ -1,0 +1,127 @@
+\section{Which local factors distinguish return operators?}\label{sec:recovery}
+
+A local comparison in the style of strong multiplicity one
+\cite{gln} leads to a finite question. How much of a periodic
+operator is visible at a specified closed point? A precise answer is
+possible because the time grading confines the character to two
+residue classes.
+
+\begin{theorem}[Local classification]\label{th:rigidity}
+Let \(U,V\in\GL_D(\C)\) have cyclic gradings of length \(L\), possibly
+different, with \(U^{2L}=V^{2L}=I\). Put \(r(U)=\rank(U-I)\).
+Then \(U,V\) are conjugate exactly when \(r(U)=r(V)\).
+For every closed point \(P\) of degree \(d\) the entire Euler
+denominators satisfy
+\begin{equation}\label{eq:lost}
+ D_{U,P}=D_{V,P}\quad\Longleftrightarrow\quad
+        2\mid d/\gcd(L,d)\quad\text{or}\quad r(U)=r(V).
+\end{equation}
+\end{theorem}
+\begin{proof}
+The grading makes \(\tr U^j\) vanish unless \(L\mid j\).
+At multiples of \(2L\) the trace is \(D\). At the remaining
+multiples of \(L\) the trace is
+\[
+          D-2\rank(U^L-I)=(2L-1)D-2Lr(U)
+\]
+by \cref{eq:ranklap}. Consequently equality of \(r\) gives equality
+of all power traces. Finite-order complex operators are semisimple.
+Fourier inversion on the cyclic group recovers their eigenvalue
+multiplicities from these traces. This proves the first assertion,
+including the converse by invariance of rank.
+
+Equality of the denominators is equivalent to conjugacy of
+\(U^d,V^d\). Indeed, substitution of \(z^d\) in their determinant
+polynomials is injective and the powers are still semisimple. Write
+\(g=\gcd(L,d)\). The exponents \(dj\) divisible by \(L\) occur
+exactly at \(j\) divisible by \(L/g\). The first such positive
+exponent is \(L(d/g)\), so the distinguishing trace occurs precisely
+when \(d/g\) is odd.
+\end{proof}
+
+For a finite set \(S\) of closed points write
+\[
+ d_S(f,g)=\sum_{P\in S}\deg(P)\ind_{f(P)\ne g(P)},\qquad
+ S_n=\{P:\deg P\mid n\}.
+\]
+This weights each discrepancy by the number of geometric points
+in its Frobenius orbit. Write \(D_U\) for the family of denominators
+and \(q=|k|\).
+
+\begin{theorem}[Disagreement over finite extensions]\label{th:mass}
+If \(r(U)\ne r(V)\) and \(n=2^a m\) with \(m\) odd, then
+\begin{equation}\label{eq:mass}
+             d_{S_n}(D_U,D_V)=q^{m\gcd(2^a,L)}.
+\end{equation}
+If two operators as above each agree with observations up to errors
+whose combined weight is strictly less than this value, they are
+conjugate. They are also conjugate if they agree away from finitely
+many places.
+\end{theorem}
+\begin{proof}
+A divisor \(d\) of \(n\) gives a distinguishing place if and only if
+\(d/\gcd(d,L)\) is odd. This quotient divides \(n\), hence its
+oddness is equivalent to its dividing \(m\), or to \(d\mid Lm\).
+The two conditions together give \(d\mid m\gcd(2^a,L)\).
+Thus the discrepancy set is \(S_{m\gcd(2^a,L)}\).
+The polynomial \(X^{q^j}-X\) is squarefree and its irreducible
+factors are exactly \(S_j\). Summing their degrees gives \(q^j\).
+The triangle inequality proves the error assertion. For odd \(n\)
+the discrepant weight is \(q^n\), which exceeds the total degree
+of any fixed finite exceptional set for sufficiently large \(n\).
+\end{proof}
+
+\qedref{In \path{QGCT.Return} see \path{trace_rank_iff},
+\path{powered}, \path{rigid}, \path{factor_conj}, \path{place_iff},
+\path{visible_degree}, \path{population}, \path{discrepancy},
+\path{robust_conjugacy} and \path{cofinite_iff}.}
+
+\subsection{A fixed comparison at every point}
+
+Use the times and tracks of \cref{th:common-optimum}. Let \(J\) be the
+permutation matrix of a clock that advances without changing
+tracks, even at the boundary, in the convention
+\(J_{ij}=1\) for \(j\) the successor of \(i\).
+It satisfies \(J^L=I\). It is a reference operator determined
+by the dimensions alone. It need not itself satisfy the switch
+constraints. Take the degree-\(2L\) constant extension as in
+\cref{th:common-optimum}. We allow a representation \(\rho\) if \(\rho(F)\)
+satisfies those constraints. For a place \(P\) its report is the
+polynomial \(\det(I-z^{d_P}\rho(F^{d_P}))\).
+
+\begin{corollary}[Local feasibility]\label{cor:comparison}
+The following statements are equivalent.
+\begin{enumerate}
+\item The switching network admits \(s\leadsto t\).
+\item At a prescribed odd-degree place, some allowed representation
+has the report of \(J\).
+\item Outside a finite set of places, at each place some allowed
+representation has the report of \(J\). The representation may
+depend on the place.
+\item One allowed representation has the report of \(J\) at every
+place.
+\end{enumerate}
+For any finite \(S\) the least possible disagreement with \(J\)
+is exactly
+\[
+              \delta\sum_{P\in S}
+                   d_P\,\ind_{d_P/\gcd(d_P,L)\ {\rm odd}} .
+\]
+\end{corollary}
+\begin{proof}
+A successful path supplies an admissible permutation \(U\)
+satisfying \(U^L=I\) by \cref{th:common-optimum}. Its trace at \(L\) is
+\(D\), so it is conjugate to \(J\). Conversely, matching the
+report at one odd-degree point forces conjugacy by
+\cref{eq:lost}. It follows that \(U^L=I\), and the nonzero
+return entry forces the path. Odd-degree places exist outside
+every finite set by the degree sum used in \cref{th:mass}.
+If there is no path, every allowed operator disagrees at precisely
+the indicated points, and the ordinary successor with the boundary
+exchange supplies an allowed operator.
+\end{proof}
+
+\qedref{See \path{QGCT.Return.reference}, \path{path_of_clock},
+\path{report_eq}, \path{feasible}, \path{compare_at},
+\path{local_test}, \path{almost_iff}, \path{pointwise},
+\path{minimum_loss} and \path{split_minimum}.}

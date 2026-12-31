@@ -1,0 +1,152 @@
+\section{Approximate reconstruction of products}\label{sec:resilience}
+
+A separate small error on each generator can accumulate over a long
+product. We therefore specify the test distribution. The observers
+below may choose a different linear operator for every test. The error
+is measured on encoded basis vectors, with a uniform prior on distinct
+joint patterns. The multiplicities of the raw witnesses do not enter.
+
+\subsection{An exact loss formula}
+
+Use the notation of \cref{sec:holography}. At an odd place the
+product of the local matrices over \(S\subseteq U\) has entries
+\(\chi_S(i)\) on the diagonal. Write \(T_S\) for \(T\) with column
+\((e,i)\) multiplied by \(\chi_S(i)\). Define
+\begin{equation}\label{eq:sign-loss}
+ \mathcal L(V,B)=2^{-|U|}\sum_{S\subseteq U}
+             \|T_S-B_ST\|_{\rm F}^2 .
+\end{equation}
+Here \(\|\cdot\|_{\rm F}\) is the Frobenius norm. The tolerance
+condition is \(\mathcal L\le\eps r\). We charge only for the network
+representing \(T\). This one-sided approximation problem permits
+arbitrary complex linear \(B_S\), with no norm bound or adjoint
+condition. We make no assertion that a single physical channel
+achieves all these responses.
+
+\begin{theorem}[Optimal mean square loss]\label{th:optimal-loss}
+Let \(P\) be the orthogonal projection onto the row space of \(T\).
+Write \(P_i\) for its rows indexed by \((e,i)\) and \(K_i\) for the
+matrix with entries \(K_i(a,e)=V_e(a,i)\). Then
+\[
+ \min_B\mathcal L(V,B)
+     = r-\sum_{i\in I}\|K_iP_i\|_{\rm F}^2
+     \ \ge\ r-\rank T.
+\]
+Every rank from \(1\) through \(r\) occurs with equality for some
+encoding.
+\end{theorem}
+\begin{proof}
+Write \(P=LT\) with \(TP=T\). Projection of each row gives the
+least residual for each product, attained by \(B_S=T_SL\). The
+unprojected squared energy is \(r\) by isometry. For the remaining
+term,
+\[
+ T_SP=\sum_i\chi_S(i)K_iP_i,\qquad
+ 2^{-|U|}\sum_{S\subseteq U}\chi_S(i)\chi_S(j)=\ind_{\{i=j\}} .
+\]
+The second identity follows by pairing subsets along one coordinate
+on which the patterns differ. Expansion of the square proves the
+formula. Since \(\|K_i\|_{\rm F}^2=1\), the sum of explained energies
+is at most \(\sum_i\|P_i\|_{\rm F}^2=\|P\|_{\rm F}^2=\rank T\).
+
+For equality, fix a surjection \(g:I\to A\) and take the encoding
+\(\lvert i\rangle\mapsto\lvert g(i)\rangle\lvert i\rangle\).
+The nonzero columns of \(T\) are the standard vectors indexed by
+\(g(i)\) at positions \((i,i)\), so \(\rank T=|A|\).
+The rows of \(P_i\) vanish except at \(e=i\), and \(K_i\)
+is isometric on that coordinate. All the displayed inequalities
+are equalities.
+\end{proof}
+\qedref{\code{Resilience.project}, \code{parseval}, \code{capacity},
+\code{best}, \code{saturates}, \code{rank\_record}, \code{realizes}.}
+
+\begin{corollary}\label{cor:rate-price}
+For \(\eps\ge0\) put
+\[
+   D_\eps(r)=\max\{1,\lceil(1-\eps)r\rceil\}.
+\]
+At an odd place the smallest possible boundary dimension and cut rank
+are both \(D_\eps(r)\). The minimum price over all encodings, responses
+and networks is \(\delta\log_2 D_\eps(r)\). For an even place the
+minimum price is zero, with the products in the experiment taken at
+that place.
+\end{corollary}
+\begin{proof}
+The cut has positive rank since the code is nonempty. Its rank is
+at most the accessible dimension. Apply \cref{th:optimal-loss} for
+both directions at the integer threshold and use the two-site price
+formula. At an even place the constant identity response gives zero
+error with accessible dimension one.
+\end{proof}
+
+\subsection{How many measurements suffice?}
+
+\begin{theorem}\label{th:compressed}
+For \(r\) distinct binary patterns there is a choice of at most \(r-1\)
+original coordinates and at most \(r^2\) equally weighted product tests
+using only those coordinates that preserves \cref{th:optimal-loss}
+for every encoding. For infinitely many \(r\), exact cancellation of
+all distinct pairs needs at least \((r+1)^2/4\) distinct products,
+even allowing complex weights of nonzero total mass.
+\end{theorem}
+\begin{proof}
+Insert the patterns one at a time. Each new pattern can coincide
+with at most one of the previous restrictions to the retained
+coordinates. If it does, include one coordinate distinguishing that
+pair. This gives a separating set \(R\) of size at most \(r-1\).
+
+For a uniformly chosen subset of \(R\), each distinct pair agrees in
+product sign with probability \(1/2\). There is therefore a product
+retaining at most half the ordered pairs still tied. Repeat until the
+chosen products distinguish all patterns. After at most
+\(\lfloor\log_2(r^2)\rfloor\) choices fewer than two ordered pairs
+remain, hence none by symmetry. Test all subproducts of these
+choices. Their number is at most \(r^2\) and the same character
+orthogonality applies. Each subproduct reduces to a subset of \(R\)
+by cancelling repeated factors. Repetitions in the resulting list
+may be combined into weights.
+
+For the lower bound split \(2m\) coordinates into two sets of size
+\(m\). Use all patterns supported on either half, counting the zero
+pattern once. Thus \(r=2^{m+1}-1\). Each nonzero binary vector is
+the difference modulo two of distinct patterns, by splitting its
+support. Pairwise cancellation now makes every nonconstant Walsh
+coefficient of the weight function vanish. Inversion forces the
+weights to be constant on all \(2^{2m}=(r+1)^2/4\) products.
+\end{proof}
+\qedref{\code{Resilience.design}, \code{balanced\_design},
+\code{uniform}, \code{quadratic}, \code{Joint.compressed}.}
+
+The lower bound concerns cancellation for the specified products.
+The test list may depend on the family, and its size can be exponential
+in the binary input length. This distinction is essential for the
+next statement.
+
+\subsection{The threshold for a uniform conclusion}
+
+\begin{theorem}\label{th:robust-joint}
+Fix a place \(v\), a distance \(\delta\ge0\) and a constant normalized
+mean square tolerance \(\eps\ge0\). The following are equivalent.
+\begin{enumerate}
+\item For every polynomial-time bit \(f\) and every \(d,N\in\N\),
+some \(n\ge N\) and some color with an identity have every admissible
+network price strictly above \(\delta d\log_2(n+1)\).
+\item \(\deg(v)\) is odd, \(\delta>0\), \(\Ptime\ne\NP\)
+and \(\eps<1\).
+\end{enumerate}
+The same equivalence, omitting the last condition, holds for any
+sequence \(\eps_n\ge0\) satisfying
+\((1-\eps_n)c(n+1)^t\ge1\) eventually for fixed \(c,t\in\N\).
+\end{theorem}
+\begin{proof}
+For the sequence assertion, a packing of size greater than
+\(c(n+1)^{d+t}\) forces \(D_{\eps_n}(r)>(n+1)^d\).
+Apply \cref{th:relay,cor:rate-price}. Every fixed \(\eps<1\)
+admits such a \(c\) with \(t=0\). At \(\eps\ge1\), even degree or
+zero distance the minimum is zero. Under equality of the complexity
+classes a correct decision bit gives \(r=1\) on every class with an
+identity at an odd place.
+\end{proof}
+\qedref{\code{Resilience.necessary}, \code{attain}, \code{price},
+\code{Joint.approximate}, \code{free\_even}, \code{free\_erasure},
+\code{robust}, \code{sharp}, \code{cheap}.}

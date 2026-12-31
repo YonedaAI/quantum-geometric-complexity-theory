@@ -1,0 +1,187 @@
+\section{Distinguishing and generating matrix pairs}\label{sec:invariants}
+
+A sequence of readings specifies the relative position of two
+eigenspace decompositions. We ask for the least degree of a polynomial
+that detects this position. We then ask for the least length at which
+the two operators give access to the full matrix algebra. Even within
+one family these measurements convey different information.
+
+\subsection{A sharp degree for simultaneous conjugation}
+
+Call \((U,v)\) cyclic of order \(n\) if \(U^n=I\) and
+\(v,Uv,\ldots,U^{n-1}v\) are a basis of the \(n\)-dimensional
+space. Write \(m_j=v^*U^jv\) and \(R=I-2vv^*\).
+In the orbit basis \(U\) becomes the cyclic forward shift and
+\[
+                 R_{ij}=\delta_{ij}-2\delta_{i0}m_j .
+\]
+This is a change by \(\GL_n(\C)\). The new basis need not be orthogonal.
+Thus two pairs \((U,R)\) from cyclic data are simultaneously
+conjugate exactly when the first \(n\) readings agree. Necessity
+follows from \eqref{eq:markedread}. For unitary clocks with \(n=2L\)
+and real readings through \(L\) it suffices to compare this half-period,
+including both endpoints.
+
+\begin{theorem}[First difference]\label{th:degree}
+For cyclic data of the same order, agreement of \(m_j\) for \(j<d\)
+is equivalent to agreement of all polynomial invariants of simultaneous
+conjugation of total degree at most \(d\). If the first discrepancy is
+at \(d\), the least distinguishing degree is \(d+1\).
+\end{theorem}
+
+\begin{proof}
+Conjugation by \(\diag(1,2,\ldots,2^{n-1})\), where the entries are
+successive powers of two, multiplies a variable in position \((i,j)\)
+of either matrix by \(2^{i-j}\). Equality of polynomial functions over
+\(\C\) is equality of coefficients. Every monomial occurring with
+nonzero coefficient in an invariant must therefore have total weight
+\(\sum(i-j)=0\), counting multiplicities. At a nonzero entry of the
+shift the weight is at most one. At a nonzero entry of the second
+matrix the weight is nonpositive. Any entry where the two models
+differ has weight at most \(-d\). If a monomial takes different values,
+it contains a differing entry and is nonzero on at least one model.
+Balance then requires at least \(d\) further factors. Conversely,
+\[
+           (X,Y)\longmapsto \tfrac12\tr((I-Y)X^j)
+\]
+has degree at most \(j+1\) and reads \(m_j\).
+\end{proof}
+\qedref{\code{Invariants.simultaneous}, \code{full\_cycle},
+\code{classes}, \code{Invariant.initial}, \code{agree},
+\code{exact\_degree}, \code{Frobenius.simultaneous\_class},
+\code{distinguishing\_degree}.}
+
+\subsection{Equations of the whole orbit}
+
+We give a further argument over \(\C\) in ordinary algebraic geometry.
+This subsection is outside the formalization. It relates the previous
+test to orbit equations as used in geometric complexity theory. The
+ambient affine space has two matrices as coordinates, with no extra
+variables for their inverses or adjoints.
+
+\begin{proposition}\label{prop:orbitdegree}
+For two cyclic unitary clocks with a first discrepancy at \(d\), the
+least degree of any polynomial vanishing on the entire first orbit
+but nonzero at the second pair is \(d+1\). The same lower bound
+applies to a polynomial equivariant map into any finite-dimensional
+representation that vanishes at just the first pair.
+\end{proposition}
+
+\begin{proof}
+Lift \((X,Y)\) to \((X,x,y)\) with \(x\) a column, \(y\) a row,
+\(Y=I-2xy\). Give the variables weights \(2,1,1\), respectively.
+Consider the \(2n\) polynomials
+\[
+     \tr X^j-\tr U^j\quad(1\le j\le n),\qquad
+     yX^a x-m_a\quad(0\le a<n).
+\]
+The corresponding invariant map is related to the consecutive
+principal submatrices of sizes \(n,n+1\) in the partial
+Kostant--Wallach map \cite{colarusso}. Indeed one may border \(X\)
+with \(x,y,0\) and expand the characteristic polynomial by the last
+row. We include the dimension argument needed here.
+
+Newton identities force the spectrum of \(X\) to consist of all
+\(n\)-th roots of unity, once each. In an eigenbasis the products
+\(y_i x_i\) are uniquely prescribed by a Vandermonde system. Each
+is nonzero since in an orthonormal eigenbasis of \(U\) it is the
+squared modulus of a coordinate of the cyclic vector. Diagonal
+rescalings therefore give just one orbit of triples. Its image is
+the desired orbit of pairs. The differentials of the trace equations
+are independent on diagonal variations of \(X\). Those of the
+remaining equations are independent on variations of \(y\) with
+\(X,x\) fixed. Both assertions follow from the same Vandermonde
+determinant. The Jacobian criterion gives a reduced fiber, so the
+displayed polynomials generate its vanishing ideal.
+
+Their leading weighted forms constitute a regular sequence. To see
+this, the zero fiber of these forms has \(X\) nilpotent and \(y\)
+annihilating \(\C[X]x\). Write \(r=\dim\C[X]x\). Choose a full flag
+on which \(X\) lowers the filtration by one step and whose \(r\)-th
+space is \(\C[X]x\). Such a flag is obtained from flags for the
+restriction and quotient. For any given \(r\) the dimension is bounded
+above by
+\[
+ \underbrace{n(n-1)/2}_{\text{flag}}+
+ \underbrace{n(n-1)/2}_{X}+
+ \underbrace{r}_{x}+\underbrace{n-r}_{y}=n^2 .
+\]
+The codimension is thus at least \(2n\), and equality follows from
+the height bound. The regular sequence assertion follows from the
+Cohen--Macaulay property of the polynomial ring, applied at the
+homogeneous maximal ideal \cite{stacksregular}.
+
+For clarity, if \(F\) of weight at most \(2d\) belongs to this
+fiber ideal, it admits an expression in which each product of a
+coefficient and a generator has weight at most \(2d\). Choose an
+expression minimizing the maximum such weight. If this maximum
+exceeds \(2d\), its top pieces give a homogeneous syzygy of the
+leading forms. By exactness of the Koszul complex this syzygy is
+a sum of the elementary skew relations. Subtract the same relations
+using the full generators. This lowers the maximum, a contradiction.
+
+Now substitute \(I-2xy\) in an orbit equation of degree at most
+\(d\). Its weight is at most \(2d\). The preceding expression uses
+only readings with \(a<d\). Every generator used therefore also
+vanishes on the second triple. The upper bound is the trace test
+of \cref{th:degree} minus its first value. For an equivariant map
+take coordinates and use that vanishing propagates along the orbit.
+\end{proof}
+
+\subsection{The cost of producing all operators}
+
+Let \(G\) be a finite abelian group acting by unitary matrices \(S_i\)
+and suppose the vectors \(S_i v\), \(i\in G\), form a basis. The
+available steps have nonnegative integer prices and generate all
+motions. Write \(c(i)\) for the minimum cost of reaching \(i\).
+The reflection \(R=I-2vv^*\) costs \(b\), with \(v\) a unit vector.
+At budget \(D\) take the linear span of all words costing at most
+\(D\), including the empty word. This convention permits arbitrary
+linear combinations and charges each word along its own path.
+
+\begin{theorem}[Two displacements]\label{th:generation}
+The span is the full matrix algebra if and only if
+\[
+                   c(i)+b+c(j)\le D\qquad (i\ne j).
+\]
+For a cyclic unitary clock of order \(n\ge2\), with unit prices, the
+least spanning length is \(2n-2\) for \(U,R\) and \(n\) for
+\(U,U^*,R\).
+\end{theorem}
+
+\begin{proof}
+We can exchange \(R\) and \(P=vv^*\) at the same cost by linearity.
+The cells \(E_{ij}=S_i P S_j\) form a basis, since the columns
+\(S_i v\) and rows \(v^* S_j\) are bases. A word without \(P\)
+is a motion. Every other word reduces to a scalar times one cell,
+using \(P S_k P=(v^*S_kv)P\). The exterior motions and one mark
+cost at least \(c(i)+b+c(j)\). Conversely each cell is available
+at that cost.
+
+In cell coordinates, operators commuting with all motions have
+coefficients constant along \(i+j=k\). This follows by comparing
+left and right translations. In particular their coefficients are
+symmetric. If an off-diagonal pair is too expensive, its two
+coefficients agree on the whole available span, proving necessity.
+
+Under the stated inequalities all motions are available by taking
+\(j=0\) for \(i\ne0\). Every operator commuting with them belongs
+to their span, since the image of \(v\) specifies such an operator
+uniquely and the motion images form a basis. Hence each sum
+\(\sum_i E_{i,k-i}\) is available. If \(2c(r)+b>D\), every
+\(i\ne r\) has \(c(i)<c(r)\). Thus all cells except \(E_{rr}\)
+in the sum with \(k=2r\) are affordable. Subtraction gives the
+last cell. For a forward cycle the two greatest costs at distinct
+points are \(n-1,n-2\). For reversible motion their sum is
+\(n-1\). Adding one proves the formulas.
+\end{proof}
+\qedref{\code{Generation.Table.shape}, \code{Table.threshold},
+\code{Regular.spanning}, \code{Regular.price}, \code{lengths},
+\code{Frobenius.lengths\_at\_frob}.}
+
+The forward length attains the general rank-one upper bound for
+irreducible families \cite[Theorem 2.1]{longstaff}. The formula
+with arbitrary travel costs also explains the information lost by
+measuring only this length. At level \(d>0\) the two lengths for
+our Frobenius pairs are \(8d-2\) and \(4d\), independently of the
+program. The least separating degree still depends on its readings.

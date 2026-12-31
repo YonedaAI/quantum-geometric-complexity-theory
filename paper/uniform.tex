@@ -1,0 +1,130 @@
+\section{Uniform time and dynamics on the space of words}\label{sec:uniform}
+
+A separate obstruction is uniformity. Even perfect recovery of a circuit at each input length need not give a single polynomial-time algorithm. Here we pass to the Hilbert space of \emph{all} words, with no restriction to one input length. This changes both the quantifiers of the transfer statement and the cost of realizing the measuring apparatus.
+
+Write \(X=\B^*\), \(\mathcal H=\ell^2(X;\C)\), and \(D_f e_x=f(x)e_x\) for a reading \(f:X\to[0,1]\). Use \(P_A=D_{\ind_A}\). For a bounded operator \(T\) put
+\[
+  \|T\|_{\rm ess}=\inf_{K\ {\rm compact}}\|T-K\|_{\op}.
+\]
+This is the norm of its image in the Calkin algebra. Call \(g:X\to\mathbb Q\) a finite readout if it depends only on the answers to finitely many tests in \(\Ptime\). Define
+\[
+  r(f)=\inf_{g\ {\rm finite\ readout}}\sup_{x\in X}|f(x)-g(x)|.
+\]
+The finite family of tests can depend on the requested precision.
+
+\begin{theorem}[One unitary for uniform time]\label{th:uniform}
+There exists a permutation unitary \(U=U^*=U^{-1}\) on \(\mathcal H\) such that
+\[
+                   \|[U,D_f]\|_{\rm ess}=2r(f)
+\]
+simultaneously for all readings \(f\) whose strict rational superlevel sets are decidable. For every decidable \(A\subseteq X\), the commutator \([U,P_A]\) has finite rank if \(A\in\Ptime\) and essential norm one otherwise. Consequently
+\[
+ \Ptime\ne\NP\quad\Longleftrightarrow\quad
+    \exists\, D\ \text{a polynomial verifier},\quad
+        \|[U,P_{L(D)}]\|_{\rm ess}=1.
+\]
+There exists a language in \(\mathsf{EXP}\) with essential norm one in this test.
+\end{theorem}
+
+The unitary is selected once, independently of the verifier. Its selection uses all decidable promise problems with no polynomial-time separator. This is an existence result. The selection does not supply a verifier witnessing the right side.
+
+\subsection{A sequence for every promise}
+
+Say that \(A,B\subseteq X\) are separated if some \(S\in\Ptime\) contains \(A\) and misses \(B\). Write \(W_M=[M,M^2)\cap\N\). We say an event holds on arbitrarily late windows if for every \(t\) there exists \(M\ge t\) such that the event holds at every \(j\in W_M\).
+
+\begin{lemma}\label{lem:swap}
+There are ordered pairs \((x_j,y_j)_{j\ge0}\) with all endpoints distinct, satisfying the following two conditions.
+\begin{enumerate}
+\item For each \(S\in\Ptime\), \(\ind_S(x_j)=\ind_S(y_j)\) for all sufficiently large \(j\).
+\item For every disjoint decidable pair \(A,B\) without a separator, \(x_j\in A\) and \(y_j\in B\) on arbitrarily late windows.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Enumerate the polynomial-time sets as \(S_0,S_1,\ldots\). Separately enumerate all pairs in the second condition, using countability and choice. The latter family is nonempty by the deterministic time hierarchy applied to a language and its complement. At stage \(j\), form the atoms of \(S_0,\ldots,S_{j-1}\) and remove the finitely many used words. For the designated pair \(A,B\), some remaining atom meets both sets. Otherwise the union of the atoms meeting the remaining part of \(A\), followed by a finite correction, would be a separator. Choose fresh endpoints there. This argument allows removal of any finite initial segment in a numbering of \(X\).
+
+For \(j\ge2\) assign the stage to the first coordinate of the unpairing of \(\lfloor\log_2\lfloor\log_2 j\rfloor\rfloor\). Every index occurs for unboundedly many values \(a\) of this integer. Each occurrence occupies the entire window with \(M=2^{2^a}\). The first condition holds once the test in question is among the generators.
+\end{proof}
+
+\begin{proof}[Proof of \cref{th:uniform}]
+Exchange \(x_j,y_j\) for each \(j\) and fix the other words. Denote this involution by \(\sigma\) and its unitary by \(U\). The commutator is a weighted permutation with absolute weights \(|f(\sigma x)-f(x)|\). Thus
+\[
+       c\defeq\|[U,D_f]\|_{\rm ess}=
+            \limsup_{j\to\infty}|f(x_j)-f(y_j)|.
+\]
+Truncating finitely many pairs gives the upper bound. For the lower bound, the coordinates of the image of the unit ball under a compact operator tend uniformly to zero off finite sets. This follows by taking a finite \(\eps\)-net and using square summability on each member. Apply the resulting estimate at the two coordinates of a late pair.
+
+A finite readout agrees across every sufficiently late pair. The triangle inequality gives \(c\le 2r(f)\). Conversely, suppose \(p,q\in\mathbb Q\) satisfy \(q-p>c\). The two decidable sets
+\[
+                      \{f>q\},\qquad \{f\le p\}
+\]
+must have a separator by \cref{lem:swap}. Fix \(a>c\). The compact set of \((u,v)\in[0,1]^2\) with \(u-v\ge a\) is covered by the open rectangles \(u>q,\ v<p\) for these rational choices. Take a finite subcover and one separator for each rectangle. Within any atom of the resulting tests the oscillation of \(f\) is at most \(a\). Approximate the midpoint of an enclosing interval of length \(a\) on each nonempty atom by a rational. This gives \(r(f)\le a/2\). Let \(a\) decrease to \(c\).
+
+For an indicator of a polynomial-time language, all but finitely many weights vanish. For any other decidable language, take \(B=A^c\) in the lemma. Whole windows have weights one. The last two assertions follow from the verifier characterization of \(\NP\), decidability of \(\mathsf{EXP}\), and \(\Ptime\subsetneq\mathsf{EXP}\).
+\end{proof}
+
+\qedref{\code{Uniform.exists\_universal}, \code{Reading.metric\_identity},
+\code{Universal.finite\_rows}, \code{Universal.classification}, \code{Universal.separation\_norm}, \code{Universal.exponential\_norm}.}
+
+\subsection{An obstruction to replacing the dynamics by computable swaps}
+
+The next theorem quantifies a distinction between small local commutators and approximation by polynomial-time measurements. Here a swap exchanges disjoint pairs and fixes the remaining words. Computability refers to the permutation on words.
+
+\begin{theorem}\label{th:local}
+For every finite family \(V_1,\ldots,V_d\) of computable swaps and every integer \(k\ge1\) there is a reading \(f:X\to\{0,1/k,\ldots,1\}\) with decidable rational cuts such that
+\[
+ \|[V_i,D_f]\|_{\op}\le 1/k\quad(1\le i\le d),\qquad
+ r(f)=1/2,\qquad \|[U,D_f]\|_{\rm ess}=1
+\]
+for every \(U\) constructed from a sequence as in \cref{lem:swap}. Moreover no computable function agrees with such a permutation on an infinite decidable invariant set.
+\end{theorem}
+
+\begin{proof}
+For each \(m\ge1\) color the words with \(m\) colors so that every infinite polynomial-time set sees every color. This is the finite-color form of the priority construction for bi-immunity. Enumerate requirements \((e,i)\) for machine \(e\) and color \(i\). On the word of index \(n\) in length-lexicographic order, among the first \(n\) requirements still unmet whose machine accepts that word within the stage bound \(n\), serve the least one and assign its color. A default color suffices at an idle stage. A polynomial-time machine accepting infinitely many words is ready infinitely often, because \(n\) eventually exceeds every fixed polynomial in the word length. Each smaller requirement can preempt it only once. Replaying the stages takes time polynomial in \(n+1\), so each cell belongs to deterministic single-exponential time \(\mathsf E\).
+
+In the graph of the \(d\) involutions, each ball of radius \(k\) contains at most \((d+1)^k\) words. With one more color than this, some color cell \(A\) is missed by infinitely many such balls. The set \(B\) of their centers is decidable by finite exploration. No \(\Ptime\) set containing \(A\) misses \(B\), since its complement would be an infinite polynomial-time set missing \(A\). The function
+\[
+                f(x)=\max\{0,1-\dist(x,A)/k\}
+\]
+uses the graph distance, with value zero if the distance is infinite. Its variation along edges is at most \(1/k\). It is one on \(A\) and zero on \(B\), so the window condition forces the essential norm to be one. Apply \cref{th:uniform}.
+
+Finally, suppose the universal permutation were computable on an infinite decidable invariant set \(S\). Use three colors. For each color \(i\), the points of \(S\) whose orbit misses \(i\) form a decidable invariant set. By \cref{th:uniform} that set is in \(\Ptime\), and hence finite since it misses a color. Each orbit has at most two elements, so these three finite sets cover \(S\), a contradiction.
+\end{proof}
+
+\qedref{\code{Uniform.Palette.cell\_E}, \code{Palette.hit\_infinite}, \code{Local.local\_obstruction}, \code{Universal.no\_computable\_patch}.}
+
+\subsection{Propagation, pinching and continuous time}\label{sec:propagation}
+
+How far must a physical implementation couple different input lengths? For \(g:\N\to\N\) call a pair \(x,y\) far apart if their lengths are different and the longer length exceeds \(g\) of the shorter length. Let \(\mathcal L_g\) be the space of bounded complex operators with matrix element \(T_{yx}=0\) on every such pair, in either direction. Write \(\mathcal K\) for the compact operators and \(\kappa_T(A)=\|[T,P_A]\|_{\rm ess}\).
+
+\begin{theorem}[A common obstruction]\label{th:cone}
+For every computable \(g\) there are \(Q\in\Ptime\) and \(A\subseteq Q\) in \(\mathsf E\setminus\Ptime\) such that
+\[
+     \kappa_T(A)\le\kappa_T(Q)
+     \qquad\left(T\in\overline{\mathcal L_g+\mathcal K}^{\,\|\cdot\|_{\op}}\right).
+\]
+If \(g\) is nondecreasing and \(g(n)\ge n\), the sets can be chosen so that the inequality holds for the entire norm-closed unital complex algebra generated by \(\mathcal L_g\). In particular, it then holds for all \(T=\exp(-itH)\), simultaneously for every \(H\in\mathcal L_g\) and every real \(t\).
+
+For the universal \(U\) of \cref{lem:swap}, suppose \(V\) is any bounded operator and \(|V_{yx}|\le c\) whenever \(|y|>g(|x|)\) for a computable \(g\). Then
+\[
+                             \|U-V\|_{\rm ess}\ge 1-c.
+\]
+\end{theorem}
+
+\begin{proof}
+Fix a machine computing \(g\) on unary lengths and writing its output in unary. Mark some positive lengths as follows. Mark \(n\) if on every earlier marked length the machine has halted by step \(n-1\). There are infinitely many marks, as a last finite set of computations would eventually all halt. Each two marked lengths \(a<n\) satisfy \(g(a)<n\) by the output-length bound. The set \(Q\) of unary strings at marked lengths is in \(\Ptime\). To recognize membership at length \(n\) it suffices to regenerate the first \(n\) stages, running polynomially many simulations each clocked by \(n\). No upper bound on the actual running time of \(g\) is used.
+
+Intersect \(Q\) with the first cell of the two-color partition from \cref{th:local}. The resulting set \(A\) is in \(\mathsf E\) and infinite. Were it in \(\Ptime\) it would meet the other cell. The compression \(P_QTP_Q\) is diagonal for \(T\in\mathcal L_g\). With \(J=I-2P_A\), entrywise comparison now gives
+\[
+           [T,P_A]=\tfrac12\bigl([T,P_Q]-J[T,P_Q]J\bigr).
+\]
+The map on the right takes the two off-diagonal blocks relative to \(A,A^c\). It is contractive and preserves compact operators. Passing to the quotient gives the comparison. The assertion for compact perturbations follows by the ideal property, and for limits by continuity.
+
+For the algebra assertion choose the two sets instead for the computable function \(h(n)=g^{\circ n}(n)\). Products of \(k\) generating operators belong to \(\mathcal L_{g^{\circ k}}\), by composing the length bounds. Finite sums obey the bound for the largest \(k\). Delete all rows and columns corresponding to words of length less than \(k\). The change has finite rank, and the remaining operator belongs to \(\mathcal L_h\). Thus the whole closed algebra is contained in \(\overline{\mathcal L_h+\mathcal K}\). The power series for the exponential converges there. Self-adjointness of \(H\) is only needed if the evolution is to be unitary.
+
+Finally take the original \(Q,A\) for \(g\). On arbitrarily late windows the universal pairs cross from \(A\) to \(A^c\) and both endpoints are in \(Q\), since the test \(Q\) is eventually quiet. Orient each such pair from shorter to longer. The indicated entry of \(U\) equals one, that of \(V\) has modulus at most \(c\), and that of any fixed compact correction tends to zero. Take the infimum over the corrections.
+\end{proof}
+
+\qedref{\code{Uniform.Cone.escape}, \code{Cone.cross\_essential}, \code{Cone.obstruction}, \code{Cone.Bound.common\_obstruction}, \code{Cone.Bound.dynamical\_obstruction}, \code{Universal.far\_windows}, \code{Universal.cone\_distance}.}
+
+The obstruction allows arbitrary matrix elements inside the propagation bound. It concerns the joint test on all decidable languages. The language \(A\) produced by the proof is a subset of a unary language, and the proof only places it in \(\mathsf E\). It would be incorrect to infer a separation of \(\Ptime\) from \(\NP\) from this construction.

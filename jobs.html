@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research jobs · YonedaAI</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f6f1;color:#192d2c;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1130px;margin:auto;padding:36px 24px}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{font-size:14px;border-bottom:1px solid #c7cfc9;padding-bottom:18px}
+strong{letter-spacing:-.03em;font-size:18px}
+h1{font-size:clamp(26px,4vw,38px);font-weight:550;letter-spacing:-.045em;margin:28px 0 18px}
+nav{justify-content:flex-start;gap:8px;margin-bottom:12px}
+#outputs{display:flex;gap:5px 14px;flex-wrap:wrap;align-items:baseline;margin:0 0 17px;color:#526561;font-size:13px}
+#outputs button{border:0;background:none;color:#11645b;padding:3px 0;line-height:1.6;border-radius:0;font-size:13px}
+#outputs button:hover,#outputs button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+#outputs button[aria-pressed=true]{font-weight:650}
+#outputs[hidden]{display:none}
+#outputs span{color:#526561}
+#outputs button:focus-visible,nav button:focus-visible,a:focus-visible{outline:2px solid #13675e;outline-offset:3px}
+button{font:inherit;font-size:14px;background:transparent;color:#385453;border:1px solid #c3ceca;border-radius:24px;padding:6px 14px;cursor:pointer}
+button[aria-pressed=true]{background:#193c39;border-color:#193c39;color:white}
+button:hover{border-color:#193c39}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px #dde1db}
+td,th{padding:12px 16px;text-align:left;border-bottom:1px solid #e6e9e5}
+th{font-size:12px;letter-spacing:.05em;color:#526561;background:#edf0eb;font-weight:550}
+td:first-child{font-weight:550}
+td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+td:nth-child(2),small{font-size:13px;color:#556966}
+small{display:block;font-weight:400}
+a{display:inline-block;color:#11645b;font-size:13px;font-weight:500;margin:3px 12px 0 0;text-underline-offset:3px;overflow-wrap:anywhere}
+.result{max-width:51ch;margin:4px 0 0;color:#364847}
+.edit{margin-top:3px;overflow-wrap:anywhere}
+.usage{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;line-height:1.65;max-width:68ch;color:#435954;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.usage span{white-space:nowrap}
+.usage b{font-weight:600;color:#183d38}
+.revision{font-size:13px;margin-top:4px}
+.revision code{color:#155449;font-size:12px}
+td:nth-child(3){min-width:130px}td:nth-child(2){min-width:148px}
+@media(max-width:600px){.usage{display:grid;gap:0}.usage span{white-space:normal}td:nth-child(3){min-width:76px}}
+#ageHelp{font-size:13px;color:#526561;margin:14px 0}
+td:last-child small{white-space:nowrap}
+tr:last-child td{border:none}
+.Running,#live{color:#00735b}
+.Failed,#live.off{color:#ad3a25}
+.Blocked,.Retrying,.Unknown{color:#885912}
+.Completed{color:#526561}
+td:nth-child(3)::before,#live::before{content:"";display:inline-block;background:currentColor;border-radius:50%;width:7px;height:7px;margin-right:8px;vertical-align:2px}
+#live{font-size:13px;font-variant-numeric:tabular-nums}
+#health{display:flex;justify-content:space-between;align-items:flex-start;gap:5px 20px;flex-wrap:wrap;margin:-6px 0 18px;font-size:14px}
+#session{font-size:13px;font-variant-numeric:tabular-nums;color:#526561}
+#mainWork{flex-basis:100%;font-size:13px;color:#435954;overflow-wrap:anywhere}
+#mainWork strong{color:#183d38;margin-right:8px}
+#session.warn{color:#885912}
+#empty{color:#526561}
+@media(max-width:600px){
+main{padding:20px 12px}td,th{padding:11px 8px}td{font-size:13px}button{font-size:13px;padding:5px 10px}
+td:nth-child(2),th:nth-child(2){display:none}
+small{font-size:11px}header{gap:6px}td:nth-child(3){overflow-wrap:anywhere}.mobile{display:block!important}
+}
+.mobile{display:none}
+</style>
+<main>
+<header><strong>YonedaAI</strong><span id="live" role="status">Connecting</span></header>
+<h1>Quantum Geometric Complexity Theory</h1>
+<div id="health">
+<span id="active"></span>
+<span id="credits" hidden></span>
+<span id="session" title="Last observed chat output or tool call. Quiet periods can occur during normal work."></span>
+<div id="mainWork" hidden><strong>Main session</strong><span></span></div>
+</div>
+<nav aria-label="Filter jobs"></nav>
+<div id="outputs" role="group" aria-label="Filter completed outputs" hidden><span>Completed work</span></div>
+<table>
+<thead><tr><th>Job</th><th>Model / tool</th><th>Status</th><th>Time</th></tr></thead>
+<tbody></tbody>
+</table>
+<p id="ageHelp" hidden>Thread age includes pauses and earlier assignments. “Updated” records Codex activity. Edits may be drafts. Token counts cover the last five minutes for each displayed Codex thread. Cached input is separate. Output includes reasoning. These counts do not measure credits. Local Lake checks use no model tokens.</p>
+<p id="empty" hidden>No jobs in this view.</p>
+</main>
+<script>
+const live = document.querySelector('#live')
+const activity = document.querySelector('#active')
+const session = document.querySelector('#session')
+const mainWork = document.querySelector('#mainWork')
+const tbody = document.querySelector('tbody')
+const buttons = new Map()
+const outputs = document.querySelector('#outputs')
+const kinds = new Map()
+let jobs = [], filter = 'All', kindFilter = ''
+for (const kind of ['Research note','Lean build','Kernel replay','Statement check','Research branch','Other']) {
+  const button = document.createElement('button')
+  button.onclick = () => select('Completed', kindFilter===kind ? '' : kind)
+  kinds.set(kind,button)
+  outputs.append(button)
+}
+for (const state of ['All','Running','Retrying','Completed','Blocked','Failed','Unknown']) {
+  const button = document.createElement('button')
+  button.onclick = () => select(state)
+  document.querySelector('nav').append(button)
+  buttons.set(state,button)
+}
+function select(state,kind='') {
+  filter = state
+  kindFilter = kind
+  const fragment = kind || (state==='All' ? '' : state)
+  history.replaceState(null,'',location.pathname+(fragment ? '#'+fragment.toLowerCase().replaceAll(' ','-') : ''))
+  render()
+}
+function fromLocation() {
+  const key = location.hash.slice(1).replaceAll('-',' ').toLowerCase()
+  kindFilter = [...kinds.keys()].find(k=>k.toLowerCase()===key) || ''
+  filter = kindFilter ? 'Completed' : [...buttons.keys()].find(s=>s.toLowerCase()===key) || 'All'
+  render()
+}
+addEventListener('hashchange', fromLocation)
+fromLocation()
+function elapsed(seconds) {
+  const parts = [Math.floor(seconds/60)%60, seconds%60].map(x=>String(x).padStart(2,'0'))
+  if(seconds>=3600) parts.unshift(Math.floor(seconds/3600))
+  return parts.join(':')
+}
+function render() {
+  for (const [state,button] of buttons) {
+    const count = jobs.filter(j=>state==='All'||j.state===state).length
+    button.hidden = ['Retrying','Blocked','Unknown'].includes(state) && !count && state!==filter
+    button.textContent = state+'  '+count
+    button.setAttribute('aria-pressed',String(state===filter))
+  }
+  const finished = jobs.filter(j=>j.state==='Completed')
+  outputs.hidden = !finished.length
+  for (const [kind,button] of kinds) {
+    const count = finished.filter(j=>(j.kind||'Other')===kind).length
+    button.hidden = !count && kind!==kindFilter
+    button.textContent = count+' '+kind.toLowerCase()+(count===1||kind==='Other' ? '' : kind==='Research branch' ? 'es' : 's')
+    button.setAttribute('aria-pressed', String(kind===kindFilter))
+  }
+  tbody.replaceChildren()
+  const ageHelp = document.querySelector('#ageHelp')
+  ageHelp.hidden = true
+  for (const job of jobs) {
+    if(filter!=='All' && job.state!==filter) continue
+    if(kindFilter && job.kind!==kindFilter) continue
+    const row = tbody.insertRow()
+    const branch = job.kind==='Research branch'
+    if(branch) ageHelp.hidden = false
+    const label = row.insertCell()
+    label.textContent = job.label
+    const model = row.insertCell()
+    model.textContent = job.model
+    const mini = document.createElement('small')
+    mini.textContent = job.model
+    mini.className = 'mobile'
+    label.append(mini)
+    if(job.revision){
+      const revision = document.createElement('small')
+      revision.className = 'revision'
+      const ref = document.createElement('code')
+      ref.textContent = job.revision
+      revision.append('Commit ',ref,' · Local check · No model tokens')
+      label.append(revision)
+    }
+    if(job.summary){
+      const result = document.createElement('small')
+      result.className = 'result'
+      result.textContent = job.summary
+      label.append(result)
+    }
+    if(job.edit){
+      const edit = document.createElement('small')
+      edit.className = 'edit'
+      edit.textContent = job.edit
+      label.append(edit)
+    }
+    if(branch){
+      const usage = document.createElement('small')
+      usage.className = 'usage'
+      const sample = job.usage
+      if(sample){
+        const period = document.createElement('span')
+        period.textContent = 'Tokens · '+sample.seconds/60+' min'
+        usage.append(period)
+        usage.title = 'Last counter update at '+new Date(sample.sampled*1000).toLocaleTimeString()
+        for (const [key,name] of [['output','output'],['uncached','uncached in'],['cached','cached in']]) {
+          const item = document.createElement('span')
+          const count = document.createElement('b')
+          count.textContent = sample[key].toLocaleString('en-US')
+          item.append(count,' '+name)
+          usage.append(item)
+        }
+      } else {
+        usage.textContent = 'Recent token counts unavailable'
+      }
+      label.append(usage)
+    }
+    job.links?.forEach((name,index)=>{
+      const link = document.createElement('a')
+      link.href = '/results/'+job.id+'/'+index
+      link.textContent = name
+      link.target = '_blank'
+      link.rel = 'noopener'
+      label.append(link)
+    })
+    const extra = document.createElement('small')
+    const pid = job.tool_pid || job.pid
+    extra.textContent = [branch ? 'Codex thread' : job.effort, pid ? 'PID '+pid : ''].filter(Boolean).join(' · ')
+    model.append(extra)
+    const status = row.insertCell()
+    status.textContent = job.state
+    status.className = job.state
+    const note = document.createElement('small')
+    note.textContent = [job.state==='Completed' && job.kind==='Research note' ? 'Note received' : '', job.detail].filter(Boolean).join(' · ')
+    status.append(note)
+    if (job.previous) {
+      const prior = document.createElement('small')
+      prior.textContent = job.previous
+      label.append(prior)
+    }
+    const duration = row.insertCell()
+    duration.textContent = elapsed(job.elapsed)
+    if(branch) {
+      const age = document.createElement('small')
+      age.textContent = 'Thread age'
+      duration.title = 'Opened '+new Date(job.start*1000).toLocaleString()+'. Includes pauses and earlier assignments.'
+      duration.append(age)
+    }
+  }
+  document.querySelector('#empty').hidden = Boolean(tbody.rows.length)
+}
+const credits = document.getElementById('credits')
+let creditTime = 0
+async function creditRefresh() {
+  if (Date.now() < creditTime) return
+  creditTime = Date.now() + 60000
+  try {
+    const r = await fetch('/api/credits',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+    if (r.status === 404) {credits.hidden = true; return}
+    if (!r.ok) throw Error()
+    const {balance, reserve} = await r.json()
+    if (!balance || Date.now()/1000 - balance.at > 240) throw Error()
+    const above = balance.remaining - reserve
+    const num = n => n.toLocaleString('en-US')
+    credits.textContent = num(balance.remaining)+' Codex credits · '+num(reserve)+' reserve · '+
+       (above > 0 ? num(above)+' available' : 'Reserve reached')+' · '+new Date(balance.at*1000).toLocaleTimeString()
+    credits.className = above <= 1000 ? 'warn' : ''
+    credits.hidden = false
+  } catch {
+    credits.textContent = 'Credit balance unavailable'
+    credits.className = 'warn'
+  }
+}
+async function refresh() {
+  try {
+    const response = await fetch('/api/status',{cache:'no-store',signal:AbortSignal.timeout(5000)})
+    if (!response.ok) throw Error()
+    const data = await response.json()
+    jobs = data.jobs
+    creditRefresh()
+    const {agents,builds,replays,comparisons,other} = data.active
+    const count = (n,label) => n+' '+label+(n===1 ? '' : 's')
+    activity.textContent = 'Active · '+[count(agents,'research agent'),count(builds,'Lean build'),
+      count(replays,'kernel replay'),comparisons ? count(comparisons,'statement check') : '',other ? count(other,'other job') : ''].filter(Boolean).join(' · ')
+    mainWork.hidden = !data.main
+    mainWork.querySelector('span').textContent = [data.main?.label,data.main?.edit].filter(Boolean).join(' · ')
+    session.textContent = data.session.detail
+    session.className = ['pending','unconfirmed'].includes(data.session.state) ? 'warn' : ''
+    render()
+    live.textContent = 'Dashboard updated · '+new Date().toLocaleTimeString()
+    live.className = ''
+  } catch {
+    live.textContent = 'Dashboard offline · retrying'
+    mainWork.hidden = true
+    session.textContent = 'Chat status unavailable'
+    credits.hidden = true
+    creditTime = 0
+    activity.textContent = 'Showing last known jobs'
+    live.className = 'off'
+  } finally {
+    setTimeout(refresh,3000)
+  }
+}
+refresh()
+</script>
+</html>

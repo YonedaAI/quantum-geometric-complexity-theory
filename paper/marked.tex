@@ -1,0 +1,149 @@
+\section{A state recorded by two Frobenius classes}\label{sec:marked}
+
+The large alphabets in \cref{sec:frob} pay for integer multiplicities.
+A marked direction lets us use real weights. We first determine the
+cost of retaining this direction over a finite time interval. We then
+replace it by a reflection. The result consists of two representations
+on a common space. Each separate conjugacy class can be fixed before
+the computation is specified.
+
+Let
+\begin{equation}\label{eq:relaxation}
+ m_j=\sum_{\nu\ge0}p_\nu a_\nu^j,\qquad
+ p_\nu\ge0,\qquad \sum_\nu p_\nu=1,\qquad 0\le a_\nu<1.
+\end{equation}
+We use \(0^0=1\). A realization through \(L\) consists of a unitary
+matrix \(U\) and a unit vector \(v\) with \(v^*U^jv=m_j\) for
+\(0\le j\le L\). Write \(D\) for the dimension. A return time is a
+positive integer \(n\) for which \(U^n=I\). The requirement of a
+finite return restricts the possible nodes in the trigonometric
+moment problem to roots of unity. For the usual Vandermonde
+formulation of this problem see \cite{yangxie}.
+
+\begin{theorem}[Shortest return]\label{th:shortreturn}
+Let \(L\ge1\). There is a realization of \eqref{eq:relaxation} with
+\(D=n=2L\). Every realization has \(D\ge L+1\), and any realization
+returning at \(2L\) has \(D\ge 2L\). If some \(p_\nu a_\nu>0\),
+every return time is at least \(2L\).
+\end{theorem}
+
+\begin{proof}
+At each \(2L\)-th root \(z\) put
+\[
+ w_a(z)=\frac{(1-a^2)(1-a^L z^L)}{2L\,|1-az|^2}.
+\]
+The denominator is nonzero and \(z^L=\pm1\), so every mass is
+strictly positive. The finite geometric sum identity
+\[
+ 2Lw_a(z)=1+\sum_{j=1}^{L-1}a^j(z^j+z^{-j})+a^L z^L
+\]
+follows on multiplying by \((1-az)(1-az^{-1})\). The antipodal
+term occurs only once. Orthogonality gives
+\(\sum_z w_a(z)z^j=a^j\) for \(0\le j\le L\).
+In particular the masses sum to one. Take \(U=\diag(z)_z\)
+and \(v_z=(\sum_\nu p_\nu w_{a_\nu}(z))^{1/2}\).
+The inner series converge since every mass is at most one.
+This gives the asserted realization.
+
+For this choice the first \(2L\) orbit vectors
+\(v,Uv,\ldots,U^{2L-1}v\) are a basis by the Vandermonde determinant.
+For any realization the Gram matrix of its first \(L+1\) vectors has
+entries \(m_{|i-j|}\), hence the same full rank as in our example.
+At return time \(2L\), reflection of the index \(j\) to \(2L-j\)
+determines the entire Gram matrix of size \(2L\).
+Finally a positive mass at a strictly positive rate makes the sequence
+strictly decreasing. For \(n\le L\) a return would give \(m_n=m_0\).
+For \(L<n<2L\) it would give \(m_{n-L}=m_L\).
+\end{proof}
+\qedref{\code{Marked.identity}, \code{atom}, \code{mixed},
+\code{realizes}, \code{Matches.dimension}, \code{Matches.sharp},
+\code{Matches.order}, \code{optimum}.}
+
+\subsection{The common basis matters}
+
+Put \(P=vv^*\), \(R=I-2P\). Both \(U\) and \(R\) have order dividing
+\(2L\). For any finite field take the extension of constants of degree
+\(2L\). Define two parameters on its Galois group by sending the same
+arithmetic Frobenius to \(U\) and \(R\), respectively. The matrix
+\(U\) is independent of the sequence. The matrix \(R\) has a single
+negative eigendirection and a positive eigenspace of codimension one,
+so all such \(R\) are conjugate. Yet
+\begin{equation}\label{eq:markedread}
+       m_j=\frac{\tr U^j-\tr(RU^j)}2,\qquad 0\le j\le L .
+\end{equation}
+Indeed \(\tr(PA)=v^*Av\). The same formula reads \(m_j\) at a place
+of degree \(j\) by using the local Frobenius for the first parameter
+and the base Frobenius for the second.
+
+For the sequence of \cref{sec:hankel}, take \(L=\max(1,2d)\).
+Apply \eqref{eq:markedread} at \(j=a+b\) for \(0\le a,b\le d\).
+This gives the full Hankel matrix over \(\C\). By
+\cref{th:hankel,th:structural} it detects level \(d\) precisely when
+some finite character matrix \(B_{M,d}\) does, equivalently when
+all sufficiently large ones do. The same statement holds over the
+base field \(\mathbb F_2\). Here the vector depends on the entire
+measure in \eqref{eq:relaxation}. No efficient preparation procedure
+for the vector follows from its dimension.
+
+\qedref{\code{Marked.pin\_rank}, \code{mirror\_similar}, \code{read},
+\code{Frobenius.local\_pair}, \code{paired\_eq}, \code{joint\_band},
+\code{unified}, \code{joint\_binary}.}
+
+\subsection{A denominator that first appears late}
+
+Longer periods can save dimension. They must still satisfy an
+arithmetic restriction which uses the real nature of the readings.
+
+\begin{lemma}[First loss of integrality]\label{lem:jump}
+Suppose \(U\) has finite order and the first \(L+1\) readings are real.
+If \(c\in\C\) makes \(cm_j\) an algebraic integer for all \(j<d\)
+but fails at \(d\le L\), then \(D\ge2d\).
+\end{lemma}
+\begin{proof}
+The characteristic polynomial \(\sum_{i=0}^D p_iX^i\) has integral
+algebraic coefficients and unit constant term, since the roots are
+roots of unity. If \(D<2d\), take the inner product of its identity
+on \(v\) with \(U^dv\) and multiply by \(c\). The resulting equation
+\[
+             p_0cm_d+\sum_{i=1}^D p_i cm_{|d-i|}=0
+\]
+forces integrality of \(cm_d\). The argument also works with
+membership in the unit ball of any non-Archimedean valuation on
+\(\C\).
+\end{proof}
+
+For a single rate \(0<a<1\) which is not an algebraic integer,
+the valuation version already forces \(D\ge2L\). Choose a valuation
+with \(|a|_v>1\) and put \(c=a^{1-L}\). We give the valuation
+argument in \cref{sec:circle}.
+
+For distinct rational rates \(a_i\), \(1\le i\le r\), and nonzero
+rational coefficients \(c_i\), let \(B\) and \(C\) be the least
+common multiples of the respective denominators. Set
+\(V_{ij}=a_i^j\) with \(0\le j<r\). Let \(F\) clear the denominators
+of \(\diag(c_i^{-1})(V^{\mathsf T})^{-1}\). If \(B>1\), every
+finite-order realization satisfies
+\begin{equation}\label{eq:rationalclock}
+        2L\le D+2\bigl(r-1+\lceil\log_B(FC)\rceil\bigr).
+\end{equation}
+In fact, \(CB^{\lfloor D/2\rfloor}\) clears the first
+\(\lfloor D/2\rfloor+1\) readings within the window. Any first failure
+later would contradict \cref{lem:jump}, since a rational algebraic
+integer is an integer. When \(t=L-r+1\ge0\), applying the inverse
+matrix to the last \(r\) readings gives every \(a_i^t\), so
+\(B^t\mid FCB^{\lfloor D/2\rfloor}\). This proves the estimate,
+which is immediate if \(L<r-1\).
+
+\qedref{\code{Marked.Matches.jump}, \code{Matches.propagates},
+\code{extract}, \code{end\_den}, \code{Matches.rational\_lower},
+\code{Matches.bound}, \code{Matches.atom}.}
+
+\begin{remark}\label{rem:golden}
+At \(L=3\) the rate \(a=(\sqrt5-1)/2\) admits dimension four
+and return time ten. Use nodes \(1,-1,z,\bar z\) with
+\(z=\exp(2\pi i/5)\), and put \(u=(3a-1)/5\). The respective masses
+are \((1+u)/2,(1-5u)/2,u,u\). They are positive and sum to one.
+Using \(z+\bar z=a\) and \(a^2=1-a\) gives the three readings
+\(a,a^2,a^3\). The lower bound \(L+1\) proves minimality.
+\end{remark}
+\qedref{\code{Marked.Golden.sharp}.}

@@ -1,0 +1,61 @@
+\section{How many inputs must a price inspect?}\label{sec:locality}
+
+The dimension of the measuring apparatus can be arbitrarily large even when each component reads a short list of truth-table entries. We now bound the power of this kind of measurement. Here the relevant symmetry is addition of a common random mask. The mask must itself be cheap to compute. The choice of its distribution will depend on the charges being tested.
+
+A component \(p_j:2^{\F_n}\to\R\) is \emph{local to} \(R_j\subseteq\B^n\) if
+\[
+ f|_{R_j}=g|_{R_j}\quad\Longrightarrow\quad p_j(Sf)=p_j(Sg)
+ \quad\text{for every }S.
+\]
+For example, it can be any monotone function of the set of restrictions of the wires to \(R_j\). We allow any finite family of monotone components, with arbitrary real offsets. We impose \eqref{eq:gate} with \(b=1\) on the sum \(p=\sum_j p_j\). The width is \(\max_j|R_j|\). Submodularity is unnecessary. Every subsum has the same gate bound since every increment is nonnegative.
+
+\begin{theorem}[Local measurements]\label{thm:localwidth}
+Put \(L(k)=k/(1+\lfloor\log k\rfloor)\). For all sufficiently large \(k\), uniformly in \(n\), every price of width at most \(k\) satisfies
+\begin{equation}\label{eq:localceiling}
+       p(f\mid S)\le 46 n + 4440 L(k)
+       \qquad(E_n\subseteq S,\quad f\in\F_n).
+\end{equation}
+An absolute constant in place of \(4440\) suffices for all \(k\ge 1\).
+When \(n\le 2^{k-2}\) and \(k\le 2^n\), for all sufficiently large \(k\) there is a price and a function with
+\[
+                      p(f\mid E_n)\ge (n+L(k))/4 .
+\]
+\end{theorem}
+
+\begin{proof}
+Write \(w_j=p_j(f\mid S)\). Suppose a linear space \(V\subseteq\F_n\) over the binary field consists of functions of complexity at most \(B\). Let \(J\) be any subfamily on which the restriction of \(f\) is in the image of \(V\), allowing different witnesses on different rows. For \(u\) uniform in \(V\), translation by a witness preserves the uniform law, giving
+\[
+ \E p_j(f\oplus u\mid S)=\E p_j(u\mid S)\qquad(j\in J).
+\]
+From \(S(f\oplus u)\) one may compute \(u\), then recover \(f\) with four more gates. Summing before charging these gates gives
+\begin{equation}\label{eq:maskfee}
+                   \sum_{j\in J}w_j\le 2B+4 .
+\end{equation}
+The distribution of \(u\) is common to every component. No single \(u\) need agree with \(f\) on the union of the rows.
+
+We construct \(V\) for \(k\le 4^r\), requiring all binary labelings on each retained row. For a uniform binary linear map into \(b\) bits, the expected number of points in nonsingleton fibers of a row of size \(s\) is at most \(s^2/2^b\), by counting ordered colliding pairs. Consequently some map loses at most the fraction \(s^2/(2^b(\ell+1))\) of the weight when rows with more than \(\ell\) such points are discarded, provided their initial sizes are at most \(s\).
+
+First take \(4(r+1)\) output bits and \(\ell=0\), retaining at least \(15/16\) of the weight. On the compressed domain use layers \(t=r-1,\dots,0\). A layer reduces the outstanding set in each retained row from at most \(4^{t+1}\) to at most \(4^t\) points. Take \(b_t=r+t+6\) bits and \(\ell=4^t\), losing at most \(2^t/(4\cdot 2^r)\) of the weight. Pass only the nonsingleton fibers to the next layer. The final singleton can be labeled by a constant. Working backwards, add an arbitrary table on the \(b_t\) bits by XOR. Set this table to zero on nonsingleton fibers and correct every remaining singleton. The family consisting of all such sums is linear and realizes all labelings on every surviving row. Their weight is at least \((15/16)(3/4)\sum_jw_j\).
+
+Here are the size estimates, including the cost of evaluating the maps. The blocked linear map bound in CSLib Frontier gives \(16n+28(r+1)2^r\) gates for the initial compression. With \(T(b)\) the maximum complexity on \(b\) bits, the partial synthesis estimate on the full domain gives \(bT(b)\le 2\cdot2^b+24b^2\) eventually. Each later map, table and XOR therefore costs at most
+\[
+ b_t(16(r+1)+1)+T(b_t)+4\le 3\cdot 2^{b_t}/(r+1)
+\]
+for sufficiently large \(r\), since \(45b^3\le 2^b\) eventually. Summing the geometric progression, including a final constant, gives \(B\le 16n+193\cdot4^r/(r+1)\) for large \(r\). Combining with \eqref{eq:maskfee} yields
+\[
+        (r+1)\sum_j w_j\le 46n(r+1)+555\cdot 4^r .
+\]
+Take \(r=\lfloor\log_4 k\rfloor+1\). The finitely many smaller widths can use the first admissible larger width and \(L(k)\ge 1\).
+
+For the lower bound choose distinct addresses \(a_i\in\B^m\) for the \(n\) coordinates. Use \(m\) common tests \(z_t\) with \(z_t(i)=a_i(t)\). Row \(i\) adds the zero vector and the unit vector \(e_i\). It pays \(1/2\) once the pool contains a function \(g\) separating these two vectors for which
+\[
+              (g(0),(g(z_t))_t)\ne(0,a_i).
+\]
+No projection earns a payment. A newly paid row needs some operand separating its two vectors. Since the row was unpaid, that operand has signature \((0,a_i)\), determining the row uniquely. Each gate thus earns at most one. NOR collects \(n/2\).
+
+For the other term put \(d=\lfloor\log k\rfloor\). Restrict all wires to a copy of the \(d\)-cube formed by repeating coordinates, so projections restrict to projections and every \(d\)-bit function extends. Charge the optimal pool price of \cref{prop:duality} on this cube. Restriction commutes with each gate. The Shannon lower bound in CSLib gives a function of complexity exceeding \(2^d/d\) for all sufficiently large \(d\). This gives more than \(L(k)/2\) on a single row. Taking the better of the two witnesses proves the claim.
+\end{proof}
+
+\qedref{\code{Locality.Model.masked}, \code{Locality.weighted}, \code{Locality.mass\_budget}, \code{Locality.ceiling}, \code{Locality.all\_widths}, \code{Locality.Signs.linear}, \code{Locality.attainable}.}
+
+In particular an arbitrary number of components of polynomial width cannot certify superpolynomial gate complexity in this model. The argument permits dependencies within the set of wires read by each component. It uses additivity across components and the budget on every background.

@@ -1,0 +1,210 @@
+\section{Two different square-root corrections}\label{sec:growth}
+
+At first order, one bit in eight survives when a word is replaced by
+the set of variable names in its decoding. The rate alone misses a
+difference between exact encodings and arbitrary inputs. Each clause boundary can serve as the end of two unfinished
+inner frames. The last clause can also omit its own terminator.
+The number of names that matters for the second term grows like
+the square root of the input length.
+
+Retain \(U_L,H_L,A_L,D_L,W_L\) from \cref{sec:volume}. Thus \(U_L\)
+counts supports of arbitrary words and \(H_L\) those of exact unit
+formulas. Throughout this section a unit formula means its exact
+encoding. The largest antichain on satisfiable unit formulas has size
+\(A_L\). The corresponding count and width on erroneous unit formulas
+are \(D_L,W_L\). All counts refer to distinct supports.
+
+\begin{theorem}[The cost of framing a name]\label{th:growth}
+Put
+\[
+ \lambda=\log 2,\qquad a_c=\frac{2^{-c/16}}4,\qquad
+ \kappa_c=\frac{2a_c}{\lambda}.
+\]
+As \(L\) tends to infinity,
+\[
+ \begin{aligned}
+ \log_2 U_L &= L/8+\kappa_1\sqrt L+O(\log L),\\
+ \log_2 H_L &= L/8+\kappa_{11}\sqrt L+O(\log L).
+ \end{aligned}
+\]
+The second formula also holds for \(A_L\). It holds for both
+\(W_L\) and \(D_L\) for every family of single-output Boolean circuits
+of fan-in at most two with at most \(L-426\) operation gates for
+all sufficiently large \(L\).
+\end{theorem}
+
+In particular \(\log_2(U_L/H_L)=(\kappa_1-\kappa_{11})\sqrt L+
+O(\log L)\). Here \(\kappa_1\approx0.691\) and \(\kappa_{11}\approx0.448\). The ratio therefore exceeds every fixed power of \(L\)
+eventually. This difference comes from the representation of names.
+It does not measure the time needed to decide satisfiability.
+
+\subsection{Counting sets with a fixed cost per name}
+
+For a fixed integer \(c\ge0\) write
+\[
+ C_c(S)=\sum_{v\in S}(8b(v)+c),\qquad
+ B_c(L)=|\{S\subseteq\mathbb N:S\text{ finite},\ C_c(S)\le L\}|.
+\]
+The binary length \(b\) satisfies \(b(0)=0\). In particular
+\(B_{11}\) is \(B\) from \cref{sec:density}.
+
+\begin{lemma}\label{lem:fixed-cost}
+For each such \(c\), as \(L\to\infty\),
+\[
+      \log B_c(L)=\lambda L/8+2a_c\sqrt L+O_c(\log L).
+\]
+\end{lemma}
+
+\begin{proof}
+For \(t>0\) give name \(v\) weight
+\(z_v=\exp(-(\lambda/8+t)(8b(v)+c))\).
+Each affordable set contributes at least
+\(\exp(-(\lambda/8+t)L)\) to the product of \(1+z_v\)
+over names that can occur. Take logarithms and bound
+\(\log(1+z_v)\) by \(z_v\). There are \(2^{j-1}\) names of
+length \(j\ge1\) and one of length zero. Summing the resulting
+geometric series gives
+\[
+ \log B_c(L)\le(\lambda/8+t)L+1+
+ \frac{e^{-c\lambda/8}}{2(e^{8t}-1)}
+ \le \lambda L/8+tL+1+\frac{a_c^2}{t}.
+\]
+Take \(t=a_c/\sqrt L\) for \(L>0\).
+
+For the lower bound, choose the number \(u\) of distinct names
+and the number \(g\) of digits reserved to prevent collisions by
+\[
+ u=\lfloor a_c\sqrt L\rfloor,\qquad g=b(L)+1,\qquad
+ r=\left\lfloor\frac{L-(c+8(g+1))u}{8}\right\rfloor .
+\]
+For all sufficiently large \(L\), \(u,r\ge1\) and \(L\le16r\),
+since \(gu=O(\sqrt L\log L)\). Also \(2u^2\le2L<2^g\)
+by \(a_c\le1\) and \(L<2^{b(L)}\).
+
+Distribute \(r\) additional digits among the \(u\) positions.
+For each weak composition \(x_1+\cdots+x_u=r\), the name at
+position \(i\) has a leading one followed by \(g+x_i\) arbitrary
+digits. Every tuple fits the budget. The length of each name
+recovers its \(x_i\), so different compositions give disjoint
+families. For a fixed composition there are \(2^{gu+r}\) tuples.
+A pair of positions with different lengths cannot coincide. For
+equal lengths the fraction agreeing is at most \(2^{-g}\).
+By the union bound at least half of the tuples have distinct
+entries. Combine the disjoint families over all compositions before
+forgetting order. Each set then has at most \(u!\) preimages. Thus
+\[
+ B_c(L)\ge
+ \binom{r+u-1}{u-1}\frac{2^{gu+r}}{2u!}
+ \ge\frac{r^{u-1}2^{gu+r}}{2(u-1)!\,u!}.
+\]
+
+The choice of \(u\) matters here. Use
+\(\log(u!)\le u\log u-u+1+\log u\), by integrating the
+increasing logarithm on \([1,u]\), and
+\(\log((u-1)!)=\log(u!)-\log u\). We have
+\(gu+r\ge L/8-(1+c/8)u-1\) and
+\(\log(8a_c^2)=-(1+c/8)\lambda\). Substitution gives
+\[
+ \log B_c(L)\ge
+ \lambda L/8+2u-u\log\!\left(\frac{u^2}{8a_c^2 r}\right)
+             -\log r-\log u-2-2\lambda .
+\]
+Since \(\log z\le z-1\) for \(z>0\), the term subtracted after
+\(2u\) satisfies
+\[
+ u\log\!\left(\frac{u^2}{8a_c^2r}\right)
+ \le \frac{u(L-8r)}{8r}
+ \le \frac{u((c+8(g+1))u+8)}{8r}
+ = O_c(\log L).
+\]
+Indeed, \(u^2\le L\) and \(8r\ge L/2\), so the final fraction is
+at most \(2(c+8(g+1)+8)\). Also \(1\le r,u\le L\), which bounds
+the other two logarithmic losses. Replacing \(u\) by \(a_c\sqrt L\)
+in \(2u\) costs less than two.
+This proves the matching lower estimate.
+\end{proof}
+
+\qedref{In \path{QGCT.NameGrowth}, see \path{upper},
+\path{Ordered.choices_card}, \path{lower}, \path{chosen},
+\path{matching} and \path{number_sharp}. The Lean proof bounds
+the factorial by induction using a one-step logarithm inequality.}
+
+\subsection{The last frame need not close}
+
+\begin{lemma}\label{lem:raw-cost}
+A finite set \(S\) occurs as \(S(x)\) on some \(L\)-bit word \(x\)
+exactly when
+\[
+ C_1(S)\le L+1,\qquad
+ 0\in S\ \Longrightarrow\ C_1(S)\le L\ \text{and}\ L\ge2 .
+\]
+\end{lemma}
+
+\begin{proof}
+A frame doubles its payload by writing a one before each bit.
+A frame with more data after it also needs a terminating zero.
+The decoder accepts an unfinished last frame. A trailing unpaired
+one emits no payload bit. An empty list of bits has no frames,
+whereas a single zero is one empty frame. The name comes before
+the sign in a literal, so omitting the sign leaves the name intact.
+For a clause payload
+of length \(m\), let \(T\) be its set of names. We first show
+\[
+ C_1(T)\le2m+1,\qquad 0\in T\ \Longrightarrow\ C_1(T)\le2m .
+\]
+The empty payload gives the empty set. A single literal carrying
+\(v\) needs at least \(4b(v)\) bits in the clause payload, since
+the name and the literal each pass through a frame. A literal
+carrying zero also needs a nonempty clause payload. For two or
+more literals the first one needs at least \(4b(v)+1\) bits
+because its frame closes. With \(m'\) remaining bits, induction
+bounds the total by \(8b(v)+1+2m'+1\le2m\). Repeated names
+can only lower the charge.
+
+The empty word contributes no names. Otherwise each clause
+with a successor consumes at least \(2m+1\)
+raw bits and the final clause consumes at least \(2m\). Summing
+proves the first bound, with one bit to spare if any clause
+contains zero. Reading any literal at all needs at least two
+raw bits. This proves necessity.
+
+Conversely, for \(v>0\) apply the doubling operation three times
+to its binary digits. The two inner frames end at the boundary
+of their enclosing payloads, and the default sign is immaterial.
+Use a separate clause for each positive name and put a zero
+terminator after each outer frame except the last. This costs
+\(C_1(S)-1\) for a nonempty set of positive names. To add zero to
+such a set, prepend an empty literal frame to the last clause payload.
+Its single zero costs two bits in the outer frame. The total for
+the enlarged set is exactly its \(C_1\). The singleton \(\{0\}\)
+can use the two-bit word \(10\) and the empty set the empty word.
+Leading zeros insert empty clauses, giving any extra length required.
+\end{proof}
+
+\begin{proof}[Proof of \cref{th:growth}]
+By \cref{lem:raw-cost}, \(B_1(L)\le U_L\le B_1(L+1)\) for \(L\ge2\).
+Changing \(L\) to \(L+1\) in \cref{lem:fixed-cost} affects the
+two displayed main terms by a bounded amount.
+
+For unit encodings the proof of \cref{th:unit-density} gives,
+under its hypotheses,
+\[
+ W_L\le D_L\le H_L\le B_{11}(L)
+ \le 2^{118}(L+19)^3(L+1)^4 W_L .
+\]
+The penultimate inequality charges the actual cost of one
+occurrence of each name. The last follows by combining the two
+budget cuts before using the estimate on \(H_L\). Apply this
+chain also to a single constant gate returning false, which meets
+the size bound for \(L\ge431\). Its unit
+errors are precisely the satisfiable unit formulas, so its width
+is \(A_L\). Taking logarithms loses only \(O(\log L)\) throughout.
+The result follows on dividing by \(\lambda\). The polynomial
+factor is independent of the circuit family.
+\end{proof}
+
+\qedref{The exact decoder statement is \path{YonedaAI.name_overhead}.
+The limits are \path{YonedaAI.support_growth} and
+\path{YonedaAI.error_growth}. For bounds on the remainders see
+\path{raw_sharp}, \path{unit_sharp}, \path{positive_sharp} and
+\path{errors_sharp} in \path{QGCT.NameGrowth}.}

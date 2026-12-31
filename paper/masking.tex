@@ -1,0 +1,411 @@
+\section{A hidden translation and the cost of matching it}\label{sec:masking}
+
+In \cref{sec:agreement} the comparison uses specified rows. Consider
+what happens if the rows all undergo one uniform random translation
+before the experiment starts. The distinction between matching each
+small experiment and implementing one global change of basis becomes
+quantitative in this setting.
+
+\subsection{Coherent queries and one arithmetic place}
+
+Put \(X=\mathbb F_2^n\), \(N=2^n\). For a Boolean table \(f\) define
+\[
+       T_j(f;x_1,\ldots,x_j)=
+          \sum_{a\in X}\prod_{i=1}^j (-1)^{f(a+x_i)} .
+\]
+The translation \(a\) is fixed throughout a run. The addresses may
+repeat. A coherent experiment starts with a unit vector, makes \(t\)
+calls to the reversible bit oracle for \(x\mapsto f(a+x)\), interleaves
+fixed unitaries and reads an effect \(0\le E\le1\). All the ancillary
+spaces are finite and their sizes are unrestricted.
+
+\begin{theorem}[The same data in three forms]\label{th:masked}
+For two tables the following are equivalent.
+\begin{enumerate}
+\item Every such experiment has the same mean acceptance probability.
+\item All the \(T_j\) agree through \(j=2t\).
+\item Fix the constant extension and even-order subgroup of
+\cref{sec:arithmetic}, of index \(d\), and a place of degree \(e\).
+Suppose \(e/c\) is odd, with \(c=\gcd(d,e)\). The coefficients of
+degree \(e\) of the local denominators agree for the anchored
+parities of every subset of at most \(2t\) addresses.
+\end{enumerate}
+Here the anchored parity at \(S\) is the function of \((a,b)\)
+equal to \(b\wedge\bigoplus_{x\in S} f(a+x)\).
+\end{theorem}
+\begin{proof}
+Each query is affine in the input signs, so the final amplitudes
+have degree at most \(t\). Reading the effect and averaging gives a
+linear combination of normalized moments of order at most \(2t\).
+Conversely, cancel repeated pairs and split any set of at most
+\(2t\) addresses between two arms of a superposition. On the two
+arms accumulate the products of the signs as phases, with at most
+\(t\) queries on each. An unused call can act on the symmetric
+answer state. Interference reads the real part of the relative
+phase, which is the desired product. This also shows why two
+addresses per query occur in the statement.
+
+The trace of the anchored sign is \(N+T_{|S|}(f;S)\), a
+nonnegative integer. The local denominator coefficient is
+\[
+                  -\bigl(N+T_{|S|}(f;S)\bigr)^c
+\]
+by the cycle calculation in \cref{th:place}. Equality of the powers
+is equivalent to equality of the moments, including zero. When
+\(e/c\) is even the sign is raised to an even power before the
+trace, so this particular coefficient is independent of the table.
+\end{proof}
+
+For fixed addresses, moments on all subsets also determine the
+whole joint output law by Fourier inversion on the answer bits.
+The \(N\) choices of translation have equal weights, so equality of
+the laws gives a permutation of the translations matching all
+answers at these addresses. Different experiments may need different
+permutations.
+
+\begin{proposition}[Fixed weight]\label{prop:fixed}
+For \(h\ge1\) there are two tables of weight \(w\) agreeing in
+all moments through order \(h\) with no translation between them
+if and only if
+\[
+          2^{h-1}\mid w,\qquad
+          (h+1)2^{h-1}\le\min(w,N-w).
+\]
+\end{proposition}
+\begin{proof}
+We include the argument to locate the divisibility obstruction in
+the hypercube reconstruction problem \cite{pebody}. Suppose \(h\ge2\).
+Fourier transformation in the address variables shows that products
+of Fourier coefficients on zero-sum lists of length at most \(h\)
+agree. In particular their magnitudes agree. On the common support
+write the relative sign as \((-1)^{e_u}\). On \(X\times\mathbb F_2\)
+let \(H\) select the first or second sign according to the last bit
+\(b\). Its active characters are \(Y_u(x,b)=(-1)^{u\cdot x+b e_u}\).
+If the character \((-1)^b\) is outside their span, a vector with
+\(b=1\) annihilates them all and gives a translation. Otherwise
+choose a shortest product \(Y_1\cdots Y_L=(-1)^b\). Then \(L>h\).
+The selected characters are independent, and no product of at least
+two of them is active, by minimality.
+
+Write \(M=\sum H\), \(c_i=\sum H Y_i\). The number of negative
+values over a prescribed vector of signs \(\eta\) is
+\[
+                2^{-L-1}\bigl(2N-M-\sum_i\eta_i c_i\bigr).
+\]
+Flipping one sign shows \(2^L\mid c_i\). The same formula now gives
+\(2^L\mid M\). Using both signs of the output gives
+\(|M|+\sum|c_i|\le2N\). Since \(M=2(N-2w)\) and the \(c_i\) are
+nonzero, these inequalities give both requirements. At order one,
+exclude the constant tables, singletons and their complements.
+
+For the converse complement both tables if necessary, taking
+\(w\le N/2\). Reserve \(h\) data bits. Label \(w/2^{h-1}\)
+addresses in the other bits by the \(h\) coordinate vectors and
+the all-ones vector, each name used at least once. Label the rest
+zero. Use the dot product of the data and the label, and in the
+second table flip the answer at addresses carrying the all-ones
+name. For \(h=1\) distinguish the two names even though their
+vectors agree. For each shift of the address bits, a sample of
+at most \(h\) positions either avoids the exceptional name or
+misses some coordinate name. In the latter case toggle the
+corresponding data shift. This matches all answers simultaneously.
+A global translation would have to preserve the linear parts at
+all addresses. The required changes of constant term on the
+coordinate names then force the data shift to be zero, contradicting
+the exceptional flip.
+\end{proof}
+
+\qedref{In \path{QGCT.Masking} see \path{Coherent.same_iff},
+\path{Coherent.anchor_coeff}, \path{Coherent.same_iff_place},
+\path{Coherent.acceptance}, \path{fixed_count_collision_iff}
+and \path{fixed_count_sample_collision_iff}.}
+
+\subsection{Which comparisons preserve a shared cost?}
+
+Let \(F,G:X\to\B^{W(n)}\) have any finite number of output
+coordinates, positive infinitely often. Use either the cost of
+one program for the set of coordinates, or the ceiling of its
+maximum normalized submodular price. Say that a comparison preserves
+polynomial cost if every pair of sequences eventually passing it,
+with the specified promise on \(G\), has polynomially bounded cost
+on one side exactly when it does on the other. The two choices of
+cost are tested separately.
+
+Fix \(0<\alpha<1\) and put \(m=\lfloor\alpha n\rfloor\).
+For each coordinate function of \(G\) require each first difference
+\(g(x+e_i)+g(x)\) over \(\mathbb F_2\) to factor through a split
+linear projection onto \(m\) bits. The projection may depend on
+both the output and \(i\). There is no promise on \(F\).
+
+In a readout, choose \(c\) independent shifts shared by all labels.
+A label specifies one position \(x\) and a Boolean decoder of the
+\(c\) output vectors there. The same choices are made on both
+tables. The following comparison uses a fixed \(k\ge0\) and two
+budgets \(X_0,Y_0\) with errors \(\eps,\delta\).
+\begin{enumerate}
+\item At any \(k\) or fewer addresses require exact matching of
+the output vectors by one permutation of the shift, which may
+depend on the addresses.
+\item For any Boolean function of labels using a set \(S\) of
+addresses, compare the \(p\)-th powers of its mean sign within
+\(\eps\) when \(2c|S|p\le X_0\), \(p\ge1\).
+Also require transcript total variation at most \(\eps\) when
+\(c\) times the number of reachable addresses across all paths
+is at most \(X_0\). Compare mean acceptance of \(t\)-query
+experiments within \(\eps\) when a degree-\(2t\) sign expansion
+has coefficient norm at most \(L\) and \(4ctL\le X_0\).
+\item Require transcript total variation at most \(\delta\) when
+every path visits at most \(\ell\) distinct labels and
+\(c\ell\le Y_0\). Compare all \(t\)-query experiments within
+\(\delta\) when \(8ct^2\le Y_0\), without a coefficient restriction.
+\end{enumerate}
+
+\begin{theorem}[Four addresses]\label{th:fouraddresses}
+Take \(X_0=v^n\), \(\eps=b^{-n}\), \(Y_0=u^n\), \(\delta=a^{-n}\)
+with \(v>1\), \(b\ge2^\alpha\), \(u,a>0\) and \(ua<2^\alpha\).
+For either cost the comparison preserves polynomial bounds if
+and only if
+\[
+                         vb\ge2\quad\text{or}\quad k\ge4.
+\]
+\end{theorem}
+
+\begin{proof}[Proof outline and formal dependencies]
+A pair correlation of a first difference is a four-point
+correlation of the original table. At a derivative \(g'\)
+factoring through \(P\), all kernel shifts \(w\) give correlation
+one. The corresponding correlation of \(f'\) is
+\(1-2|\{x:f'(x+w)\ne f'(x)\}|/N\). With four exact addresses
+this forces \(f'\) to be invariant on the same kernel. Alternatively,
+use a powered comparison at order four, with power proportional to
+\(v^n\). The ordinary unpowered comparison fixes the sign at the
+kernel shifts. Inverting the power near one, the number of
+disagreements at each such shift is \(O(1+N\eps/X_0)\), bounded
+when \(vb\ge2\).
+
+For a linear section \(S\) of \(P\), replace \(f'(x)\) by
+\[
+                    f'\bigl(z+SP(z+x)\bigr).
+\]
+This factors through \(P\). Averaging over \(z\) shows that some
+choice costs at most the preceding bound in edits, since
+\(y+SP(y)\in\ker P\). Changing \(q\) entries alters a normalized
+moment of order \(j\) by at most \(2jq/N\). After the repair both
+sides descend to \(m\) bits, where distinct normalized moments
+are at least \(2/2^m\) apart. The coarse error is at most \(2^{-m}\).
+For orders \(O(n)\) the repair error is smaller than the remaining
+margin, since \(\alpha<1\). Thus we obtain exact agreement on
+the quotient through enough orders to recover each derivative up
+to translation. Integrate the derivatives by changing the
+coordinates in succession from the zero input. Translations,
+linear maps and a bounded number of point corrections cost a
+polynomial amount in either model.
+
+For wide outputs it is also necessary to control the number of
+distinct wires. A pool of cost \(s\) has at most \(n+s\) distinct
+members, as seen by charging one for each non-input. Conversely
+one can sum the individual costs. When \(k\ge1\) the two vector
+tables have identical images. When \(vb\ge2\), use
+\(c=\lfloor X_0/2\rfloor\) shifts and a decoder testing whether
+any sample lies outside the other image. If \(q\) rows are uncovered
+then \(1-\eps/2\le(1-q/N)^c\), giving at most one uncovered row
+eventually. Two coordinates agreeing on the other table can split
+into at most two distinct tables on this one. This proves both
+directions of cost preservation.
+
+For the converse suppose \(vb<2\) and \(k\le3\). There is
+\(\gamma>0\) such that for \(j=\lfloor\gamma n\rfloor\) one
+common encoding embeds \emph{every} table
+\(U:\B^j\to\B^j\) on a coordinate face. All members pass the
+comparison pairwise. The zero payload gives a reference of
+quadratic size satisfying the derivative promise. The seed is
+\[
+                  x_0+x_1 y+x_2 y^2+U(y)
+                         \quad\text{over }\mathbb F_{2^j}.
+\]
+Interpolation at up to three distinct translated \(y\)'s matches
+the sampled values by a permutation of the coefficient shifts.
+To make the changed rows sparse, append blocks \((z,t)\) and
+add \(z\ind_{t=0}\) to the reference, allowing the payload only
+when all blocks are active. On three addresses each switch has a
+majority value with at most one exception. Apply the old matching
+for the majority and correct the exception by changing the shift
+of \(z\) with a compensating common offset. This is invertible
+because the switch and read positions are retained.
+
+The construction reserves a final tag of length
+\(\lfloor\lambda n\rfloor\) with \(0<\lambda<\alpha\) and
+\(ua<2^\lambda\). The total active fraction can be made smaller
+than \((vb)^{-n}\) by an exponential factor. Coupling the shifts
+controls the second group of comparisons. Conditional on the
+other shifts and outside the final tag, a label can differ from a
+fixed oracle at only one tag value. The hybrid estimate for this
+experiment controls the third group. The formal encoding lemma
+keeps the reference derivatives inside their permitted blocks.
+Finally restrict to a scalar component and use the count of
+small-price functions on the embedded face. This gives members
+of exponential price and hence exponential gate cost, even after
+the allowed sparse edits. Repeating that component handles every
+positive output width. The construction is existential in the
+high-price member.
+\end{proof}
+
+\qedref{Under \path{QGCT.Masking.Coherent.Quotients.Fusion} see
+\path{Evidence.repair}, \path{Evidence.bridge},
+\path{complete_endpoint}, \path{universal_third} and, in
+\path{Parallel}, \path{universal}, \path{Mode.polynomial},
+\path{Mode.network_iff} and \path{universal_families}.}
+
+\subsection{The exact correction at a long Frobenius orbit}
+
+Fix an even-order subgroup \(H\) of index \(d\) in the cyclic
+constant-field group. A row of the induced space is a \(d\)-tuple
+of words from \(X\). Put \(D=N^d\). For \(F,G\) as above require
+an invertible complex matrix \(U\) to intertwine the induced
+representations for every Boolean decoder, every group element,
+and every common choice of coset representatives. Call this
+condition uniform in the present subsection. It refers to the
+family of representations at fixed width, independently of
+algorithmic uniformity.
+
+\begin{lemma}[Support]\label{lem:uniformsupport}
+Uniform intertwining is equivalent to commutation with the unsigned
+slot shift together with
+\[
+         U_{y,x}\ne0\ \Longrightarrow\
+           (F(x_i))_{i=1}^d=(G(y_i))_{i=1}^d .
+\]
+For any permutation \(\rho\) of the \(D\) rows and any matrix over
+a field satisfying the displayed support condition,
+\[
+  2\rank(U-P_\rho)\ge
+            |\{x:(F(x_i))_i\ne(G((\rho x)_i))_i\}|.
+\]
+\end{lemma}
+\begin{proof}
+The zero decoder yields the unsigned shift. Divide the Frobenius
+operator for another decoder by this shift to obtain a diagonal
+sign operator. A section can be chosen with its returning sign
+in any one specified slot. Varying the decoder now enforces equality
+at that slot on the support. Conversely these equalities intertwine
+all the relative signs. Commutation with the shift gives the result
+for the generator and then the whole cyclic group.
+
+Permute the rows by \(\rho^{-1}\) and order the labels. Restrict to
+the principal submatrix on indices with the source label strictly
+smaller than the paired target label. A nonzero matrix entry here
+can connect only strictly increasing source labels from row to
+column. Subtracting the identity gives an invertible triangular
+matrix. Reverse the order and repeat. The two estimates sum to the
+number of mismatches.
+\end{proof}
+
+\begin{proposition}[Binary optimum]\label{prop:binaryopt}
+Let \(f,g\) be Boolean tables of equal weight differing on \(h\)
+rows. The minimum rank distance of a uniform intertwiner from
+the identity is
+\[
+                       \frac{N^d-(N-h)^d}{2}.
+\]
+A permutation preserving the copy tensor attains it.
+\end{proposition}
+\begin{proof}
+Exactly \((N-h)^d\) tuples agree in every position.
+Apply \cref{lem:uniformsupport}. For equality, pair the two
+opposite sorts of disagreements by any bijection, transposing
+each pair and fixing the remaining rows. Act by this involution
+on every slot. It commutes with the shift and has the required
+support. Each moved pair of tuples contributes one unit of rank.
+\end{proof}
+
+One can allow a circuit to choose a preliminary row permutation
+instead of taking the identity. We give the quantitative result for
+the separated families in the converse to \cref{th:fouraddresses}.
+With \(\gamma\) sufficiently small there, fix
+\(0<2\kappa<\beta<\gamma\) and put
+\[
+ j=\lfloor\gamma n\rfloor,\quad l=\lfloor\beta n\rfloor,\quad
+ K=2^{\lfloor\kappa n\rfloor},\quad R=2^{l+1},\quad
+ A=2^j-(j-l+2)R.
+\]
+For all sufficiently large \(n\) one can choose an ordered
+family of \(2^A+1\) encoded tables. Take any two distinct
+members and the same balanced Boolean decoder of ceiling
+singleton price at most \(K\). Denote the resulting bits by
+\(f,g\). They have equal weight by one-address matching. Encode
+each tuple by its \(nd\) input bits in any fixed order. Let
+\(z\) be the minimum rank of \(U-P_\rho\) over uniform intertwiners
+of the two bits and permutations whose output wires have shared
+cost at most \(K\), in either model. Output order is free. Then
+\begin{equation}\label{eq:fiber}
+ \left(\frac{(D-2z)_+}D\right)^2
+       \le p^{(d-K)_+},\qquad
+ 2z\le D-(N-h)^d,\quad
+       p=\frac{(N-R-1)_+}N .
+\end{equation}
+In particular \(z/D\to1/2\) for fixed \(n\) as the index grows.
+
+Here are the two counting steps behind the lower estimate. The
+ordered family is chosen by avoiding bad restrictions on all
+\(2^j\) rows of the embedded face. Against a prescribed Boolean
+answer at a row, a balanced decoder accepts half the alphabet.
+A ball allowing \(R\) exceptional answers on this face has at most
+\(2^{(j-l+2)R}\) patterns. Counting the earlier tables, allowed
+decoders and cheap restricted wire sets before choosing the next
+member gives the simultaneous separation on every line obtained
+by varying one slot. The width of a whole tuple creates no extra
+factor here. Along an input line at most \(n+K\) output bits can
+vary. The inverse line also has a bound on the number of varying
+bits because all but \(K\) outputs are distinct projections.
+The proof uses a larger intermediate budget \(2^{\lfloor\eta n\rfloor}\)
+with \(\kappa<\eta\) and \(2\eta<\beta\) for these restricted tests.
+
+At least \(d-K\) complete output slots use projections alone. The
+single-slot agreement probability is at most \(p\) by the line
+separation. Each such event uses its own input slot and its
+projected bits, so each input bit enters at most two events.
+For nonnegative factors with this property the expectation of
+their product is at most the product of their quadratic means.
+Eliminate one independent bit at a time using Cauchy--Schwarz on
+the at most two varying factors. Applying the result to indicators
+bounds the square of the probability of simultaneous agreement
+by \(p^{d-K}\) when \(d\ge K\). Apply \cref{lem:uniformsupport}
+and use \cref{prop:binaryopt} for the upper bound.
+
+\begin{corollary}[Whole-bit transmission]\label{cor:whole}
+For fixed \(n,R\) as above there are \(v_0>1\) and \(d_0\) such
+that whenever \(d\ge K+d_0\), \(Z\) is an auxiliary complex matrix of
+rank \(c>0\) and \(u\ge0\) is an integer with \(uc\le v_0^{d-K}\),
+the least two-terminal cost of
+\[
+                     (U-P_\rho)^{\otimes u}\otimes Z
+\]
+over the same \(U,\rho\) is
+\[
+          \dist(x,y)\bigl((nd-1)u+\lceil\log_2 c\rceil\bigr).
+\]
+This holds for binary bonds and also for arbitrary bond dimensions
+priced in whole bits.
+\end{corollary}
+\begin{proof}
+Choose \(v_0^2p<1\) and \(4(v_0^2p)^{d_0}<1\). If \(z\le D/2\),
+the shortfall \(s=1-2z/D\) satisfies \(s^2\le p^{d-K}\).
+Hence \(2ucs<1\), and
+\[
+           z^u c/(D/2)^u=c(1-s)^u\ge c(1-us)>c-1/2.
+\]
+Use \(2^{\lceil\log_2 c\rceil}\le2c-1\) to round the logarithm
+from below. The involution of \cref{prop:binaryopt} supplies the
+upper bound. Rank multiplies under tensor product, and the
+two-terminal price formula converts the rounded rank to cost.
+\end{proof}
+
+This price measures the correction tensor. It excludes the budget
+for \(\rho\) and assigns no computational cost to finding \(U\).
+The threshold \(d_0\) depends on the input width.
+
+\qedref{In \path{QGCT.Masking.Coherent.Quotients.Fusion.Parallel.Fiber}
+see \path{uniform_iff}, \path{binary_minimum}, \path{binary_optimum},
+\path{universal_systems}, \path{Family.frequency_bound},
+\path{Family.benchmark_bounds}, \path{Family.common_limit} and
+\path{Family.common_price}.}

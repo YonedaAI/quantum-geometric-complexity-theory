@@ -1,0 +1,231 @@
+\section{Single-qubit control and its exact cost}\label{sec:control}
+
+The two generators of \cref{th:six} are also physical operations on
+a qubit. There are two distinct questions about their use. Which
+gates can they approximate? How many applications of the
+reading-dependent generator are needed for a visible transition?
+We answer both and recover a finite record cutoff exactly.
+
+\subsection{An infinite group that controls all rotations}
+
+Write \(S_t\) for the closure in \(M_2(\C)\) of the positive words
+in \(T,B_t\), including the empty word. The two generators have
+finite order, so inverses are available. Put
+\[
+                    V=\frac15\begin{pmatrix}3&4\\-4&3\end{pmatrix}.
+\]
+
+\begin{theorem}\label{th:control}
+If \(0<|t|<1\), then
+\[
+           S_t=\{A:A^*A=I,\ (\det A)^6=1\}.
+\]
+For every \(|t|<1\), the following conditions \(V\in S_t\),
+\(\mathrm{SU}(2)\subseteq S_t\), and \(t\ne0\) are equivalent.
+\end{theorem}
+
+\begin{proof}
+At zero the finite group in \cref{th:six} consists of monomial
+matrices and misses \(V\). Otherwise one of \(W=TB_t,T^3B_t\)
+has infinite order. In both cases \(W^6\) belongs to
+\(\mathrm{SU}(2)\) and has infinite order.
+
+In an orthonormal eigenbasis \(W^6=D(z)=\diag(z,\bar z)\), where
+\(z\) has modulus one and infinite order. To obtain this basis using
+only the Hermitian spectral theorem, diagonalize \(i(W^6-(W^6)^*)\).
+Every element of \(\mathrm{SU}(2)\) is of the form
+\[
+   F(a,b)=\begin{pmatrix}a&b\\-\bar b&\bar a\end{pmatrix},
+                        \qquad |a|^2+|b|^2=1.
+\]
+Thus vanishing of the off-diagonal entries of the Hermitian matrix
+forces those of \(W^6\) to vanish. Density of the powers of \(z\)
+supplies \(D(u)\) for every unit \(u\) in the transformed closure.
+
+In this basis \(W\) itself is diagonal since \(z\ne\bar z\).
+The transformed matrix \(Q\) of \(T\) cannot be diagonal, since \(T\)
+does not commute with \(W\). It also has nonzero trace. Unitarity
+now gives \(c=2|Q_{00}||Q_{10}|>0\). Row orthogonality gives
+\[
+  (QD(u)Q^*)_{01}=Q_{00}\overline{Q_{10}}(u-\bar u).
+\]
+Consequently the attainable moduli of this entry include
+\([0,c]\). Left and right multiplication by \(D(l),D(r)\) change
+the phases of \(a,b\) by \(lr,l\bar r\), respectively. Arbitrary
+unit phases \(v,w\) can be attained by choosing \(l^2=vw\) and
+\(r=v/l\). This works also if a coordinate vanishes.
+
+We have obtained every \(F(a,b)\) with \(|b|\le c\). To obtain
+any real rotation \(F(\cos x,\sin x)\), divide the angle by
+\(n>|x|/c\) and take the \(n\)-th power. Another application
+of the two phase adjustments gives every special unitary.
+Conjugating back preserves this group. Finally the determinant
+of \(T\) generates the sixth roots of unity. Removing a suitable
+power of \(T\) from any matrix on the right side of the asserted
+identity leaves determinant one. The reverse inclusion follows
+by continuity of multiplication, adjoint and determinant.
+\end{proof}
+\qedref{\code{Control.Special.shape}, \code{orbit},
+\code{ContainsAxis.near}, \code{ContainsAxis.universal},
+\code{eigenbasis}, \code{closed\_axis}, \code{universal},
+\code{controls}, \code{complete}, \code{one\_target},
+\code{read\_target}, \code{binary\_control}.}
+
+For \(t=t_d\), approximation of the same rational gate \(V\) detects
+level \(d\). For finite readings \(r_d(z)\) this approximation is
+equivalent to the free-product case of the finite test. A very small
+positive reading still gives the entire special unitary group in
+closure. The number of uses of the second generator is sensitive
+to its magnitude.
+
+\subsection{A sharp pulse count}
+
+Start in the first basis state \(e_0\). Call a word mixed if
+measuring its output in the original basis gives each outcome
+with probability at least \(1/4\). Write \(\mathcal M(t,k)\) for
+existence of a mixed word with at most \(k\) uses of \(B_t\).
+We allow any number of clock ticks.
+
+\begin{theorem}[Transition threshold]\label{th:angular}
+For \(0\le t\le 1/2\) and \(k\ge0\),
+\[
+          \mathcal M(t,k)\quad\Longleftrightarrow\quad
+                         k\arcsin t\ge\pi/6 .
+\]
+For \(t>0\) the least number of reflections is
+\(\lceil\pi/(6\arcsin t)\rceil\). A word with three ticks per
+reflection attains it.
+\end{theorem}
+
+\begin{proof}
+Let \(\delta=\arcsin t\). Whenever \(l\delta\le\pi/2\), after
+\(l\) reflections at least one amplitude has modulus at most
+\(\sin(l\delta)\). This holds initially and ticks do not alter
+the moduli. Suppose the smaller amplitude has modulus \(\sin a\),
+\(0\le a\le l\delta\). The other modulus is \(\cos a\). Under
+\(B_t\) one of the outgoing amplitudes has modulus at most
+\[
+     \cos\delta\sin a+\sin\delta\cos a=\sin(a+\delta).
+\]
+This proves the induction as long as \((l+1)\delta\le\pi/2\).
+In particular no word with \(k\delta<\pi/6\) is mixed.
+
+Conversely the first \(l\) with \(l\delta\ge\pi/6\) satisfies
+\(l\delta\le\pi/3\). The matrix \(T^3 B_t\) is
+\(F(\cos(\pi/2-\delta),\sin(\pi/2-\delta))\). In its \(l\)-th
+power the quarter-turns only permute the two moduli. The moduli
+\(\sin(l\delta)\) and \(\cos(l\delta)\) are both at least \(1/2\).
+\end{proof}
+\qedref{\code{Control.slope}, \code{angle\_limit}, \code{speed\_limit},
+\code{pulse\_run}, \code{pulse\_hits}, \code{price}, \code{minimal}.}
+
+The elementary inequalities
+\[
+              t\le\arcsin t\le(\pi/3)t,\qquad 0\le t\le1/2,
+\]
+follow from \(\sin x\le x\) for \(x\ge0\) and the chord of sine
+from \(0\) to \(\pi/6\). Hence \(2kt\ge1\) is necessary and
+\(kt\ge\pi/6\) is sufficient.
+
+\subsection{Recovering a record cutoff without rounding ambiguity}
+
+We give an exact comparison between a finite record question and
+a budget for the infinite-state reading. Use \(k(j)\) and \(t_d\)
+as before. Put
+\[
+ b_d=p_d(\lambda_d),\qquad u_d=p_d(1),\qquad
+ C_d=\left\lceil\frac{5}{2b_d}\right\rceil,\qquad
+ z(M)=(k(0),\ldots,k(M-1)).
+\]
+Both \(b_d\) and \(u_d\) are positive rational numbers, including
+\(b_0=u_0=1\).
+
+\begin{theorem}[Bounded transfer]\label{th:meter}
+For all \(n,d\ge0\), writing \(M=2n+1\), we have
+\begin{align*}
+ \mathcal M(t_d,C_d4^n)
+ &\quad\Longleftrightarrow\quad \exists j\le 2n\quad k(j)\ge d\\
+ &\quad\Longleftrightarrow\quad G_{r_d(z(M))}\simeq C_6*C_2\\
+ &\quad\Longleftrightarrow\quad \mathrm{SU}(2)\subseteq S_{r_d(z(M))}\\
+ &\quad\Longleftrightarrow\quad
+              \dim W_{2(d+1)}(r(z(M)))=4(d+1)+1 .
+\end{align*}
+If \(J\) is the least index with \(k(J)\ge d\), the least
+reflection count \(\kappa_d\) for \(t_d\) satisfies
+\[
+ \frac{8}{9}\,\frac{2^J}{b_d}\le\kappa_d\le
+        \left\lceil\frac{2\pi}{3}\,\frac{2^J}{b_d}\right\rceil .
+\]
+For \(d>0\) the encoding forces \(J+1\ge 2^{D(d)}\), with
+\(D(d)=6d+3+(2d+2)^{d-1}\).
+\end{theorem}
+
+\begin{proof}
+The last three equivalences follow from \cref{th:six,th:control,th:blocks}
+and the finite list calculation. If the level is absent the filtered
+reading vanishes. Assume \(J\) exists.
+
+First, for any \(a\), the value \(p_d(\lambda_{k(a)})\) is zero
+below level \(d\), and otherwise lies in \([b_d,u_d]\). Immediately
+\[
+  2^{-J-1}b_d\le 2t_d\le 2^{-J}u_d,\qquad
+  u_d=\prod_{l<d}\frac{2l+1}{(l+1)^2}\le\frac{2^d}{d!}.
+\]
+This already gives \(\kappa_d\ge2^Jd!/2^d\). The factor \(u_d/b_d\)
+in the two response estimates can be avoided by using the order
+of records.
+
+A positive comparison of depth \(k\) requires both source words
+to have length at least \(k\). Its clock \(t\) is at least
+\((2k+2)^{k-1}\) by the test of requirement \(k-1\).
+In particular \(t>0\), so all three fields have a terminating
+delimiter. The address length is exactly
+\(2|x|+2|y|+2k+3+t\). This proves the length bound at \(J\)
+when \(d>0\), using \(2^{|w_j|}\le j+1\).
+Further, a positive record begins with a true bit, because the
+first delimited word is nonempty. This is the least significant
+bit of \(j+1\). Thus \(J\) is even, also when \(d=0\) since then
+\(J=0\).
+
+If \(k(a)>d\), encode the same two words and time with the depth
+replaced by \(d\). All required comparisons still pass, and the
+two simulated answers are unchanged. The new record has index
+\(c\ge J\) and is at least two bits shorter. Since
+\(c+2\le2^{|w_c|+1}\),
+\[
+            2(J+2)\le 2(c+2)\le 2^{|w_a|}\le a+1.
+\]
+In particular \(k(J)=d\). Through index \(2J+2\) the grid
+response is at most \(b_d\). All later terms contribute in total
+at most \(2^{-(2J+3)}\) to \(2t_d\).
+
+For \(l<d\), the difference
+\(d/(d+1)-l/(l+1)\) is at least \((d+1)^{-2}\ge2^{-2d}\).
+The difference of squares is at least the square of this
+difference. Hence \(b_d\ge2^{-4d^2}\ge2^{-J}\), using the length
+bound for \(d>0\). We obtain
+\[
+         \tfrac14\,2^{-J}b_d\le t_d\le
+         \tfrac9{16}\,2^{-J}b_d .
+\]
+The necessary and sufficient inequalities after \cref{th:angular}
+give the asserted bounds on \(\kappa_d\). Finally
+\(2\pi/3\le C_d b_d<32/9\) by the definition of the ceiling
+and \(b_d\le1\). Thus \(C_d4^n\) suffices if \(J\le2n\). Otherwise
+\(J\ge2n+2\), and \(C_d4^n\) is strictly below the lower bound.
+\end{proof}
+\qedref{\code{Control.chord}, \code{factorial\_cost}, \code{reality},
+\code{trim}, \code{earlier}, \code{late}, \code{First.gap},
+\code{First.bounds}, \code{First.lower}, \code{First.upper},
+\code{First.index\_even}, \code{calibrated}, \code{finite\_transfer},
+\code{observed}, \code{binary\_meter}.}
+
+The first values of \(C_d\) are \(3,10,29,121,661,4511,36855\).
+For the binary verifier in \cref{eq:free} we may now replace its
+group condition by \(\forall d\ \exists n\ \mathcal M(t_d,C_d4^n)\).
+In this form the price exposes a severe limitation. Even when all
+the measurements succeed eventually, their costs include the
+enumeration order, the time allowance for simulation, and the
+dyadic mass of the first witness. Changing the encoding can alter
+these costs without altering the Boolean language. A lower bound
+on this pulse count alone cannot be charged to a Boolean circuit.

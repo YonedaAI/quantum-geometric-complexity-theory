@@ -1,0 +1,176 @@
+\section{What the Frobenius factors remember}\label{sec:arithmetic}
+
+A verifier gives a character on a space of dimension \(N\). Tensor
+induction can increase this dimension to \(N^a\). We determine exactly
+when the induced spectrum still identifies the original representation.
+The calculation works over an arbitrary finite base field, with complex
+coefficients for the representation. The cycle formula is motivated
+by the tensor-induction character identity in the \(\GL_n\) project
+\cite{gln}. We prove the finite group identity and the Euler product
+directly. We make no assumption about automorphic lifts.
+
+\subsection{Cyclic induction and the affine line}
+
+Let \(k=\mathbb F_q\), \(m>0\), and let \(F\) be arithmetic Frobenius,
+\(x\mapsto x^q\), generating \(G=\Gal(\mathbb F_{q^m}/k)\).
+Take a subgroup \(H\) of index \(a\) and order \(h\), so \(m=ah\).
+Let \(\rho:H\to\GL(V)\), \(A=\rho(F^a)\), \(N=\dim_{\C} V\).
+Choose representatives \(s_i\) for \(i\in G/H\). A group element
+\(u\) sends the factor at \(i\) to the factor at \(ui\) by
+\(\rho(s_{ui}^{-1}us_i)\). This defines the tensor-induced
+representation on \(\bigotimes_{i\in G/H} V\), by cancellation of
+the intermediate representatives. Replacing \(s_i\) by \(s_i t_i\)
+changes bases by the tensor product of the \(\rho(t_i)\).
+
+Write \(B\) for the image of \(F\). For \(d\ge1\), put
+\(g=\gcd(a,d)\) and \(u=d/g\). Then
+\begin{equation}\label{eq:return}
+                \tr B^d=(\tr A^u)^g .
+\end{equation}
+Indeed, expanding the trace in a product basis gives independent
+summations around the cycles of \(F^d\) on \(G/H\). The contribution
+of a cycle is the trace of the ordered product of its maps. There
+are \(g\) cycles of length \(a/g\), each with return \(F^{au}\).
+For general groups one retains the conjugation by the representative
+at the starting point of each cycle.
+
+Let \(P\) run over monic irreducibles of \(k[t]\), the closed points
+of the affine line. With \(d_P=\deg P\), the action of the local
+arithmetic Frobenius on the constants is \(F^{d_P}\). Define
+\[
+ D_{B,P}(z)=\det(I-z^{d_P}B^{d_P}),\qquad
+ L_B(z)=\prod_P D_{B,P}(z)^{-1}.
+\]
+All products are coefficientwise. For any fixed degree only finitely
+many factors matter. We have
+\begin{equation}\label{eq:affine}
+             L_B(z)=\frac{1}{\det(I-qzB)},\qquad
+             [z] L_B=q\tr A.
+\end{equation}
+For an eigenvalue \(\lambda\) of \(B\), unique factorization identifies
+the coefficient of \(z^j\) in
+\(\prod_P(1-(\lambda z)^{d_P})^{-1}\) with \(\lambda^j\) times the
+number \(q^j\) of monic polynomials of degree \(j\). Multiplication
+over the spectrum, with multiplicities, proves the first formula.
+The second follows from \eqref{eq:return} at \(d=1\).
+
+Thus equality of the affine series is equivalent to conjugacy of the
+induced representations. Indeed \(B^m=I\) makes \(B\) diagonalizable
+and the denominator gives all its eigenvalues with multiplicity.
+Equivalently, one can test \eqref{eq:return} through a single period.
+For an \(m\)-th root of unity \(\lambda\), its multiplicity is
+\[
+                   \frac1m\sum_{j=0}^{m-1}\lambda^{-j}\tr B^j,
+\]
+by the finite geometric sum. These tests also characterize equality
+of all local determinants together.
+
+\subsection{One place for a verifier}
+
+Suppose \(h\) is even. Assign \(A=U_f\) from \cref{th:verifier},
+which is possible since \(A^2=I\). Write \(B_f\) for the induced
+matrix and \(r_f\) for the number of accepting witnesses. In particular
+\[
+ [z]L_{B_f}=q(N-2r_f)=qN(1-2\|\Pi\psi_f\|^2).
+\]
+Thus a single coefficient gives the two-terminal price in
+\cref{prop:two-terminal} through its rank \(1+r_f\). At a single
+place the degree matters.
+
+\begin{theorem}[Local test]\label{th:place}
+For two tables on the same witness set, at a place of degree \(d\),
+the following criterion holds, with \(u=d/\gcd(a,d)\).
+\[
+ D_{B_f,P}=D_{B_{f'},P}
+ \quad\Longleftrightarrow\quad
+ \bigl(2\mid u\bigr)\ \lor\ (r_f=r_{f'})\
+                \lor\ \bigl(2\mid d\ \text{ and }\ r_f+r_{f'}=N\bigr).
+\]
+Equality of the coefficients of \(z^d\) alone gives the same test.
+For \(N>0\), a place detects the count for every table exactly when
+its degree is odd.
+\end{theorem}
+
+\begin{proof}
+The coefficient is \(-\tr B_f^d\). Its negative is \(N^g\) for
+even \(u\) and \((N-2r_f)^g\) for odd \(u\), by
+\eqref{eq:return}. When \(u\) is odd, \(g\) has the parity of \(d\).
+This proves the criterion for the coefficient. For every positive
+integer \(j\), \(u\) divides \(dj/\gcd(a,dj)\), since
+\(\gcd(a,dj)=g\gcd(a/g,j)\). Each alternative therefore propagates
+to all multiples \(dj\). Fourier inversion gives conjugacy of the
+\(d\)-th powers, hence equality of determinants. At even \(d\) the
+two opposite constant tables have equal determinants and different
+counts.
+\end{proof}
+
+For example, a degree-one place tests acceptance by comparing the
+inverse local factor with the one for the identically rejecting
+verifier. This is a comparison of mathematical objects. Listing the
+basis labels of even the uninduced representation can take exponential
+time in the input length.
+
+\subsection{Recognition for arbitrary parameters}
+
+The local test depends on the two allowed eigenvalues of \(A\). In
+the unrestricted case even \emph{all} places can lose information.
+
+\begin{theorem}[Cyclic recognition]\label{th:recognition}
+Fix \(G,H\) as above. The induced affine series determines every
+finite-dimensional complex representation of \(H\) up to isomorphism
+if and only if both of the following obstructions are absent.
+\begin{enumerate}
+\item \(a,h\) are even and \(h>2\).
+\item Some prime \(\ell\) divides \(a\) and \(\ell^2\) divides \(h\).
+\end{enumerate}
+It suffices to test this universal property in dimension \(h\).
+In each exceptional case there are nonisomorphic representations of
+that dimension with isomorphic tensor inductions, for arbitrary
+choices of sections.
+\end{theorem}
+
+\begin{proof}
+Suppose the series agree, and write \(\chi(t)=\tr A^t\) and
+\(\chi'(t)=\tr (A')^t\). Fix a positive \(t\). Choose \(t'>0\)
+congruent to \(t\) modulo \(h\) and to \(1\) modulo each prime
+dividing \(a\) but not \(h\), by the Chinese remainder theorem.
+Let \(b\) be the product of the full prime powers in \(a\) at primes
+dividing \(t'\). Then \(\gcd(a,bt')=b\). Formula \eqref{eq:return}
+at \(d=bt'\) gives \(\chi(t)^b=\chi'(t)^b\).
+
+If the traces differ, both are nonzero. Their ratio is a nontrivial
+root of unity of order dividing \(b\) in \(\mathbb Q(\zeta_e)\),
+where \(e=h/\gcd(h,t)\) and \(\zeta_e\) is a primitive \(e\)-th
+root. For any prime \(\ell\) dividing the order of the ratio, we
+have \(\ell\mid a,h,t\) by the choice of \(t'\). If \(\ell\) is odd,
+then \(\ell\mid e\). Otherwise adjoining a primitive \(\ell\)-th root
+to \(\mathbb Q(\zeta_e)\) would multiply the field degree by
+\(\varphi(\ell)=\ell-1>1\), whereas a power of the ratio already gives
+that root. Hence \(\ell^2\mid h\). If \(\ell=2\), the case \(h=2\)
+is impossible since both traces at even \(t\) are the dimension.
+This proves recognition in the absence of both obstructions by
+Fourier inversion on \(H\).
+
+For the second obstruction take the diagonal matrix of all
+\(\ell\)-th roots of unity and multiply it by a primitive
+\(\ell^2\)-th root to obtain a second matrix. Their \(\ell\)-th
+traces differ. Traces at \(u\) vanish unless \(\ell\mid u\), in
+which case \(\ell\mid g\), so the scalar disappears after taking
+the \(g\)-th power in \eqref{eq:return}. Repeat both lists
+\(h/\ell\) times.
+
+For the first obstruction, list the \(h\)-th roots as pairs
+\(\{\pm\zeta_h^j\}\), \(0\le j<h/2\). In one list replace pair one
+by pair zero, and in the other replace pair zero by pair one,
+numbering from zero. Odd traces vanish. At even \(u\) not divisible
+by \(h\) the two traces are \(2(1-\zeta_h^u)\) and its negative,
+different at \(u=2\). Here \(g\) is even. At multiples of \(h\) both
+traces are \(h\). Again the induced characters coincide.
+\end{proof}
+
+\qedref{See \path{QGCT.Langlands.CosetSection.induce_character} and,
+in \path{QGCT.Langlands.Arithmetic}, \path{induce_trace_power},
+\path{affine_matrix_hasProd}, \path{affine_matrix_inverse_hasProd},
+\path{coeff_one_induce_born}, \path{probeFactor_eq_iff_coeff},
+\path{probeFactor_eq_iff}, \path{affineL_recognition_iff},
+\path{euler_recognition_iff} and \path{exists_induced_isomorphism_iff}.}

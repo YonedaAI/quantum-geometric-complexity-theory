@@ -1,0 +1,172 @@
+\section{A local Frobenius test for every gate budget}\label{sec:routing}
+
+The comparison in \cref{eq:probe} uses equality of whole functions.
+Here a variable switch consults the value of one specified circuit
+wire on one input and the result of one verifier call on one
+witness. The locations of the switches can be fixed before any
+values are known. We give the exact matrix dimensions because the
+distinction between a row and its address matters for complexity.
+
+\subsection{A contribution of one rank}
+
+A stage on a finite track set \(X\) is a labeling of \(X\).
+At a stage one may replace a track by any track with the same label,
+including itself. Write \(s\leadsto t\) if such steps in the given
+order can take \(s\) to \(t\). For labels \(F,G:I\to Y\), set
+\[
+ \rho_K(F,G)=
+ \min\{\rank(U-I):U\in\GL_I(K),\
+             U_{yx}\ne0\Rightarrow F(x)=G(y)\}.
+\]
+We only use this notation for nonempty feasible sets.
+
+\begin{lemma}[Path test]\label{lem:pathrank}
+Given \(h\) stages on \(X\) and \(s,t\in X\), there are two tables
+on \((2h+2)(|X|+1)\) rows such that over every field \(K\)
+\[
+           \rho_K=(2h+1)(|X|+1)+\ind_{s\not\leadsto t}.
+\]
+A permutation attains the minimum in both cases.
+\end{lemma}
+\begin{proof}
+Add an isolated track \(z\). Run the stages, a middle stage allowing
+\(t,z\) to exchange, then the original stages in reverse. Number the
+stages \(1,\ldots,H\) where \(H=2h+1\), and use a discrete stage
+at \(0\). A row is a pair \((j,x)\) of time and track. Label it by
+time and the stage class of \(x\). The first table reads this
+label and the second reads it after advancing time, keeping the
+track on an internal step. On returning to time zero exchange
+\(s,z\).
+
+Ordering labels by time counts all \(H(|X|+1)\) internal edges
+as ascents, giving the universal lower bound by triangularity.
+A path from \(s\) to \(t\) extends to a sequence of permutations
+within the stage classes, since one transposition per step suffices.
+Follow this sequence, exchange \(t,z\), and undo the sequence.
+Its composite exchanges \(s,z\), canceling the prescribed boundary
+exchange. These within-class choices preserve all required labels.
+The resulting permutation has one orbit per initial track and
+attains the lower bound by rank--nullity.
+
+If there is no path, track \(z\) is unreachable from \(s\) throughout
+the extended sequence. At each time add \(H+1\) to the height of
+each reachable label. This is well-defined since reachability is
+constant on each class at that time. A reachable track can always
+stay, so all internal ascents persist. The return edge from \(z\)
+to \(s\) now rises as well. The ordinary successor, with only the
+prescribed boundary exchange, has one fewer orbit than the number
+of tracks and attains this higher bound.
+\end{proof}
+
+As an illustration, take a list of \(b\) groups of wires, allowing
+repetitions, and a threshold \(j>0\). Put \(k=\max(0,b+1-j)\).
+Use two tracks at each level \(0,\ldots,k\). For each group one
+stage connects a right port to the next left port when the group
+misses the visible set. Another stage allows changing ports at the
+same level. Starting at zero, the greatest reachable level is the
+number of missed groups capped at \(k\). Thus the extra rank is
+the indicator of at least \(j\) groups hit, using
+\((4b+2)(2k+3)\) rows. Repetition implements nonnegative integer
+weights.
+
+\qedref{In \path{QGCT.Cycles.Switching} see \path{bridge_route},
+\path{bridge_obstruction}, \path{compulsory}, \path{extra},
+\path{bridge_minimum} and \path{Coverage.weighted}.}
+
+\subsection{Constructing the labels from individual checks}
+
+Consider a Boolean array \(B(i,j,k)\) with index sizes \(u,n,v\).
+Use terminals \(s,t\) and one track \((i,j)\) for each \(i\) and
+\(0\le j\le n\). A pass has the following stages, in any fixed
+enumeration.
+\begin{itemize}
+\item For each \(i\), connect \(s\) to \((i,0)\) and \((i,n)\)
+to \(t\) in two separate stages.
+\item For each triple with \(j<n\), allow the crossing
+\((i,j)\leftrightarrow(i,j+1)\) exactly when \(B(i,j,k)=1\).
+Give the two tracks a common public key, and give the second track
+the bit \(1-B(i,j,k)\). All other tracks have distinct keys and
+bit zero.
+\end{itemize}
+Use \(n+2\) passes. Then
+\begin{equation}\label{eq:threequantifiers}
+             s\leadsto t\quad\Longleftrightarrow\quad
+             \exists i\ \forall j<n\ \exists k\ B(i,j,k)=1.
+\end{equation}
+Indeed a successful \(i\) allows one step per pass. In the absence
+of such an \(i\), take the set consisting of \(s\) and those
+\((i,j)\) for which every earlier position has a successful test.
+All permitted exchanges preserve this set and it excludes \(t\).
+The number of stages and the baseline in \cref{lem:pathrank} are
+\[
+      h=(n+2)(2u+unv),\qquad B_0=(2h+1)(3+u(n+1)).
+\]
+
+Fix a polynomial-time description \(\mathcal D\), input length
+\(m\), witness set \(W=\B^{\ell(m)}\), and budget \(r\).
+Let \(V(x,w)\) be its Boolean check. The choices \(i\) are all
+pairs of a syntactic address from \cref{sec:programs} at budget
+\(r\) and an actual wire of that program. This includes input
+wires. Write \(g_i(x)\) for the value there. Use tests indexed
+by \(j=(x,y)\), with \(y\in\{\bot\}\sqcup W\), and \(w\in W\)
+as the last index. Define
+\begin{equation}\label{eq:local-switch}
+ B(i,(x,y),w)=
+ \begin{cases}
+   \neg g_i(x)\lor V(x,w),& y=\bot,\\
+   g_i(x)\lor\neg V(x,y), & y\in W.
+ \end{cases}
+\end{equation}
+At a fixed \(x\) the first test forces an accepting witness if
+the wire is positive. The other tests force a positive wire for
+every accepting witness. Thus \cref{eq:threequantifiers} holds
+exactly when one of the programs computes the decision function
+\(f_m\) of \(\mathcal D\). The formulas also handle an empty set
+of candidate wires.
+
+\begin{theorem}[Local rank transfer]\label{th:localrank}
+Set \(v=2^{\ell(m)}\), \(n=2^m(1+v)\) and take \(u\) to be the
+number of choices above. On \(D=(2h+2)(3+u(n+1))\) rows, the
+tables from \cref{eq:local-switch,lem:pathrank} have
+\[
+             \rho_K=B_0+\ind_{\Gate(f_m)>r}
+\]
+over every field. For \(K=\C\) the same minimum is obtained by
+requiring one \(U\) to conjugate all Galois elements of a family
+of quadratic constant-field representations. If \(r\) is
+polynomially bounded in \(m\), then so are the number of
+representations and the bit length of a row address.
+\end{theorem}
+\begin{proof}
+The first claim follows from the path test and the circuit model's
+freedom to choose any wire as its output. The label alphabet embeds
+in the product of the row set with one bit. Choose an injective
+binary code for the labels with
+\(\lceil\log_2(2D)\rceil\) coordinates. For each coordinate take
+the two representations of \(\Gal(\mathbb F_{q^2}/\mathbb F_q)\)
+whose Frobenius matrices have the signs of that bit on the
+respective diagonals. The intertwining equation at entry \((y,x)\)
+sets it to zero if the signs differ. Equality of all the signs is
+exactly equality of the labels. Frobenius generates the group.
+This proves equality of the feasible sets over \(\C\).
+
+For the size claim use \(u\le 2^{b_r}(m+r)\) and the bound on
+\(b_r\) in \cref{sec:programs}. Each sum or product of a fixed
+number of quantities bounded by \(2^{\mathrm{poly}(m)}\) retains
+that bound. Apply this to \(h,D\) and \(2D\).
+\end{proof}
+
+\qedref{In \path{QGCT.Routing} see \path{validity},
+\path{net_minimum}, \path{accessible}, \path{correct},
+\path{minimum}, \path{joint_iff}, \path{arithmetic_minimum},
+\path{polynomial_rows} and \path{polynomial_marks}.}
+
+There are two different efficiency questions here. The mathematical
+description of a switch uses at most one witness check. The Lean
+construction uses choices of finite enumerations and a label
+embedding. The size theorem bounds lengths and counts. It supplies
+no running-time bound for compiling the whole family or minimizing
+rank. Indeed the matrix dimension can be exponential. In particular,
+the extra rank in this construction measures the simultaneous
+failure of \emph{all} the programs, including ones with many shared
+intermediate results.

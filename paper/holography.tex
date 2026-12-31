@@ -1,0 +1,138 @@
+\section{Reconstructing verifier measurements across a cut}\label{sec:holography}
+
+A boundary observer may be able to read each of several classical
+labels yet be unable to preserve their superpositions. We make this
+distinction quantitative for the joint eigenvectors of the verifier.
+The mathematical model comes from operator-algebra quantum error
+correction \cite{beny} and its use in holographic reconstruction
+\cite{happy,harlow}. Here the geometric cost is the log rank of a
+specified flattening times a distance. The result concerns finite
+matrices. It assumes no spacetime dynamics or conjectural duality.
+
+\subsection{The simultaneous spectrum}
+
+Fix \(n,b,f\) as in \cref{sec:relay} and write
+\(U=\{x\in W_n:f(x)=b\}\). Identify two witnesses if their answers
+agree on \(U\). Write \(I\) for the set of classes, \(r=|I|\) and
+\(F_x(i)\) for the answer of class \(i\) to word \(x\in U\).
+There is at least one witness class, including when \(U\) is empty.
+For indexing purposes set \(F_x=0\) outside \(U\). The incidence
+matrix \(C_{wi}=\ind_{\{[w]=i\}}\) has rank \(r\) since selecting
+one row per class gives the identity.
+
+At a closed point \(v\) of the affine line over a finite field take
+the constant quadratic extension and the representation in which the
+generator acts by the signs of the verifier. On the class space the
+local matrix is
+\[
+      M_x(v)=\diag_{i\in I}(-1)^{\deg(v)F_x(i)} .
+\]
+For \(x\in U\), its counterpart \(M_x^{\rm raw}(v)\) on all
+\(2^n\) witnesses satisfies \(M_x^{\rm raw}(v) C=C M_x(v)\).
+This is one simultaneous intertwining for the labelled family. It
+retains one copy of every distinct joint pattern. Individual traces
+can lose relative positions of the eigenspaces. For example all
+positive words of the promise in \cref{sec:relay} have the same
+trace, and their negative-sign spaces are mutually orthogonal.
+The construction uses only the cyclic constant-field case. The
+general reciprocity theorem of \cite{gln} plays no role in the proof.
+\qedref{\code{Joint.rank\_incidence}, \code{intertwines},
+\code{identity\_iff}, \code{dark\_iff}.}
+
+\subsection{The cost of retaining coherence}
+
+Let \(A,E\) index accessible and erased bases. Write an isometric
+encoding as matrices \(V_e:\C^I\to\C^A\) with
+\(\sum_e V_e^*V_e=1\). Define
+\[
+ T_{a,(e,i)}=(V_e)_{ai},\qquad
+ G_i(e,e')=(V_e^* V_{e'})_{ii}.
+\]
+The profile \(G_i\) is the transpose of the erased density matrix
+of word \(i\). A logical operator \(X\) is recoverable if there is
+a single boundary operator \(B\) with
+\begin{equation}\label{eq:recover-both}
+ B V_e=V_e X,\qquad V_e^* B=X V_e^* \quad\text{for all }e .
+\end{equation}
+The second condition enforces recovery of the adjoint by \(B^*\).
+
+\begin{lemma}[Erasure criterion]\label{lem:gram-recover}
+Recovery holds exactly when \(X\) commutes with every \(V_e^*V_{e'}\).
+\end{lemma}
+\begin{proof}
+Let \(Y=1_E\otimes X\) and \(G=T^*T\). The equations are
+\(BT=TY\) and \(T^*B=YT^*\), so \(GY=YG\). Conversely choose an
+inner inverse \(P\) with \(GPG=G\) by splitting the range. Then
+\(B=TYP T^*\) works. Indeed \(G( YPG-Y)=0\) by commutation,
+\(\ker G=\ker T\), and \(GP\) acts as the identity on
+\(\im T^*=\im G\). This proof covers singular cuts.
+\end{proof}
+
+\begin{theorem}[Profiles and boundary area]\label{th:profiles}
+Suppose \(\deg(v)\) is odd. Recovery of all the \(M_x(v)\) for
+\(x\in U\) is equivalent to recovery of every label projector
+\(E_{ii}\). Under these conditions
+\[
+ X\text{ is recoverable}\ \Longleftrightarrow\
+       X_{ij}\ne0\ \Longrightarrow\ G_i=G_j\text{ for all }i,j,
+ \qquad
+ \rank T=\sum_i\rank G_i\ge r .
+\]
+For any \(S\subseteq U\) put
+\(\chi_S(i)=\prod_{x\in S}(-1)^{F_x(i)}\).
+If the single projector \(\chi_S\chi_S^*/r\) is also recoverable,
+every logical operator is recoverable. The least two-site network
+price of this cut at distance \(\delta\) is then
+\[
+      \delta\bigl(\log_2 r+\log_2\rank G_i\bigr)
+      \qquad(i\in I).
+\]
+\end{theorem}
+\begin{proof}
+The signs separate distinct classes. A matrix commuting with all
+the signs must therefore be diagonal. The same applies to the family
+of label projectors. With all \(V_e^*V_{e'}\) diagonal, commuting
+with \(X\) amounts to
+\((G_i(e,e')-G_j(e,e'))X_{ij}=0\).
+After reordering, \(T^*T\) is block diagonal with blocks \(G_i\).
+Each block has trace one, so contributes at least one rank.
+The additional projector has no zero entries, forcing all profiles
+to agree. Apply the two-site network formula to \(\rank T\).
+\end{proof}
+
+Minimizing over all isometries as well gives
+\(\delta\log_2 r\) at any odd place. Equality is attained with a
+one-dimensional erased system and \(V_1=1\). At an even place
+every \(M_x(v)\) is the identity, so the whole logical input can
+be moved to the erased system and the price is zero.
+
+\qedref{\code{Holography.extend\_iff}, \code{recovery\_iff},
+\code{Labels.permitted}, \code{Labels.area}, \code{all\_iff},
+\code{Encodes.split\_price}, \code{Joint.local\_iff},
+\code{parity}, \code{minimum}, \code{complementary}.}
+
+\subsection{The uniform transfer}
+
+Call \(U\) a class with an identity if \(M_x(v)=1\) for at least one
+\(x\in U\). At an odd place this means exactly that \(U\) contains
+a negative word. The identity requirement matters. Even a perfect
+decision bit need not group positive words by their witnesses.
+
+\begin{corollary}\label{cor:joint}
+At a fixed odd place and positive distance, \(\Ptime\ne\NP\) is
+equivalent to the following statement. For every polynomial-time
+bit \(f\) and every \(d,N\in\N\), some \(n\ge N\) has a class with an
+identity on which every reconstruction costs more than
+\(\delta d\log_2(n+1)\). Equivalently, \(\Ptime=\NP\) holds precisely
+when some polynomial-time bit makes every class with an identity
+have minimum cost zero.
+\end{corollary}
+\begin{proof}
+Each packing injects its positive words into \(I\) by choosing one
+accepting witness per word. Their patterns differ on the packed
+words. Apply \cref{th:relay,th:profiles}. For the converse take a
+correct decision bit. On its negative class all witness patterns
+are identically zero, so \(r=1\).
+\end{proof}
+\qedref{\code{Joint.cloud\_width}, \code{one\_of\_correct},
+\code{bounded\_iff}, \code{transfer}, \code{equality}.}

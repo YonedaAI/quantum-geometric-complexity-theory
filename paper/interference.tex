@@ -1,0 +1,121 @@
+\section{One unitary in place of a maximum}\label{sec:interference}
+
+In \cref{th:common-optimum} a good path determines a permutation
+that attains several extrema. We now specify all matrix entries
+before testing for a path. The first construction uses a constant
+complex phase. The second uses only rational entries and gives a
+finite bound on the probability of a miss.
+
+\subsection{One phase for all finite instances}
+
+Write \(P_j\) for the averaging projection of stage \(j\) in
+\cref{sec:routing}. For the class \(C\) of \(y\) at this stage,
+\[
+   (P_j)_{yx}=\frac{\ind_{x\in C}}{|C|}.
+\]
+Each block is a real symmetric idempotent. Set
+\(U_j(z)=(I-P_j)+zP_j\) and \(U(z)=U_h(z)\cdots U_1(z)\).
+
+\begin{theorem}[Simultaneous support]\label{th:phase-light}
+For every finite list of stages the single choice \(z=\exp(i)\)
+gives a unitary \(U(z)\) satisfying
+\[
+             |U(z)_{ts}|^2>0 \quad\Longleftrightarrow\quad s\leadsto t
+\]
+for all tracks \(s,t\). In the test of \cref{eq:fit}, this positivity
+is equivalent to the existence of an allowed representation matching
+the reference Euler factor at the chosen odd-degree point.
+\end{theorem}
+\begin{proof}
+The summands act on orthogonal subspaces, by the scalars \(1,z\).
+Each factor respects the labeling, so an entry with no path is zero.
+Conversely each entry is a polynomial in \(z\) with rational
+coefficients. Evaluate first at \(2\). The factors become \(I+P_j\),
+entrywise nonnegative and strictly positive along every permitted
+step. A path then gives a strictly positive summand. The polynomial
+is nonzero. By the Hermite--Lindemann theorem, \(\exp(i)\) is
+transcendental over \(\mathbb Q\), so the polynomial remains nonzero
+at the prescribed phase. The final statement follows from
+\cref{cor:comparison}. The empty list gives the identity.
+\end{proof}
+
+In particular \(\Ptime\ne\NP\) is equivalent to the statement that
+for every budget \(c\) some cutoff \(m\) gives a zero transition
+probability in this experiment on \(A_*\). Deciding whether a real
+number is exactly zero is a stringent requirement. The next
+experiment gives a quantitative replacement.
+
+\subsection{A cyclic counter}
+
+Use \(h+1\) counter states, with cyclic shift \(C\), and put
+\[
+   W_j= I\otimes P_j+C\otimes(I-P_j),\qquad
+   W=W_h\cdots W_1,\qquad p=|W_{(0,t),(0,s)}|^2.
+\]
+Here \(h\) counts stages of the original network, before the
+doubling in \cref{lem:pathrank}.
+
+\begin{proposition}[A nonnegative block of a rational unitary]\label{prop:post}
+The matrix \(W\) is unitary and its counter-zero block is
+\(P_h\cdots P_1\). If each label class has at most \(b\ge1\)
+tracks, then
+\[
+   s\not\leadsto t\ \Longrightarrow\ p=0,\qquad
+   s\leadsto t\ \Longrightarrow\ p\ge b^{-2h}.
+\]
+\end{proposition}
+\begin{proof}
+The two summands of \(W_j\) have orthogonal initial and final
+spaces. Their adjoint products sum to the identity. In the product
+expansion each term carries a counter shift between \(0\) and
+\(h\). Only the term with no shifts returns the counter to zero.
+Its track entry is a sum of nonnegative path weights. An allowed
+path contributes a product of \(h\) factors at least \(1/b\).
+Square the resulting amplitude. The probability is unconditional,
+so a run that ends at a different counter value counts as a miss.
+\end{proof}
+
+The stages used in \cref{eq:fit} each permit at most one pair of
+distinct tracks to mix. Therefore \(b=2\) suffices. For integer
+\(k\ge0\) write \(F_k(c,m)\) for the probability of at least one
+hit in \(r=k4^h\) independent trials of this experiment on the
+instance \(c,m\), with its own value of \(h\). Algebraically this
+is \(1-(1-p)^r\). For the ideal comparison bit \(H\) we have
+\begin{equation}\label{eq:hit}
+     0\le H(c,m)-F_k(c,m)\le (k+1)^{-1}.
+\end{equation}
+Indeed a negative comparison gives \(p=0\). In the positive case
+\(rp\ge k\). Bernoulli's inequality gives
+\[
+    (1+k)(1-p)^r\le (1+p)^r(1-p)^r=(1-p^2)^r\le1.
+\]
+
+\begin{theorem}[Price of the observed probabilities]\label{th:photo}
+Put \(F_n^*=(F_n(i,j))_{0\le i,j\le n}\) for the fixed SAT
+verifier. At any two sites a positive distance apart, and for
+each \(\eps>0\), the prices of all tensor networks approximating
+\(F_n^*\) within entrywise error \(\eps\) tend uniformly to infinity
+if and only if \(\Ptime\ne\NP\) and \(\eps<1/2\).
+\end{theorem}
+\begin{proof}
+For \(\eps<1/2\) choose \(\eta\) strictly between \(\eps\) and
+\(1/2\). By \cref{eq:hit}, every admissible approximation eventually
+approximates \(T_n^*\) to within \(\eta\). Apply
+\cref{th:robust-sat} for the forward implication from separation.
+If \(\Ptime=\NP\), the exact tables \(T_n^*\) have bounded price
+and approximate \(F_n^*\) to the prescribed positive accuracy
+eventually. At error \(1/2\) or larger the constant \(1/2\) has
+price zero.
+\end{proof}
+
+The theorem concerns probabilities. Sampling introduces another
+error, and the displayed repetition count grows exponentially
+with the depth. Neither the existence of these unitaries nor the
+finite miss bound establishes divergence for the SAT verifier.
+
+\qedref{Theorems \path{QGCT.Interference.walk_unitary},
+\path{walk_iff}, \path{total}, \path{dilation_unitary}, \path{first_block},
+\path{post_eq}, \path{post_zero}, \path{post_bound}, \path{channel_bound}
+and \path{hit_valid} give the finite identities. For the verifier,
+see \path{QGCT.Prefix.single}, \path{local_light}, \path{circuit_form},
+\path{photo_accurate} and \path{physical}.}

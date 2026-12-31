@@ -1,0 +1,222 @@
+\section{The asymptotic cost of finite return}\label{sec:circle}
+
+The saving in \cref{rem:golden} cannot persist at one fixed rate.
+Even a fixed mixture admits only a bounded saving. The difficulty
+is uniformity. The return time, hence the degree of the field of
+eigenvalues, may grow arbitrarily quickly.
+
+\begin{theorem}[Finite mixtures]\label{th:mixtureprice}
+Let \(a_1,\ldots,a_r\in[0,1)\) be distinct. Suppose
+\(c_i\ge0\), \(\sum_i c_i=1\), and some \(c_i a_i>0\). Write \(D_L\)
+for the minimum dimension of a finite-order unitary realization of
+\(m_j=\sum_i c_i a_i^j\) through \(L\). For all sufficiently large \(L\),
+\[
+                    2L-2r+2\ \le\ D_L\ \le\ 2L .
+\]
+In particular \(D_L=2L\) eventually for each fixed \(0<a<1\)
+with \(m_j=a^j\). The lower bound also holds for fixed distinct complex
+rates in the open disk and complex coefficients if the readings are
+real and some \(c_i a_i\ne0\).
+\end{theorem}
+
+The rates and coefficients are fixed. The roots of unity,
+multiplicities, vector and period in the realization can vary.
+We separate one rate from its reflected copies. The subsequent
+arithmetic argument allows arbitrary complex constants at the
+boundary of the separation.
+
+\subsection{Cutting off a recurrence}
+
+Let \(z_1,\ldots,z_n\) be the distinct eigenvalues of a realization
+of dimension \(D\), and \(P(X)=\prod_{i=1}^n(X-z_i)=\sum_{j=0}^n p_jX^j\).
+Thus \(n\le D\). Write
+\(P_{<s}(X)=\sum_{0\le j<s}p_jX^j\), setting missing coefficients
+to zero. For \(0\le t\le L\) and \(n-t\le L\),
+\begin{equation}\label{eq:circlewindow}
+                 \sum_{j=0}^n p_j m_{|j-t|}=0 .
+\end{equation}
+This is the inner product of \(U^t v\) with \(P(U)v=0\).
+Reality allows us to use the same sequence on both sides of the cut.
+
+Suppose \(D\le2L-2r+1\). Set \(d=2r\) and \(s=L-d+1\),
+taking \(L\) large enough that \(s>0\) and \(n\le3s\).
+Then \eqref{eq:circlewindow} holds for \(t=s,\ldots,s+d-1\).
+Choose \(a=a_i\) with \(c_i a_i\ne0\). There are numbers
+\(f_0,\ldots,f_{d-1}\) for which, for every \(h\),
+\[
+ \sum_{k=0}^{d-1} f_k a_h^k=\frac{\delta_{ih}}{c_i},
+ \qquad
+ \sum_{k=0}^{d-1} f_k a_h^{d-1-k}=0 .
+\]
+Indeed, the homogeneous Vandermonde matrix on the projective points
+\((a_h:1),(1:a_h)\) is invertible. The points are distinct because
+\(|a_h a_j|<1\), including the case of a zero rate.
+
+Multiply the \(d\) equations by \(f_k\) and add. For \(j<s\) the
+coefficient of \(p_j\) is \(a^{s-j}\). For \(j\ge s+d-1\) it
+vanishes. For \(j=s+\ell\) in the remaining strip, the coefficient
+is \(-C_\ell=\sum_k f_k m_{|\ell-k|}\). Thus
+\begin{equation}\label{eq:cutidentity}
+ a^s P_{<s}(a^{-1})=\sum_{\ell=0}^{d-2} C_\ell p_{s+\ell}.
+\end{equation}
+The constants on the right are independent of \(s\) and \(P\).
+If \(n<s\), the right side vanishes and the left side cannot vanish,
+since \(|a^{-1}|>1\). Hence \(s\le n\le3s\).
+
+\qedref{\code{Circle.window}, \code{projective}, \code{isolates},
+\code{Window.weighted}, \code{Window.corrected}, \code{short}.}
+
+\subsection{When the rate fails integrality}
+
+\begin{lemma}[A common valuation]\label{lem:scale}
+If \(a\in\C\) is not integral over \(\mathbb Z\) and \(C_\ell\) is
+any finite list of complex numbers, there is a multiplicative
+non-Archimedean valuation on \(\C\) and an integer \(K\ge0\) with
+\(
+ |a|_v>1,\quad |C_\ell|_v\le |a|_v^K
+\)
+for every \(\ell\).
+\end{lemma}
+\begin{proof}
+The valuation criterion for integral dependence gives a valuation
+ring \(W\subset\C\) excluding \(a\) \cite{stacksvaluation}. Put
+\(t=a^{-1}\), and for each \(\ell\) take \(y_\ell=C_\ell\) if it
+lies in \(W\), otherwise \(y_\ell=C_\ell^{-1}\).
+In the Noetherian domain \(R=\mathbb Z[t,(y_\ell)_\ell]\subset W\)
+the nonzero element \(t\) is a nonunit. Take a prime \(\mathfrak p\)
+minimal over \((t)\). Its height is one by the principal ideal
+theorem \cite{stacksdimension}. Choose a valuation ring of \(\C\)
+dominating \(R_{\mathfrak p}\). Its valuation satisfies
+\(|t|_v<1\). We still have to justify comparison by powers since the
+value group need not be Archimedean.
+
+In \(R\) the elements \(y\) satisfying \(|y|_v<|t|_v^j\) for all
+\(j\ge0\) form a prime ideal. For primality, two elements outside
+this set have product bounded below by a power of \(|t|_v\).
+The ideal lies strictly below \(\mathfrak p\) since it excludes \(t\),
+so it is zero. This bounds the inverses of all nonzero \(y_\ell\)
+by powers of \(|a|_v\). Take the largest required exponent.
+\end{proof}
+
+Every \(p_j\) lies in the valuation ring and \(p_0\) is a unit.
+The term \(p_0a^s\) strictly dominates all other terms on the left of
+\eqref{eq:cutidentity}. Its valuation is \(|a|_v^s\), whereas the
+right side has valuation at most \(|a|_v^K\). This is impossible
+for \(s>K\).
+
+\qedref{\code{Marked.outside}, \code{center}, \code{cofinal\_at\_prime},
+\code{cofinal}, \code{scale}.}
+
+\subsection{When the rate is an algebraic integer}
+
+There is no finite-place expansion in this case. Instead we choose
+a complex embedding of a number field. The embedding must expand
+the rate while keeping the eigenvalues sufficiently spread out.
+Our estimate uses a discriminant, in the spirit of equidistribution
+estimates for algebraic points \cite{bilu}. We include the full
+argument because the nodes need not form a Galois orbit.
+
+In \eqref{eq:cutidentity} the left side and all \(p_j\) are now
+algebraic. Fix a linear retraction of \(\C\) onto
+\(\overline{\mathbb Q}\) as vector spaces over \(\overline{\mathbb Q}\).
+Applying it to this equation changes only the \(C_\ell\).
+For the rest of the proof write \(C_\ell\) for their projected values.
+The field \(K=\mathbb Q(a,(C_\ell)_\ell)\) has fixed degree \(e\).
+The product of \(|\sigma(a)|\) over all embeddings is the absolute
+value of a nonzero integer. One factor is strictly below one. Fix an
+embedding \(\sigma\) with \(|\sigma(a)|>1\).
+
+\begin{lemma}[Selection of an extension]\label{lem:spread}
+For each list of \(n>0\) distinct roots of unity there exists
+\(\tau:K(z_1,\ldots,z_n)\longrightarrow\C\) extending \(\sigma\)
+such that, writing \(\xi_i=\tau(z_i)\),
+\[
+       \Delta(\xi)=\prod_{i\ne j}|\xi_i-\xi_j|
+                         \ \ge\ (2n)^{-2en}.
+\]
+\end{lemma}
+\begin{proof}
+In the extension \(F=K(z_1,\ldots,z_n)\), of relative degree \(f\),
+let \(D\) be the square of the Vandermonde determinant on the nodes.
+It is a nonzero algebraic integer. Its absolute norm is at least one.
+Under every embedding all the nodes have modulus one. The determinant
+expansion bounds the image of \(D\) by \((n!)^2\le(2n)^{2n}\).
+There are \(f\) embeddings above \(\sigma\), and at most \(ef\)
+other embeddings. The product of the absolute values over the first
+group is therefore at least \((2n)^{-2nef}\). Some factor is at least
+the stated geometric mean. Each such absolute value is the ordered
+distance product in the assertion.
+\end{proof}
+
+\begin{lemma}[A uniform circle bound]\label{lem:circleheight}
+For fixed \(e\) and \(b>1\), all sufficiently large \(n\) and all unit
+nodes satisfying the bound of \cref{lem:spread}, the monic polynomial
+\(Q(X)=\prod_i(X-\xi_i)\) satisfies
+\[
+        \max_{|u|=1}|Q(u)|\le b^n,\qquad
+        \max_j |[X^j]Q|\le b^n .
+\]
+\end{lemma}
+\begin{proof}
+Put \(k=\lfloor\sqrt n\rfloor\) and \(\delta=(2n)^{-2}\).
+At a unit point \(u\), adjoin the \(k\) points
+\((1-j\delta)u\), \(0\le j<k\).
+Their ordered mutual distance product is at least \(\delta^{k^2}\).
+For \(0\le t\le1\),
+\[
+ |tu-\xi|^2=t|u-\xi|^2+(1-t)^2\ge t^2|u-\xi|^2\quad (|\xi|=1).
+\]
+The scalings used here satisfy \(t^n\ge1-nk\delta\ge1/2\).
+Thus the product of the distances from each new point to the old
+ones is at least \(|Q(u)|/2\). The Vandermonde determinant on the
+combined list has entries of modulus at most one. Its squared
+modulus is at most \(((n+k)!)^2\le (2n)^{4n}\). Consequently
+\[
+     \Delta(\xi)\,\delta^{k^2}
+          \left(\frac{|Q(u)|}{2}\right)^{2k}\le (2n)^{4n},
+ \qquad
+     |Q(u)|^{2k}\le (2n)^{(8+2e)n}.
+\]
+The bound is uniform in \(u\), and
+\(\log(2n)/\lfloor\sqrt n\rfloor\to0\). Discrete Fourier inversion
+at the \((n+1)\)-st roots of unity bounds each coefficient by the
+same maximum.
+\end{proof}
+
+\begin{proof}[Conclusion of the proof of \cref{th:mixtureprice}]
+Apply \(\tau\) to the corrected equation and put
+\(w=\sigma(a)^{-1}\), \(\rho=|w|<1\), and
+\(E=\sum_\ell|\sigma(C_\ell)|\). We have \(0<\rho<1\).
+For any fixed \(b>1\) and sufficiently large \(s\), the two lemmas
+give
+\[
+ |Q_{<s}(w)|\le E b^n\rho^s,\qquad
+ |Q(w)|\le(n+1+E)b^n\rho^s .
+\]
+At all other points \(w\omega\) with \(|\omega|=1\) we have the
+bound \((n+1)b^n\). Choose a positive integer \(h\) with
+\((1-\rho^h)^3>\rho\), then take \(b>1\) close enough to one that
+\((1-\rho^h)^3>b^{6h}\rho\). For large \(n\), \(n+1+E\le b^n\).
+The product over rotations gives
+\[
+ (1-\rho^h)^{3s}
+ \le (1-\rho^h)^n
+ \le \prod_{\omega^h=1}|Q(w\omega)|
+ = \prod_i|\xi_i^h-w^h|
+ \le b^{2nh}\rho^s
+ \le (b^{6h}\rho)^s .
+\]
+This contradicts the choice of \(b\). In conjunction with the
+valuation case this excludes every \(D\le2L-2r+1\) for large \(L\).
+The upper bound is \cref{th:shortreturn}.
+\end{proof}
+
+\qedref{\code{Circle.project}, \code{expanding}, \code{selected},
+\code{embedded}, \code{joined}, \code{estimate}, \code{height},
+\code{exclude}, \code{residual\_exclusion}, \code{robust},
+\code{mixture\_lower}, \code{mixture\_price}, \code{Marked.least\_single}.}
+
+The mixture theorem quantifies a property of a fixed finite signal.
+The infinite spectrum in the separation criterion does not satisfy
+that hypothesis. In particular, the theorem gives no uniform value of
+\(L\) at which a finite truncation certifies an infinite spectrum.

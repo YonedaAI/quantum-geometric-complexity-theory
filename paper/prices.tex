@@ -1,0 +1,44 @@
+\section{Prices on sets of wires}\label{sec:prices}
+
+Write \(E_n\) for the coordinate projections. For an operation \(o\) let \(o(v)\) denote pointwise application to its tuple of operands. We allow repeated operands. An empty tuple gives either constant. For \(f\in\F_n\), write \(Sf=S\cup\{f\}\). All logarithms in the paper are binary unless otherwise specified.
+
+\begin{definition}
+An integer price of budget \(b\) is a monotone map \(p:2^{\F_n}\to\N\) with \(p(E_n)=0\) satisfying
+\begin{equation}\label{eq:gate}
+ p(S\cup\{o(v)\})\le p(S)+b
+ \quad\text{if every entry of }v\text{ belongs to }S.
+\end{equation}
+For \(b>0\) this represents the rational price \(p/b\). A submodular price also satisfies
+\[
+ p(S\cup T)+p(S\cap T)\le p(S)+p(T).
+\]
+Write \(p(A\mid T)=p(A\cup T)-p(T)\) and \(p(f\mid T)=p(\{f\}\mid T)\).
+\end{definition}
+
+For a submodular price \(p(A\mid T)\) decreases as \(T\) grows, by applying the defining inequality to \(T'\) and \(A\cup T\) when \(T\subseteq T'\). It follows that \(p(E_n\mid T)=0\), so one can adjoin all projections for free. Conditional costs are subadditive under union. To check \eqref{eq:gate} for such a price it suffices to check the pool containing exactly the operands.
+
+\begin{proposition}[Sharpness on all pools]\label{prop:duality}
+Let \(C(S)\) be the least number of gates in one straight-line program whose available wires include \(S\). For every price \(p\) of budget \(b\),
+\[
+                    p(S)\le b C(S).
+\]
+The function \(C\) is a price of budget one. On singletons \(C(\{f\})\) is exactly the unrestricted shared-circuit complexity \(\Gate(f)\).
+\end{proposition}
+\begin{proof}
+The initial pool is \(E_n\). Each program line adjoins one function without removing any earlier function. Induction on the lines gives the displayed bound. Every finite collection of truth tables has a common program, for example by concatenating disjunctive normal forms. Thus the minimum exists. A program serving a larger pool serves every subpool, and appending a gate to an optimal program proves \eqref{eq:gate} for \(C\). Choosing an available wire as the output, or forgetting the output designation, proves the singleton assertion.
+\end{proof}
+
+This duality does not make evaluating \(C\) easier. Its use is to isolate the exact inequality that a proposed invariant has to satisfy, including when a wire is reused. The argument does not assert that \(C\) is submodular.
+
+\begin{lemma}[Substitution]\label{lem:substitute}
+For \(z:\B^n\to\B^d\) let \(\Post(z)=\{g\circ z:g\in\F_d\}\), and set \(B_d=C(\F_d)\) at arity \(d\). If all coordinates of \(z\) belong to \(T\), then
+\[
+              p(\Post(z)\mid T)\le b B_d.
+\]
+For a submodular price, \(S\mapsto p(\{g\circ z:g\in S\}\mid T)\) is itself a submodular price of budget \(b\) on \(d\) inputs.
+\end{lemma}
+\begin{proof}
+Execute the finite program for all \(d\)-input truth tables on the wires \(z_i\). Identical truth tables may collapse to the same wire. This only decreases the cost. For the second assertion, direct image commutes with union and sends an intersection into the intersection of the images. Monotonicity therefore gives submodularity on the new domain. Composition commutes with the gate operations.
+\end{proof}
+
+\qedref{\path{QGCT.greatest_price}, \path{QGCT.optimalPrice_singleton}, \path{QGCT.SubmodPrice.value_le}, \path{QGCT.SubmodPrice.substitute} and \path{QGCT.SubmodPrice.post_bound}.}

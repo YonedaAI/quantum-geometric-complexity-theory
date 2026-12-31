@@ -1,0 +1,292 @@
+\section{A fourth threshold and a finite witness length}\label{sec:fourth}
+
+The proof of \cref{th:first} compares individual rows of the
+transition table. With a larger description budget a machine can
+use work tapes. We separate the cost of accessing a previously
+written symbol from the information that a finite control can
+convey by repeated crossings of the input.
+
+\begin{theorem}\label{th:fourth}
+In the same enumeration and on the same binary SAT language,
+\[
+  b^*_4 < 2^{397} \le b^*_{5862}.
+\]
+Every machine with \(i+1<2^{397}\) errs on a word of length at
+most \(5862\). Consequently \(\rank T^*_{n,n}\ge4\) eventually,
+over every field.
+\end{theorem}
+
+\subsection{A minor visible at four lengths}\label{sec:minor}
+
+Here is the finite part of the argument in matrix form. Put
+\((m_1,m_2,m_3,m_4)=(0,2,4,5862)\) and choose row budgets
+\(c_i=b^*_{m_i}\). By \cref{th:first,th:fourth}, these budgets
+are strictly increasing. Since the test in column \(m_j\)
+succeeds in row \(c_i\) exactly when \(c_i\ge b^*_{m_j}\), we have
+\[
+ \bigl(T^*_{c_i,m_j}\bigr)_{i,j=1}^4 =
+ \begin{pmatrix}
+  1&0&0&0\\
+  1&1&0&0\\
+  1&1&1&0\\
+  1&1&1&1
+ \end{pmatrix}.
+\]
+The determinant is one in every field. Every square containing
+these rows and columns has rank at least four. The column labels
+are sample lengths. Other thresholds may occur between them.
+In particular \(5862\) bounds a witness length, and a different
+choice of enumeration changes the budget estimates.
+
+\subsection{A finite class of two-way readers}
+
+A reader has \(s\) states, an input head starting at position
+one and a set of accepting states. It can move at most one cell
+per step. Its transition can depend on the absolute position as
+well as the state and scanned symbol. It succeeds by time \(T\)
+if it visits an accepting state at some time from 0 through \(T\).
+
+Our summary of a left excursion adapts Shepherdson's return
+table for a two-way automaton \cite{shepherdson}. The clock
+requires additional data when its deadline can affect the answer.
+
+\begin{lemma}\label{lem:reader-reports}
+Let a family of words \(x_i y_j\), \(1\le i,j\le N\), have a common
+left length \(L\ge1\) and a common total length \(m\). Suppose the
+reader succeeds by time \(T\) precisely when \(i\ne j\). Then
+\[
+ N\le \bigl(1+(T+1)(s+1)\bigr)^{2s}.
+\]
+If the head stays between 0 and \(m+1\) and
+\(s(m+2)\le T\), then \(N\le (s+2)^{s+1}\).
+\end{lemma}
+\begin{proof}
+For each left part start at position one or \(L\) with any
+state. Run until the first entrance to position \(L+1\), success
+on the left or expiration. Record the exit state or success
+together with elapsed time. Use one additional value for expiry.
+These \(2s\) records suffice at every smaller time budget. To
+reconstruct an excursion, discard events occurring after the
+remaining time, and deduct the recorded delay at each exit.
+While on the right, use the actual common suffix. Every
+excursion which exits uses at least one step, so induction on
+time proves that equal reports give equal answers. The diagonal
+test forces all \(N\) reports to be distinct.
+
+For the second inequality keep only a single initial record and
+one record for each possible reentry at \(L\). Erase the delay.
+Equal records allow the left excursions of an accepting run to
+be replaced, preserving the state and position at each return
+to the right. The new run may take longer. Its first success can
+be shortened by removing any subpath between identical
+state-position pairs. A shortest successful path has at most
+\(s(m+2)\) configurations. It therefore succeeds by the original
+deadline. This gives the same injectivity argument, with \(s+2\)
+possible reports at each of \(s+1\) starts.
+\end{proof}
+
+Use two unit clauses, one positive at variable \(2^d+i\) and one
+negative at variable \(2^d+j\), for \(0\le i,j<2^d\). Each clause
+takes \(8d+19\) bits. The resulting SAT table is the complement
+of equality. The first bound of \cref{lem:reader-reports} excludes
+every fixed finite reader with any polynomial deadline at all
+sufficiently large \(d\). The second will give a numerical example.
+
+\qedref{\path{QGCT.Catalog.Split.sample_sat} and
+\path{QGCT.Transit.Reader} declarations \path{exit}, \path{suffix},
+\path{ceiling}, \path{errors}, \path{shorten}, \path{splice} and
+\path{limit}.}
+
+\subsection{When the tapes have a finite quotient}
+
+A description is \emph{limited} if it has no work tapes, never
+writes a nonblank work symbol, never moves a work head left, or
+never moves a work head right. Here the restrictions refer to the
+whole table. The source of a row is the pair consisting of its
+control state and its list of scanned work symbols, without the
+scanned input. Let \(P\) be the set of distinct sources.
+
+\begin{lemma}\label{lem:tape-reader}
+A limited description has an exact reader simulation with
+\(4(|P|+2)\) states at every deadline. A description word of
+length at most \(396\) has \(|P|\le13\).
+\end{lemma}
+\begin{proof}
+In each limited case, after a work head moves it reads a blank.
+With one-way motion every newly reached cell is fresh, while
+without marks all visited cells are blank. A stationary head
+sees the updated symbol. Thus the next work readings are
+determined by the current ones and the action. Store the source,
+using two extra cases for a halted configuration and a source
+absent from the table. An absent source halts silently on the
+next step. Distinguishing these cases preserves the exact
+timeout convention. Two further bits record whether the output
+is empty and whether it is exactly \([1]\). A halt with the
+second bit set is accepting. The simulated input head stays
+within the two end blanks.
+
+For the size assertion let \(w\) denote the raw word of length
+\(D\) and \(u\) the payload of a transition row. Charge eight
+units per distinct source. The inequality \(8\le |u|\) can fail
+only at the three sources
+\[
+  (0,[]),\qquad(1,[]),\qquad(0,[\mathrm{blank}]),
+\]
+whose deficits are at most \(8,4,2\), respectively. Indeed
+the decoded key has length at most \(\lfloor |u|/2\rfloor\).
+A key of length at most three can contain at most one unary
+state bit. If it contains work readings, the state is zero and
+the sole such reading is blank, requiring at least three key
+bits. Charge the deficit only once for each source. If there are
+\(l\) rows, the two layers of framing give
+\[
+   4\sum |u|+2l\le D+2,\qquad
+   8|P|\le\sum |u|+14,\qquad l\ge |P|.
+\]
+The allowance of two bits covers the last truncated frame.
+It follows that \(34|P|\le D+58\), as required.
+\end{proof}
+
+\qedref{The state projection is \path{QGCT.Transit.code}.
+See \path{simulate_exact}, \path{states}, \path{safe_clock} and
+\path{saturated} in that namespace, and
+\path{QGCT.Fourth.pool_size}.}
+
+\subsection{Descriptions capable of reusing symbols}
+
+Suppose a description passes all words through length four.
+There is a productive initial blank row. The crossing argument
+in \cref{sec:first} also gives productive continuing right moves
+on zero and on one with exactly the declared number of work
+readings. We call a row with this arity and a productive action
+\emph{eligible}. A lookup that takes no eligible row halts
+silently.
+
+\begin{lemma}\label{lem:narrow}
+If the description has at most \(396\) bits and is not limited,
+all eligible blank rows have the same key, and there is exactly
+one eligible row on one. That row moves right and continues.
+\end{lemma}
+\begin{proof}
+Consider the case of at least four distinct eligible rows.
+For fewer rows the three compulsory ones already give the claim.
+The work tape count is positive. The two header positions for
+the tape count and initial state, and the delimiters between
+at least four table rows, together require at least \(14\) bits
+after outer framing. Each bit within a raw row costs four bits
+in the description. Thus the total row budget is at most
+\(\lfloor(396-14)/4\rfloor=95\).
+
+A nonblank work write costs at least 16 row units. Its nested
+option contains at least two bits, each doubled in the edit,
+again in the list of edits, and again in the work action field.
+A left or right work move costs at least eight units, including
+the delimiter preceding the motion sign. These charges add even
+when a single edit writes and moves. The proof charges every
+work action, including actions in unproductive rows. Thus the
+three required operations cost at least \(16+8+8=32\). Emitting
+a one adds at least two above the productive action minimum
+and is required by acceptance of the empty input. This leaves
+at most \(61\) for the following basic charges.
+
+An eligible blank row costs at least \(11\). Unless its source is
+state zero with all blank work readings, it costs at least \(13\).
+An eligible row on symbol \(b\) costs at least \(15+4b\). Add two
+for a right input move. These are the costs in
+\cref{lem:encode-cost} with a nonempty work key, including the
+internal delimiters. The three compulsory rows cost at least
+\(11+17+21=49\). A fourth bit row is impossible.
+If there are two blank rows their total charge is at most
+\(61-17-21=23\), so both have the exceptional source.
+\end{proof}
+
+\begin{lemma}\label{lem:blank-conflict}
+The conclusions of \cref{lem:narrow} contradict agreement
+through length four.
+\end{lemma}
+\begin{proof}
+On \(1110\) and \(1100\) the first one advances. The second one
+must be read productively to permit distinct answers. Uniqueness
+of its row implies that after the first move the state and work
+readings have returned to the initial source. The one row emits
+nothing, since it occurs twice on the accepting run.
+
+On empty input, every productive step uses the same blank
+transition, by uniqueness of the key and deterministic table
+lookup. That transition must emit one. After it fires, the
+initial source cannot recur immediately, since then two ones
+would be emitted. This conclusion continues to hold after a
+prior history with the same starting work readings. Indeed, a
+return to all blank readings after such a history implies the
+same return from empty tapes. For a moving head its destination
+on a fresh tape is blank, and for a stationary head the new
+reading is independent of the hidden history.
+
+On input \(1\), the first step advances silently to the blank
+and restores the initial source. The blank emits one and cannot
+return to that source. Neither possible next input symbol, one
+or blank, has any productive transition from the new source.
+The run therefore accepts within three steps. Its clock permits
+those steps by the index bound from \cref{th:first}, yet the
+decoder rejects \(1\).
+\end{proof}
+
+\qedref{See \path{QGCT.Fourth} declarations \path{all_ops},
+\path{item}, \path{headers}, \path{ceiling}, \path{crossing},
+\path{forced}, \path{restart}, \path{no_return}, \path{erase_history},
+\path{forced_singleton} and \path{failure}.}
+
+\subsection{The two sides of the fourth increase}
+
+\begin{proof}[Proof of \cref{th:fourth}]
+For the upper bound the following table has a \(396\)-bit
+description. There are no work tapes. Start in state 1 and
+halt silently on missing entries.
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+State & Input & Move & Emit & Next state\\
+\midrule
+1 & blank & stay & 1 & halt\\
+1 & 1 & right & --- & 0\\
+0 & 0 & right & 1 & 2\\
+0 & 1 & right & 1 & 2\\
+2 & 0 & right & --- & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The five unframed row lengths are \(11,21,19,23,21\).
+Through length four the machine accepts the empty input and
+exactly the nonempty words starting in one of length at least
+two, subject to the further requirement of a one in position
+three for length four. Direct decoding gives precisely this list.
+The machine halts within five steps on these inputs. Its index
+has \(i+1<2^{397}\).
+
+Conversely, if \(i+1<2^{397}\), the description has at most
+396 bits. If it passes the four-bit tests,
+\cref{lem:narrow,lem:blank-conflict} force it to be limited.
+Now use the opposed unit clauses with \(d=364\), so that
+\(m=16d+38=5862\). The reader has at most \(60\) states by
+\cref{lem:tape-reader}. Its clock \((2m+2)^i\) is at least
+\(60(m+2)\) since \(i\ge2\) by \cref{th:first}.
+Agreement on all these inputs would give
+\[
+     2^{364}\le (60+2)^{60+1}<2^{364}
+\]
+by \cref{lem:reader-reports}. This proves the second inequality.
+Apply \cref{th:grid} to the four distinct thresholds at
+\(0,2,4,5862\).
+\end{proof}
+
+The experiment fixes the description language and its order.
+The numerical horizon is an upper bound on where to find the
+fourth threshold. It is not asserted to be minimal. This argument
+also explains a limit of the method. A large description can
+afford many productive sources and two-way work tape reuse.
+The count of reader states applies only after reuse has been
+excluded or a different finite projection has been proved.
+
+\qedref{\path{QGCT.Fourth.decoded}, \path{through_four},
+\path{fails_small}, \path{lower}, \path{eventually_four},
+\path{YonedaAI.extended_catalog} and \path{YonedaAI.fourth_rank}.}

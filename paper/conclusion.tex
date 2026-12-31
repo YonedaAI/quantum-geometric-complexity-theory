@@ -1,0 +1,123 @@
+\section{From four thresholds to unbounded rank}\label{sec:remaining}
+
+The finite and asymptotic results concern the same sequence. Let \(b_j^*\) be the least machine budget sufficient for
+all words through length \(j\) in \cref{sec:accuracy}. The separation criterion is
+\[
+                   \forall c\ \exists j\quad b_j^*>c .
+\]
+The positive assertion is equivalent to \(\Ptime\ne\NP\), by
+\cref{cor:sat,th:grid}. Proving it would require a reason that
+every fixed finite list fails. The local comparison, the common
+optimizer, and the packing inequality all preserve this obligation.
+The thresholds count changes in which machine succeeds. Their
+rate of change depends on the enumeration. The four thresholds
+in \cref{th:first,th:fourth} show a finite initial change.
+The equivalent questions in \cref{th:triples,prop:ordered}
+concern the behavior of individual programs on three prescribed
+swaps or on one prescribed deletion. The quantitative conclusion
+of \cref{th:walsh} applies when the output matrix admits the
+specified compression. Computing an inner product already shows
+why polynomial time alone does not give this compression.
+
+The superlinear circuit estimate and the uniform criterion have
+different quantifiers. The estimate in \cref{th:unit-antichain}
+holds against every circuit below the stated cost at each length.
+A polynomial-time program can induce circuits larger than that
+cost at every large length. In fact the unit-clause promise alone
+illustrates this distinction. Checking for opposite signs on a
+common name solves it in polynomial time. Any argument from these
+errors to the uniform conclusion would have to exploit further
+features of the SAT language. The difference in \cref{th:growth}
+illustrates another limitation. Merely admitting incomplete frames
+changes the count by a factor exponential in \(\sqrt L\). An argument
+based on counts must distinguish such a representation effect from
+a constraint on what a program can compute.
+
+\subsection{The stronger circuit question}
+
+Fix a prime power \(q\). For a polynomial-time verifier description
+\(\mathcal D\), let \(E_{q,\mathcal D}\) be the language defined by
+the following test. Use the tagged table of \cref{th:wire}, the
+paired representation of \cref{th:multiplicity}, and the full
+non-root probe \(W\). Accept if
+\[
+                  [z]L_{A,W}\ne -q|W|.
+\]
+The input to this decision problem is the original binary word \(x\).
+The series and its coefficients are mathematical functions of that
+word. They are not supplied as part of the input.
+
+\begin{theorem}[Uniform and nonuniform statements]\label{th:remain}
+The following equivalences hold.
+\begin{align*}
+  \Ptime=\NP
+      &\quad\Longleftrightarrow\quad
+        \forall\mathcal D\quad E_{q,\mathcal D}\in\Ptime,\\
+  \Ptime\ne\NP
+      &\quad\Longleftrightarrow\quad
+        \exists\mathcal D\quad E_{q,\mathcal D}\notin\Ptime,\\
+  \NP\not\subseteq\PP
+      &\quad\Longleftrightarrow\quad
+       \exists\mathcal D,\ p\qquad
+        n\longmapsto p_n(\{E_{q,\mathcal D,n}\})
+          \text{ is not polynomially bounded}.
+\end{align*}
+Here \(p_n\) ranges over legal integer prices of budget one and
+\(E_{q,\mathcal D,n}\) denotes the decision function at length \(n\).
+The third assertion implies the second.
+\end{theorem}
+
+\begin{proof}
+By \cref{th:multiplicity} the test accepts exactly when there is an
+accepting witness for \(\mathcal D\). These verifier descriptions
+range over the languages in \(\NP\). This proves the first two
+equivalences using \(\Ptime\subseteq\NP\). By \cref{prop:duality}
+each price is bounded by minimum circuit size and that size itself
+is attained by a legal price. Thus a language has polynomially bounded
+prices for all price families exactly when it belongs to \(\PP\).
+Finally \(\Ptime\subseteq\PP\).
+\end{proof}
+
+\qedref{\path{QGCT.Pairing.detected_eq}, \path{YonedaAI.all_detectors_iff}, \path{uniform_detector}, \path{detector_price}, \path{nonuniform_contract}, \path{sufficient}.}
+
+\begin{corollary}[One explicit obstruction]\label{cor:arithgap}
+Over any fixed finite base field, \(\NP\not\subseteq\PP\) is
+equivalent to the existence of a single description \(\mathcal D\)
+such that for every \(a,t\in\N\) there is \(m\ge t\) at which the
+minimum simultaneous correction rank in \cref{th:localrank}, for
+\(r=m^a\), is \(B_0+1\).
+\end{corollary}
+\begin{proof}
+The minimum is \(B_0+1\) exactly when \(\Gate(f_m)>m^a\).
+The quantifiers negate eventual domination by a power. Apply
+\cref{th:remain} to the same verifier at every width.
+\end{proof}
+
+\qedref{See \path{QGCT.Routing.detector}, \path{Obstruction},
+\path{transfer} and \path{sufficient}.}
+
+The equivalences settle neither side. Three distinct failures explain
+why the statements above leave a substantive problem. First, a small
+Born probability can coexist with an answer that is already an input
+wire (\cref{th:three-costs}). Second, recovering a higher-dimensional
+observable or even linearly reconstructing a single decision bit can
+be much harder than deciding that bit (\cref{th:trace-control}).
+Third, an exceptional set containing only a tiny fraction of all truth
+tables can contain the entire length sequence of a proposed verifier.
+
+In the price formulation one must give a single polynomial-time
+verifier and prices on its decision slices satisfying both of the
+following conditions.
+\begin{enumerate}
+\item Adjoining any gate output to any background containing its
+operands increases price by at most one. This includes backgrounds
+that make every earlier intermediate result available for free.
+\item For every \(d,t\) there is \(n\ge t\) at which the price of
+the decision function exceeds \(n^d\).
+\end{enumerate}
+By \cref{th:window} one can instead supply simultaneous separating lists
+against \emph{all} the indicated small competitors. Arbitrary
+orderings of witness labels, many independent realizations of the same
+count, or a large family of hard tables selected separately at each
+length do not supply those lists for one verifier. The nonuniform
+route asks for more than the uniform separation alone.

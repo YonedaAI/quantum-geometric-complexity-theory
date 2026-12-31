@@ -1,0 +1,96 @@
+\section{A catalog of ordinary gate programs}\label{sec:programs}
+
+Write \(C(S)\) for the least number of gates in a program making
+all the wires of \(S\) available. The alphabet of lines following
+\(j\) gates on \(m\) inputs has size
+\[
+        s_j=2+(m+j)+2(m+j)^2 .
+\]
+These terms count constants, negations and ordered operands for
+conjunction and disjunction. Put
+\[
+  A_r=\sum_{h=0}^r\prod_{j<h}s_j,\qquad b_r=\lceil\log_2 A_r\rceil .
+\]
+An ordinary mixed-radix code indexes every syntactic program of
+length at most \(r\). Unused indices give the empty program. The
+surjection requires at least \(b_r\) bits by cardinality and
+\(b_r\le r(3+2\lceil\log_2(m+r)\rceil)\) by bounding the radices
+and the number of length choices. Throughout, the natural ceiling
+logarithm takes value zero at zero.
+
+\begin{theorem}[Catalog rank]\label{th:catalog}
+Let \(L=2^a\), \(t=2^{b_L}\). There is a common construction with
+\(a+b_L+1\) bits for either a row or a label, with
+\[
+                     R_1(S)=2L(t-1)+\min(C(S),L).
+\]
+For a single threshold \(r\), use \(t=2^{b_r}\) and one layer.
+Then
+\begin{equation}\label{eq:probe}
+             R_1(S)=2(t-1)+\ind_{C(S)>r}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Decode each index into its program once. In layer \(h<L\) retain
+all its available wires when its length is at most \(h\), and only
+the inputs otherwise. The union of the principal downsets of the
+retained pools consists precisely of the requests achievable in
+\(h\) gates. Thus \cref{eq:forbidden} holds for \(\min(C,L)\).
+Use the compressed bit in \cref{th:realization}. Retaining the
+entire pool at each address in the one-layer construction gives
+\cref{eq:probe}.
+\end{proof}
+
+For singleton requests one can take \(L\) to be the next power of
+two at least \(2^m(2m+2)+2\). Indeed, exclude the zero inputs of
+\(f\) by a disjunction of point tests followed by negation.
+This gives one family for every Boolean function of \(m\) inputs
+without requiring the values of \(C\) to construct the lists.
+The compressed bit still tests whether a requested truth table
+agrees everywhere with a wire of the program. We remove this
+comparison in \cref{sec:routing}.
+
+\qedref{See \path{QGCT.Catalog.decode_encode},
+\path{minimal_bits}, \path{bits_log}, \path{cover_iff},
+\path{uniform_iff} and, in \path{QGCT.Centered},
+\path{program_rank}, \path{program_exact}, \path{probe_singleton},
+\path{polynomial_width} and \path{probe_transfer}.}
+
+\subsection{The cost of indexing distinct pools}
+
+One can instead ask for the minimum number of entries in any
+list covering the feasible requests by principal downsets. Each
+inclusion-maximal feasible pool must occur, since a containing
+entry is itself feasible. Conversely those pools suffice by
+finiteness. Let \(N\) count them and put \(w=\lceil\log_2 N\rceil\).
+
+\begin{proposition}\label{prop:width}
+For \(r\le m\), write \(\ell(x)=\lceil\log_2 x\rceil\). Then
+\[
+  \ell((m^2+2)^r)\ \le\ w+\ell(r^r)\
+           \le\ \ell((m^2+2)^r)+6r+2 .
+\]
+\end{proposition}
+\begin{proof}
+There are \(m^2+2\) distinct noninput one-gate functions. These
+are the two constants, \(m\) negations and two symmetric operations
+on each unordered pair of distinct inputs. Every word of length
+\(r\) over these requests fits in some maximal pool. Such a pool
+has at most \(r\) noninputs, so \(N r^r\ge(m^2+2)^r\).
+
+Until the entire universe is available, each maximal pool has
+an irredundant presentation with exactly \(r\) gates. Indeed a
+repeated function can be replaced by its earlier occurrence and
+a pool with a spare gate must be closed under every operation.
+Relabel the \(r\) gates of an irredundant presentation by all
+permutations, allowing forward references in the count of code
+words. Distinct relabelings are distinguished by the computed
+functions at the labeled gates. The word of labeled lines also
+determines the whole pool, so \(N r!\le s_r^r\). The saturated
+case has \(N=1\). Using \(r^r\le4^r r!\) and
+\(4s_r\le 2^6(m^2+2)\) gives the upper bound with rounding.
+\end{proof}
+
+\qedref{See \path{QGCT.Catalog.Exact.forced},
+\path{compact_exact}, \path{Peak.card}, \path{factorial_bound},
+\path{word_count}, \path{width_pow_le} and \path{width_interval}.}

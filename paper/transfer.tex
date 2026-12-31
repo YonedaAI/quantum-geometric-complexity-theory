@@ -1,0 +1,77 @@
+\section{From one verifier to four decision tests}\label{sec:verifier}
+
+There are two distinct sizes in this construction. The register holding a witness has polynomially many bits. Its basis can have exponentially many labels. We charge circuit gates only when computing the Boolean decision on the original input.
+
+A description \(\mathcal D=(p,V)\) consists of a polynomial \(p\) over \(\N\) and a uniform deterministic polynomial-time Boolean verifier on pairs of bit strings. On input \(x\) put
+\[
+ m=p(|x|),\qquad W=\B^m,\qquad N=2^m,\qquad
+ f(w)=V(x,w),\qquad r=|\{w:f(w)=1\}|.
+\]
+The language \(L_{\mathcal D}\) is the set of \(x\) with \(r>0\). These are precisely the languages in \(\NP\) for the bit encoding used here. The fixed length convention agrees with the verifier interface in the Lean library.
+
+Use the following objects, all constructed from the same \(f\).
+\begin{enumerate}
+\item The unit vector \(\psi_f=N^{-1/2}\sum_w |w,f(w)\rangle\) and the projection \(\Pi\) onto output bit one.
+\item The element \(f\) of the elementary abelian group \((\mathbb Z/2)^W\), acting by the diagonal representation
+\(\rho(f)e_w=(-1)^{f(w)}e_w\). Write \(U_f=\rho(f)\).
+\item The two-site tensor \(M_f=\diag(1,(f(w))_{w\in W})\), with one extra basis label. A bond of dimension \(d\) carries a matrix \(M\) if \(M=AB\) with \(d\) columns in \(A\) and \(d\) rows in \(B\).
+\item The inverse local factor \(D_f(z)=\det(I-zU_f)\). In \cref{sec:arithmetic} we place the phase in a finite cyclic representation and analyze what a place of a given degree retains.
+\end{enumerate}
+
+\begin{theorem}[Verifier transfer]\label{th:verifier}
+For every description and every input, the following equations hold simultaneously.
+\begin{align*}
+ N\|\Pi\psi_f\|^2 &=r=\rank(I-U_f),&
+ \tr U_f&=N-2r,\\
+ \min\{d:M_f\text{ factors through dimension }d\}&=1+r,&
+ D_f(z)&=(1+z)^r(1-z)^{N-r}.
+\end{align*}
+In particular the language is detected by each of positive Born probability, character different from \(N\), bond dimension greater than one, and \(D_f\ne(1-z)^N\).
+\end{theorem}
+\begin{proof}
+The output projection retains \(r\) mutually orthogonal summands of squared norm \(1/N\). Addition modulo two multiplies the corresponding signs, so \(\rho\) is a representation. The negative eigenspace has dimension \(r\). Reading the diagonal gives the rank, trace and determinant. The pointed matrix has exactly \(r+1\) independent nonzero columns. Any factorization bounds its rank by the intermediate dimension, and a column basis supplies a factorization of that dimension. The polynomial test follows already by comparing coefficients of \(z\).
+\end{proof}
+
+Pointing prevents ambiguity between zero rank and rank one in a logarithmic price. It uses one reference label regardless of the input length. The task is to distinguish \(r=0\) from \(r\ge1\). Recovering the integer \(r\) need not be part of a decision procedure.
+
+\subsection{Euclidean transmission cost}
+
+For terminals at \(a,b\) in a metric space put \(\ell=\operatorname{dist}(a,b)\). Let a finite tensor network have these two external legs, arbitrary intermediate locations, and positive integer bond dimensions \(d_e\). Charge
+\[
+               \sum_e \ell_e\log_2 d_e ,
+\]
+where \(\ell_e\) is the distance between the endpoints of \(e\). Contraction is exact, with no approximation error. This is a finite two-terminal instance of spatial tensor pricing \cite{euclidean}. It has an exact solution even with arbitrary internal connectivity.
+
+\begin{proposition}[Two terminals]\label{prop:two-terminal}
+For a nonzero matrix \(M\) of rank \(q\) over a field, the minimum network cost is \(\ell\log_2 q\). If each edge is charged in whole bits, or the bond dimensions must be powers of two, the minimum is \(\ell\lceil\log_2 q\rceil\). The whole-bit cost per copy for the \(t\)-fold tensor power tends to the unrounded cost, with excess below \(\ell/t\) for \(\ell>0\).
+\end{proposition}
+
+\begin{proof}
+Fix any cut separating the external legs. Expanding over the indices of its crossing bonds expresses the matrix as a sum of at most \(\prod_{e\in\partial}d_e\) rank-one matrices. Thus the crossing weights sum to at least \(\log_2 q\), or at least \(\lceil\log_2 q\rceil\) when the weights are integers. Assign each vertex height equal to its distance from \(a\), truncated at \(\ell\). The difference in heights along an edge is at most its length. Summing the cut bounds over the successive intervals of the finite list of heights gives the lower bounds. Each edge contributes its weight times the absolute height difference. A single bond between the terminals attains the first bound by rank factorization. Pad this factorization with zero coordinates to the next power of two for the other two models. Finally \(\rank M^{\otimes t}=q^t\), and one ceiling increases the logarithm by less than one.
+\end{proof}
+
+The price here counts physical transmission, with unrestricted local tensors. In particular, a polynomial number of charged bits does not imply a polynomial description of the local tensors. For \(M_f\), the price
+\[
+                  \ell\log_2(1+r)\le \ell(m+1)
+\]
+is already polynomially bounded at fixed distance. It is the Boolean function of \(x\) saying whether this cost is positive that may have high circuit complexity.
+
+\subsection{The precise transfer obligation}
+
+Let \(b_{\mathcal D,n}\) be the length-\(n\) slice of the Boolean threshold in \cref{th:verifier}. If \(\ell>0\), it also equals the positive-price threshold from \cref{prop:two-terminal}. With \(\operatorname{poly}\) denoting polynomial boundedness of a sequence, one obtains
+\begin{align}
+ \Ptime\ne\NP
+ &\ \Longleftrightarrow\
+   \exists\mathcal D\quad\{x:\tr U_{V(x,\cdot)}\ne 2^{p(|x|)}\}\notin\Ptime ,
+       \label{eq:uniform-target}\\
+ \NP\not\subseteq\PP
+ &\ \Longleftrightarrow\
+   \exists\mathcal D,\ (p_n)_n\quad
+           \bigl(p_n(\{b_{\mathcal D,n}\})\bigr)_n\notin\operatorname{poly},
+       \label{eq:nonuniform-target}
+\end{align}
+where \(p_n\) in the second line ranges over budget-one gate prices. The two uses of \(p\) are independent. The first identity uses the verifier characterization and \(\Ptime\subseteq\NP\). The second uses \cref{prop:duality} in each length. A polynomial circuit family bounds every such price, and the exact shared cost is itself a price. No efficiency of finding or evaluating the prices is used. The second line would imply the first by uniform-to-circuit simulation. The converse is not assumed.
+
+These formulations identify where additional information is needed. The price can depend on the full truth table of the target, while a single verifier must specify all its slices. For instance, a verifier accepting only one fixed witness on each input has positive probability \(2^{-m}\), trace \(2^m-2\) and a constant-true decision function. Small gaps in normalized measurements give no circuit lower bound by themselves.
+
+\qedref{\path{QGCT.Description.mem_NP_iff}, \path{structural_transfer}, \path{uniform_target}, \path{nonuniform_target}, \path{QGCT.Phase.price_eq}, \path{QGCT.TensorPricing.optimal_networkPrice}, \path{optimal_wholeNetworkPrice}, \path{optimal_binaryNetworkPrice} and \path{binaryRate_tendsto}.}

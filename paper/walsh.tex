@@ -1,0 +1,248 @@
+\section{One matrix bound for witnesses and deletion tests}\label{sec:walsh}
+
+We now connect the two mechanisms on the same input family.
+Fix \(d\ge0\), put \(N=2^d\), and index rows and columns by
+\(x,y\in\B^d\). Write \(x\cdot y\) for their inner product over
+\(\mathbb F_2\) and \(H_{xy}=(-1)^{x\cdot y}\). Two controls
+\(b=0,1\) give binary words \(W_b(x,y)\) of common length \(n\)
+whose truth values are \(b\oplus(x\cdot y)\).
+For a bit \(f\) on raw words write
+\[
+ F^b_{xy}=(-1)^{f(W_b(x,y))}.
+\]
+The matrices \(F^b\) describe the output of a computation.
+The machine comparison table \(T^*\) in \cref{th:grid} compares
+different programs across test lengths. Their ranks play
+different roles.
+
+\subsection{The input family}
+
+Set \(m=d+1\), \(u=(b,x)\), \(v=(1,y)\). The variables are
+\(P_0,\ldots,P_m,D_0,\ldots,D_{m-1}\). Unit clauses fix
+\(P_0=0\) and \(P_m=1\). For \(0\le i<m\), four ternary
+clauses impose
+\[
+                    P_{i+1}=P_i\oplus(u_iD_i).
+\]
+For each pair of values of \(P_i,D_i\), one clause excludes the
+incorrect value of \(P_{i+1}\). Place the equations between
+the two unit clauses. An optional filler consists of \(p\)
+copies of the positive unit on variable zero and \(q\) on
+variable one. Finish with the units \(D_i=v_i\).
+Use numbers \(2^w+2i\) and \(2^w+2i+1\) for \(P_i,D_i\),
+with \(w=\operatorname{size}(2m+3)\). Thus every name in the
+equations has length \(w+1\). A unit on such a name costs
+\(U=8(w+1)+11\) bits and the four clauses of a link together
+cost \(L=96(w+1)+124\) bits. In the original encoding
+\[
+                 n=(m+2)U+mL+11p+19q .
+\]
+
+The final value forced on \(P_m\) gives the claimed truth
+function. More importantly, every verifier witness for
+\(W_b(x,y)\) specifies \(y\) uniquely, even when \(x,b\)
+are allowed to vary. The ordered list of variable occurrences
+is the same throughout, so the verifier uses the same witness
+coordinates for all the \(D_i\). The filler and the final units
+give a suffix which distinguishes the columns. Removing literals
+from the links leaves the suffix intact.
+\qedref{\path{QGCT.Walsh.size}, \path{value}, \path{same_names},
+\path{exclusive}, \path{distinct}, \path{QGCT.Consistency.Panel.root}.}
+
+\subsection{Recovering all entries of a column}
+
+\begin{lemma}\label{lem:walsh-columns}
+If the bit \(f\) permits accurate apparatuses with at most \(t\)
+queries at length \(n\), as in \cref{th:relay}, and \(72t^2<N\),
+then there is a sign \(s\) and a common set of at least
+\(N-36t^2\) columns on which
+\[
+                        F^b_{xy}=s(-1)^b H_{xy}
+\]
+for both \(b\) and every \(x\).
+\end{lemma}
+\begin{proof}
+The \(N\) words \(W_1(0,y)\) are positive with disjoint
+witness supports. If both colors contain a negative word,
+at least \(N/2\) of these positive words form a packing with
+a negative word of the same color. This contradicts
+\cref{lem:packing-energy}. Thus all negatives have one color
+\(c\). Mark each column which contains a positive word
+of color \(c\) under either control. Selecting one such word
+per marked column yields a packing with the negative
+\(W_0(0,0)\). Hence at most \(36t^2\) columns are marked.
+On every remaining column the two truth values are classified
+consistently, giving \(s=(-1)^c\).
+\end{proof}
+\qedref{\path{QGCT.Walsh.pack}, \path{crossing}, \path{forced},
+\path{block}.}
+
+\subsection{The common estimate}
+
+Let a real \(N\)-by-\(N\) matrix \(A\) have rank \(k\).
+A Euclidean budget \(B\) means there exist real vectors
+\(u_x,v_y\) with \(A_{xy}=\langle u_x,v_y\rangle\) and
+\(\|u_x\|^2,\|v_y\|^2\le B\).
+Balancing the two families by reciprocal scaling identifies
+the minimum with the factorization norm \(\gamma_2(A)\).
+This is the max-norm convention used in matrix factorization
+\cite{srj}. For \(0\le\lambda\le1\) define
+\[
+ C_\lambda(k,B,M)=\lambda^2 k+2(1-\lambda)B\sqrt M .
+\]
+
+\begin{lemma}\label{lem:walsh-price}
+Suppose \(F\) agrees with a fixed sign times \(H\) on the
+columns in \(S\), where \(|S|=M\). Then
+\[
+ M\le C_\lambda(k,B,M)+N^{-1}
+                    \sum_{y\in S}\sum_x (F_{xy}-A_{xy})^2 .
+\]
+In particular one can replace \(M\) under the square root by
+\(N\), and bound the sum by the full squared Frobenius loss.
+\end{lemma}
+\begin{proof}
+Absorb the sign into \(H\). Put
+\(z=\sum_{y\in S}\sum_x H_{xy} A_{xy}\) and
+\(a=\sum_{y\in S}\sum_x A_{xy}^2\).
+Orthogonality \(H^\top H=NI\)
+implies for any vectors \(v_y\)
+\[
+      \sum_x\Big\|\sum_{y\in S}H_{xy}v_y\Big\|^2
+                       =N\sum_{y\in S}\|v_y\|^2 .
+\]
+Cauchy--Schwarz with the given factorization gives
+\(z\le NB\sqrt M\). In a second factorization use an
+orthonormal basis of the full column space of \(A\).
+The left vectors are the rows of the basis matrix and have
+total squared norm \(k\). The right vectors are column
+coordinates, with total squared norm \(a\) on \(S\).
+Thus \(z^2\le Nka\). Combining
+\(2\lambda z\le\lambda^2 Nk+a\) and
+\(2(1-\lambda)z\le2(1-\lambda)NB\sqrt M\)
+in the loss \(NM-2z+a\) proves the assertion.
+\end{proof}
+\qedref{\path{QGCT.Factorization.coordinates},
+\path{QGCT.Walsh.energy}, \path{certificate}, \path{dual},
+\path{price_dual}, \path{combination}.}
+
+\begin{theorem}[Simultaneous transfer]\label{th:walsh}
+Fix \(b,f,A,B,\lambda\) as above and put
+\[
+         R=N-C_\lambda(k,B,N)-\|F^b-A\|_F^2/N .
+\]
+The following bounds hold on the original binary inputs.
+\begin{enumerate}
+\item If \(72t^2<N\) and \(f\) permits accurate apparatuses
+with at most \(t\) queries, then \(R\le36t^2\).
+In particular \(\rank F^b\ge N-36t^2\).
+\item Let \(E\) be a finite set of words of any lengths.
+Let \(g\) agree with \(f\) at length \(n\) outside \(E\),
+with arbitrary answers at other lengths. For any integer \(h\ge0\)
+such that
+\[
+                2^h\le N/2,\qquad 2^h+|E|\le R,
+\]
+one color of \(g\) has a packing of size \(2^h\).
+At every odd-degree place this color has an identity and at
+least \(2^h\) joint sectors. An accurate apparatus for the
+color needs \(36t^2\ge2^h\). At normalized reconstruction loss
+\(\eta\ge0\) every admissible cut has price at least
+\(\delta(h-a)\) whenever \(a\in\N\) and
+\((1-\eta)2^a\ge1\), where \(\delta\) is the site distance.
+\item Under the same hypotheses there are \(2^h\) disjoint
+failed local tests for \(g\) outside \(E\). Correcting only
+the leaf answers gives \(2^h\) disjoint genuine splits with
+distinct children, also outside \(E\). These two collections
+can use the same column indices. Their indices need not be
+those of the packing in part 2.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:walsh-price} any set of columns agreeing with
+either fixed orientation of \(H\) has size at most \(N-R\).
+Apply \cref{lem:walsh-columns} for the first assertion, and
+then take \(A=F^b,\lambda=1\).
+
+For the second assertion discard every column whose protected
+suffix occurs in an edited word in the relevant family of
+descendants. This costs at most \(|E|\) columns, since the
+suffixes are distinct and have the same length. If both colors
+contain negatives, use the first packing in the proof of
+\cref{lem:walsh-columns}. Otherwise the unmarked, undiscarded
+columns agree with one fixed orientation for \(f\). At least
+\(R-|E|\) columns must therefore be marked. Use the second
+packing, restrict to \(2^h\) words and apply the sector and
+reconstruction laws of \cref{sec:holography,sec:resilience}.
+
+For part 3 take the orientation of \(H\) prescribed by the
+actual truth values. At least \(R-|E|\) undiscarded columns
+contain a wrong answer for \(g\). In each, descend as in
+\cref{th:deletion}, keeping the final units and filler.
+The active clauses are nonempty and initially have at most
+three distinct literals. Each deletion can leave a nonempty
+clause. Each surviving parent of a split gives two distinct
+children, shorter by \(8(w+1)+10\) bits. A wrong leaf is
+itself a failed test. After leaf correction the initial errors
+remain, since the initial words contain ternary links. Now
+descent must stop at genuine split failures. Distinct suffixes
+make the resulting tests disjoint in each collection.
+\end{proof}
+\qedref{\path{QGCT.Walsh.transfer}, \path{rank_price},
+\path{Scarce.supports}, \path{Scarce.reports}, \path{Report.disjoint},
+\path{simultaneous}, \path{joint}, \path{priced}.}
+
+\subsection{An exact optimum for the matrix inequality}
+
+For the full sign table the rank-only estimate follows from
+classical least-squares approximation \cite{eckart}. The
+following calculation also imposes the Euclidean budget.
+We use a real basis flat in two coordinate systems, a familiar
+construction from mutually unbiased bases \cite{boykin}.
+The objective is squared error. Rigidity under arbitrary changes
+to a small set of entries is a different question \cite{dewolf}.
+
+\begin{theorem}\label{th:walsh-opt}
+Let \(d=2j\), \(N=2^{2j}\), \(1\le k\le N\) and \(B\ge0\).
+For the real Walsh matrix \(H\),
+\[
+ \min_{\rank A\le k,\ \gamma_2(A)\le B}\|H-A\|_F^2
+    =N^2-Nk(2\theta-\theta^2),\qquad
+ \theta=\min\{B\sqrt N/k,1\}.
+\]
+\end{theorem}
+\begin{proof}
+Apply \cref{lem:walsh-price} with \(S\) the full set and
+\(\lambda=\theta\). For the reverse bound split each index
+into two halves, put \(s(y)=(-1)^{y_1\cdot y_2}\) and observe
+that
+\[
+           \sum_y H_{xy}s(y)=\sqrt N\,s(x).
+\]
+Indeed the sum over \(y_2\) vanishes unless \(y_1=x_2\),
+when it equals \(2^j\) before multiplying by
+\((-1)^{x_1\cdot x_2}\). For any set \(J\) of \(k\) indices
+put \(a=\theta/\sqrt N\) and
+\[
+     A_{xy}= a\sum_{u\in J}s(x+u)H_{uy}s(y).
+\]
+Splitting the coefficient evenly between the two vector
+families gives squared norms \(ak\le B\), and the rank is
+at most \(k\). The functions \(H_{u,\cdot}s(\cdot)\) are
+mutually orthogonal. Their Walsh transforms have entries
+\(\sqrt N\,s(x+u)\). Hence
+\(\|A\|_F^2=ka^2N^2\) and
+\(\langle A,H\rangle_F=kaN\sqrt N\). Substitution gives
+equality.
+\end{proof}
+\qedref{\path{QGCT.Walsh.transform}, \path{right_orthogonal},
+\path{rank_le}, \path{budget_le}, \path{loss_exact},
+\path{frontier}, \path{minimum}, \path{YonedaAI.walsh_minimum}.}
+
+The theorem is sharp for the matrix optimization problem.
+It does not show that an arbitrary efficient bit has low rank
+or small Euclidean budget. In fact on these promised inputs
+the inner product itself is easy to compute, despite the full
+rank of its sign matrix. A separation argument must control the
+cost of one program across all inputs.
